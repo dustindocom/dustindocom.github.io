@@ -46,6 +46,9 @@
 }
 
 .app-frame {
+  /* Frame width. Pages size text and spacing from this rather than vw, so they
+     look the same whether the frame fills the phone or is letterboxed. */
+  --fw: min(100vw, 100svh * 0.460251);
   position: relative;
   width: min(100vw, calc(100svh * 0.460251));
   height: min(100svh, calc(100vw / 0.460251));
@@ -76,19 +79,21 @@
     radial-gradient(ellipse at center, transparent 25%, rgb(0 0 0 / 55%) 100%);
 }
 
+/* Home: everything is placed and sized from the frame width (--fw), so the
+   title sits at the same spot on phones, tablets and desktop windows. */
 .home-content {
   position: absolute;
   z-index: 2;
-  top: 200px;
-  right: 44px;
-  bottom: 387px;
-  left: 44px;
-  height: 400px;
-  padding-top: 100px;
-  padding-bottom: 100px;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--fw) * .5 + env(safe-area-inset-top)) 8% 0;
   text-align: center;
   text-shadow: 0 3px 20px #000;
 }
+
+.home-page .eyebrow { font-size: calc(var(--fw) * .027); }
 
 .eyebrow,
 .page-header span,
@@ -124,31 +129,19 @@
   border: 1px solid var(--gold);
 }
 
-.home-content h1 {
-  margin: 0;
-  position: relative;
-  font-family: 'Cinzel', serif;
-  font-size: 72px;
-  font-weight: 400;
-  line-height: .84;
-  letter-spacing: -.045em;
-  color: #fff7df;
+/* The title is an image (assets/title.svg), so it centres on its letters
+   and can be swapped for other artwork without touching the layout. */
+.home-title {
+  width: 100%;
+  margin: calc(var(--fw) * .035) 0 0;
 }
 
-.home-content h1 strong {
+.home-title img {
   display: block;
-  margin-top: 3%;
-  color: #e8b94e;
-  font-weight: 400;
-  font-style: italic;
-  font-size: 1.25em;
-}
-
-.home-content p {
-  margin: 7% 0 0;
-  color: #e9dcb8;
-  font-size: clamp(11px, 3.8vw, 17px);
-  letter-spacing: .06em;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 10px #000);
+  user-select: none;
 }
 
 .gold-button {
@@ -187,11 +180,12 @@
 
 .gold-button:active { scale: .98; filter: brightness(1.15); }
 .start-button {
-  top: -100px;
-  bottom: 0;
   width: 82%;
-  margin-top: 86%;
+  margin-top: calc(var(--fw) * .22);
+  font-size: calc(var(--fw) * .033);
+  white-space: nowrap;
 }
+.start-button span { padding: 0 calc(var(--fw) * .07); }
 
 .bottom-flourish {
   position: absolute;
@@ -199,6 +193,7 @@
   left: 50%;
   color: #a77727;
   translate: -50%;
+  white-space: nowrap;
 }
 
 .bottom-flourish::before,
@@ -217,8 +212,7 @@
   background-position: 52% center;
 }
 
-.dark-wash,
-.simple-shade {
+.dark-wash {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, #070305ee 0%, #0b0504b8 24%, #090302e8 100%);
@@ -239,7 +233,7 @@
   margin: 4px 0 0;
   color: #fff4d3;
   font-weight: 400;
-  font-size: clamp(21px, 7vw, 32px);
+  font-size: min(32px, calc(var(--fw) * .075));
 }
 
 .round-button {
@@ -279,11 +273,11 @@
 
 .stage-card {
   display: grid;
-  grid-template-columns: 54px 1fr 18px;
+  grid-template-columns: min(54px, calc(var(--fw) * .145)) 1fr 18px;
   align-items: center;
-  gap: 12px;
-  min-height: 115px;
-  padding: 14px;
+  gap: min(12px, calc(var(--fw) * .03));
+  min-height: min(115px, calc(var(--fw) * .3));
+  padding: min(14px, calc(var(--fw) * .037));
   border: 1px solid #71551f;
   text-align: left;
   background:
@@ -302,23 +296,54 @@
 .stage-number {
   display: grid;
   place-items: center;
-  width: 52px;
+  width: min(52px, calc(var(--fw) * .135));
   aspect-ratio: 1;
   border: 1px solid #b88627;
   rotate: 45deg;
   color: #efcf71;
-  font-size: 20px;
+  font-size: min(20px, calc(var(--fw) * .052));
 }
 
 .stage-number > span { rotate: -45deg; }
 
 .stage-copy { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
 .stage-copy small { color: #bd9a56; font: 700 8px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
-.stage-copy strong { color: #fff1c6; font-size: clamp(15px, 4.8vw, 21px); font-weight: 400; }
+.stage-copy strong { color: #fff1c6; font-size: min(21px, calc(var(--fw) * .052)); font-weight: 400; }
 .stage-copy span { color: #ab9a78; font: 10px Arial, sans-serif; }
 .stage-arrow { color: #d2a846; font-size: 30px; }
-.temp-button { width: 55%; min-height: 38px; margin: 0 auto; }
-.temp-button span { min-height: 30px; }
+
+.stage-card.stage-dolly {
+  background:
+    linear-gradient(105deg, #32140cd9, #080504c7),
+    url('/assets/washington-preview.jpg') center 42% / cover;
+}
+
+/* Not a link: a quiet note that more chapters are on the way. */
+.next-expedition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: min(16px, calc(var(--fw) * .04)) 14px;
+  border: 1px dashed #5c4520;
+  color: #9c8a68;
+  background: #0b0604b3;
+  font-size: min(14px, calc(var(--fw) * .036));
+  font-style: italic;
+  letter-spacing: .03em;
+  text-align: center;
+  cursor: default;
+  user-select: none;
+}
+
+.next-expedition::before,
+.next-expedition::after {
+  content: '◆';
+  color: #6f5323;
+  font-size: 7px;
+  font-style: normal;
+}
 
 .progress-label {
   position: absolute;
@@ -334,36 +359,6 @@
   text-transform: uppercase;
 }
 .progress-label span { height: 1px; flex: 1; background: #6e531f; }
-
-.simple-page { background: radial-gradient(circle at 50% 40%, #35130f, #050303 68%); }
-.dolly-background {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(.85);
-}
-.simple-page .simple-shade { background: transparent; }
-.temp-page > img { width: 100%; height: 100%; object-fit: cover; }
-.temp-page .simple-shade { background: linear-gradient(180deg, #0008, transparent 20%, transparent 80%, #000a); }
-.simple-back { position: absolute; z-index: 3; top: max(20px, calc(env(safe-area-inset-top) + 8px)); left: 5%; }
-.dolly-card {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 8%;
-  right: 8%;
-  padding: 14% 8%;
-  border: 1px solid #a77d2c;
-  translate: 0 -50%;
-  text-align: center;
-  background: #100806e8;
-  box-shadow: inset 0 0 0 4px #050302, 0 25px 80px #000;
-}
-.dolly-card span,
-.temp-label { color: #c9a452; font: 700 9px Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-.dolly-card h2 { margin: 12px 0; color: #fff1c5; font-size: 34px; font-weight: 400; }
-.dolly-card p { margin: 0 0 35px; color: #ad9d7d; font-size: 13px; }
-.temp-label { position: absolute; z-index: 2; bottom: max(3%, calc(env(safe-area-inset-bottom) + 8px)); left: 0; right: 0; text-align: center; text-shadow: 0 2px 8px #000; }
 
 .game-page { cursor: crosshair; background: #370009; }
 .game-background,
@@ -381,15 +376,13 @@
 .object-hidden { opacity: 0; }
 
 /* Game HUD: everything is sized from the frame width (--fw), so the top bar and
-   clue list always fit inside the red curtain band (top 22.4% of the frame)
-   on phones, tablets and short/wide desktop windows alike. */
-.game-page { --fw: min(100vw, 100svh * 0.460251); }
-
+   clue list always fit inside the scene's red curtain band (--hud-h, set per
+   level) on phones, tablets and short/wide desktop windows alike. */
 .game-ui {
   position: absolute;
   z-index: 4;
   inset: 0 0 auto;
-  height: calc(22.4% + env(safe-area-inset-top));
+  height: calc(var(--hud-h, 22.4%) + env(safe-area-inset-top));
   background: linear-gradient(180deg, #270006aa, transparent 35%);
 }
 
@@ -404,12 +397,13 @@
 
 .clue-grid {
   display: grid;
-  grid-template-rows: repeat(4, calc(var(--fw) * .07));
+  grid-template-rows: repeat(var(--clue-rows, 4), calc(var(--fw) * .07));
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: calc(var(--fw) * .009) calc(var(--fw) * .02);
   padding: calc(var(--fw) * .015) 6% 0;
 }
+.clue-grid-compact { column-gap: calc(var(--fw) * .014); padding-inline: 4%; }
 
 .clue {
   position: relative;
@@ -431,6 +425,16 @@
   letter-spacing: .03em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.clue-grid-compact .clue > span:last-of-type {
+  display: -webkit-box;
+  padding: 0 calc(var(--fw) * .009);
+  font-size: calc(var(--fw) * .024);
+  line-height: 1.1;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .object-icon {
@@ -473,7 +477,7 @@
 .board-instruction {
   position: absolute;
   z-index: 3;
-  top: calc(28% + env(safe-area-inset-top));
+  top: calc(var(--hud-h, 22.4%) + 5.6% + env(safe-area-inset-top));
   left: 50%;
   padding: 7px 14px;
   border: 1px solid #d9ae5844;
@@ -577,11 +581,11 @@
 }
 @keyframes fadeIn { from { opacity: 0; } }
 
-/* Cleo intro: scene + hidden objects are already rendered underneath. */
+/* Level intro: scene + hidden objects are already rendered underneath. */
 .game-ui { transition: opacity .45s ease; }
 .ui-waiting { opacity: 0; pointer-events: none; }
 
-.cleo-intro {
+.level-intro {
   position: absolute;
   z-index: 30;
   inset: 0;
@@ -600,8 +604,11 @@
   pointer-events: none;
   user-select: none;
 }
-/* 0.5s pause, then slide in from the left over 0.75s */
+/* 0.5s pause, then slide in from the left (or right) over 0.75s */
 .intro-portrait { animation: introSlide .75s .5s cubic-bezier(.2, .7, .3, 1) both; }
+.intro-portrait.from-right { animation-name: introSlideRight; }
+/* A cut-out portrait: App.tsx sets its left, top and width; the rest runs off the frame. */
+.intro-cutout { inset: auto; height: auto; }
 /* 0.5s after the slide ends (1.75s), fade in over 0.5s; kept below the notch */
 .intro-text {
   top: env(safe-area-inset-top);
@@ -625,6 +632,7 @@
   animation: fadeIn .5s 2.25s ease both;
 }
 @keyframes introSlide { from { transform: translateX(-100%); } }
+@keyframes introSlideRight { from { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }

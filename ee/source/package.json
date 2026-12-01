@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "masks:dolly": "node scripts/make-masks.mjs public/assets/dolly src/generated/dollyMasks.ts dollyMasks"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.0.0",
