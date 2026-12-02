@@ -6,13 +6,13 @@
 
 :root {
   /* ---- colors ---- */
-  --bg: #f7f3ef;            /* page background (stretches full window width) */
-  --ink: #2b1d14;           /* main text */
+  --bg: #fefcfc;            /* page background (stretches full window width) */
+  --ink: #30221a;           /* main text */
   --ink-soft: #5b4636;      /* secondary text */
   --nav-bg: #d5b399;        /* navigation bar color */
   --footer-bg: #2a1c13;     /* dark brown footer */
   --footer-ink: #eadfd2;
-  --hero-bg: #f7f3ef;       /* must match the outer edge color of your hero image */
+  --hero-bg: #fefcfc;       /* must match the outer edge color of your hero image */
 
   /* ---- content width ----
      Colors run edge to edge, but content never gets wider than this.
@@ -85,14 +85,14 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 20px;
   min-height: calc(var(--header-h) - 12px);
-  border: 1px solid #fff;
+  border: 3px solid #fff;
   border-radius: 14px;
   background-color: rgba(213, 179, 153, 0.8);   /* #d5b399 at 80% */
   -webkit-backdrop-filter: grayscale(82%);
   backdrop-filter: grayscale(82%);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
-.brand img { display: block; height: 40px; width: auto; }
+.brand img { display: block; height: 40px; padding: 2px 0; width: auto; }
 .site-nav__links { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(14px, 3vw, 40px); }
 .site-nav__links a { text-decoration: none; padding: .5em .2em; font-weight: 500; border-bottom: 2px solid transparent; }
 .site-nav__links a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--ink); }
@@ -142,7 +142,9 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
    pixel, so there is no dead space. When a sheet reaches the nav it docks there and stays,
    content and all, and the sheets below keep rising and slide over it, one after another.
    (site.js does the arithmetic; this CSS only draws the result.) */
-.stack { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+/* No z-index here: each sheet (and its tab, below) carries its own via --i/--col, so a sheet and its tab
+   share one level and later sheets correctly cover earlier ones' tabs and stickers where they overlap. */
+.stack { position: absolute; inset: 0; pointer-events: none; }
 
 .sheet {
   /* wider than the window (10vw each side) so the tilt never shows gaps; the side padding keeps content at window width */
@@ -159,13 +161,16 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 /* tabs: one row across the content width, four equal slots. site.js lowers each tab to
    the top of its divider, and docks it under the nav once the divider has scrolled up. */
 .tabrail {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 20; height: 0;
+  position: absolute; left: 0; right: 0; top: 0; height: 0;
   max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));   /* minmax(0, …) keeps the four slots equal even when a label is long */
   pointer-events: none;
 }
 .sheet__tab {
-  position: relative; overflow: visible;             /* overflow stays visible so a sticker can hang outside the tab */
+  /* z-index ties this tab to its own sheet's level (var(--i) there, var(--col) here — same 1-4 numbering),
+     so it paints above its own sheet (later in the HTML, same level) but below any later sheet, which
+     then correctly covers this tab and its sticker wherever they overlap. */
+  position: relative; z-index: var(--col); overflow: visible;   /* overflow stays visible so a sticker can hang outside the tab */
   grid-column: var(--col); grid-row: 1; pointer-events: auto;
   transform: translateY(var(--ty, 100svh)) rotate(var(--tilt, 0deg));   /* --ty set by site.js; tilts with its divider */
   transform-origin: 50% 100%;
@@ -208,9 +213,11 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   -webkit-user-drag: none; user-select: none; pointer-events: none;
 }
 /* Tab one: wide PNG on desktop, sized from the tab's WIDTH so it scales with the window;
-   under 900px the <picture> in index.html falls back to tab-one.svg at the normal sticker size. */
+   under 900px the <picture> in index.html falls back to tab-one.svg at the normal sticker size.
+   It is free to hang down into its own divider's content (sheet one) — the per-tab z-index above
+   means the next divider (sheet two) still covers it wherever the two actually overlap. */
 @media (min-width: 900px) {
-  #tab1 { width: 92%; height: auto; --sy: 0px; --sr: 0deg; }
+  #tab1 { width: 92%; height: auto; top: -3px; transform: translateX(-50%) rotate(var(--sr, 0deg)); --sr: 0deg; }
 }
 #tab2 {  margin-top: 2px; position: absolute;
 }
