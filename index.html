@@ -5,6 +5,32 @@
 <title>Dustin Do - Creative. Designer.</title>
 <meta name="description" content="Dustin Do: design portfolio.">
 <script src="assets/js/shell.js"></script>
+<link rel="stylesheet" href="aaa/diorama.css">
+<style>
+  /* Diorama as hero. It sits in the open space between the floating nav (top) and the closed binder tabs (bottom),
+     keeps its 16:11 shape, and is as large as that space allows.
+     --dio-gap   : smallest gap kept above and below it
+     --dio-above / --dio-below : how the leftover space is shared. 2 and 3 puts it a little above true center;
+                   1 and 1 centers it exactly. */
+  .hero__box {
+    --dio-gap: .5rem;
+    --dio-above: 2fr; --dio-below: 3fr;
+    --dio-nav: calc(var(--header-h) + 12px);                                         /* the floating nav, which sits 12px lower than its area */
+    --dio-tabs: calc(var(--tab-h) + 4 * (var(--lip) + 1px) + var(--tab-overhang));   /* the closed tabs along the bottom, plus room for their stickers */
+    max-height: none;                                            /* use the whole screen height, not the old image's 900px */
+    box-sizing: border-box;
+    padding: calc(var(--dio-nav) + var(--dio-gap)) 0 calc(var(--dio-tabs) + var(--dio-gap));
+    display: grid;
+    grid-template-rows: var(--dio-above) auto var(--dio-below);
+  }
+  .hero__box .diorama {
+    grid-row: 2;
+    width: min(100%, calc((100svh - var(--dio-nav) - var(--dio-tabs) - 2 * var(--dio-gap)) * 16 / 11));
+    margin: 0 auto;
+  }
+  /* HERO FADE OFF. The hero's bottom (and wide-screen side) fade lives in the site stylesheet; delete this line to bring it back. */
+  .hero__box { -webkit-mask-image: none; mask-image: none; }
+</style>
 </head>
 <body>
 <site-header></site-header>
@@ -13,10 +39,9 @@
   <div class="stage">
     <section class="hero" aria-label="Introduction">
       <div class="hero__box">
-        <!-- HERO IMAGE. Focal point: --fx and --fy are the pixel (x, y) of the spot in the image that should stay
-             near the centre when the window is resized. --iw and --ih are the image's real pixel width and height.
-             Change all four together if you swap the image. -->
-        <img class="focal hero__img" src="assets/img/hero.svg" width="1600" height="900" alt="Four colored binder dividers fanned out" style="--fx:800;--fy:380;--iw:1600;--ih:900" decoding="async">
+        <!-- HERO: the 3D diorama. Its files stay in aaa/; it needs only this div, aaa/diorama.css in <head>,
+             and the aaa/ scripts just before </body>. -->
+        <div class="diorama" id="diorama" role="group" aria-label="A sunny diorama of rolling green hills framed in white tile, with gold balloon letters you can edit"></div>
         <div class="hero__text">
           <h1>Dustin Do</h1>
           <p>Design portfolio</p>
@@ -123,5 +148,12 @@
 </div>
 </main>
 <site-footer></site-footer>
+<script>window.DIORAMA_OPTIONS = { posterImage: 'aaa/poster.jpg' };</script>
+<script src="aaa/lib/three-bundle.js"></script>
+<script src="aaa/lib/font-fredoka.js"></script>
+<script src="aaa/lib/font-garamond.js"></script>
+<script src="aaa/lib/grass-textures.js"></script>
+<script src="aaa/lib/marble-texture.js"></script>
+<script src="aaa/diorama.js"></script>
 </body>
 </html>
