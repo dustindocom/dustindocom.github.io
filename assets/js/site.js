@@ -24,21 +24,30 @@
   }
 
   /* 2. The "Works" nav dropdown. Hover and keyboard focus show it already (style.css);
-     this just lets the chevron button toggle it open on tap, and closes it on an outside
-     click or Escape. Runs on every page, not just the ones with the binder dividers below. */
+     this lets the chevron button toggle it open on tap, and closes it on an outside
+     click or Escape. Runs on every page, not just the ones with the binder dividers below.
+     On a touch screen (no real hover to reveal it first) the "Works" link itself joins in:
+     a first tap just opens the dropdown instead of navigating, since the chevron alone is a
+     small target; once it is open, a second tap on "Works" goes to the page as normal. */
+  var isTouch = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.nav-dropdown'));
   dropdowns.forEach(function (dd) {
     var toggle = dd.querySelector('.nav-dropdown__toggle');
+    var trigger = dd.querySelector('a[data-nav]');
     if (!toggle) return;
+    function open() { dd.classList.add('is-open'); toggle.setAttribute('aria-expanded', 'true'); }
+    function close() { dd.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
     toggle.addEventListener('click', function () {
-      var open = !dd.classList.contains('is-open');
-      dd.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      dd.classList.contains('is-open') ? close() : open();
     });
+    if (isTouch && trigger) {
+      trigger.addEventListener('click', function (e) {
+        if (!dd.classList.contains('is-open')) { e.preventDefault(); open(); }
+      });
+    }
     dd.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      dd.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
+      close();
       toggle.focus();
     });
   });
