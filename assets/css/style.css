@@ -6,13 +6,13 @@
 
 :root {
   /* ---- colors ---- */
-  --bg: #ece3da;            /* page background (stretches full window width) */
+  --bg: #f7f3ef;            /* page background (stretches full window width) */
   --ink: #2b1d14;           /* main text */
   --ink-soft: #5b4636;      /* secondary text */
   --nav-bg: #d5b399;        /* navigation bar color */
   --footer-bg: #2a1c13;     /* dark brown footer */
   --footer-ink: #eadfd2;
-  --hero-bg: #d9c4b0;       /* must match the outer edge color of your hero image */
+  --hero-bg: #f7f3ef;       /* must match the outer edge color of your hero image */
 
   /* ---- content width ----
      Colors run edge to edge, but content never gets wider than this.
@@ -29,11 +29,11 @@
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --header-h: 70px;         /* height of the floating nav area */
-  --tab-h: 40px;            /* height of a binder tab */
+  --tab-h: 50px;            /* height of a binder tab */
   --tab-overhang: 16px;     /* how far a tab sticker may hang above its tab; docked tabs sit this much lower so stickers clear the nav */
   --sticker-h: calc(var(--tab-h) * 1.7);   /* default height of a tab sticker (its width follows the image) */
   --paper-opacity: 0;       /* paper texture on the homepage sheets: 0 = off. Set to .55 to bring it back */
-  --lip: 12px;            /* colored edge of each divider when closed */
+  --lip: 4px;            /* colored edge of each divider when closed */
   --ease: cubic-bezier(.22, .8, .2, 1);
 }
 
@@ -151,11 +151,10 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   transform-origin: 50% 0;                                                  /* pivots on the middle of the top edge */
   pointer-events: auto;
   background: var(--c);                             /* color stretches the full window width */
-  border-top: 1px solid rgba(255, 255, 255, .5);
   padding: 0 10vw;                                  /* no top band: the paper runs right up to the edge */
-  box-shadow: 0 -4px 10px rgba(43, 29, 20, .2);
+  box-shadow: 0 -4px 10px rgba(43, 29, 20, 0), inset 0 1px 0 rgba(255, 255, 255, .5);   /* inset line instead of border-top: a stroked border dashes on this rotated edge */
 }
-.sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 48px; background: var(--c); }   /* fills the corner the tilt would lift */
+.sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 88px; background: var(--c); }   /* fills the corner the tilt would lift */
 
 /* tabs: one row across the content width, four equal slots. site.js lowers each tab to
    the top of its divider, and docks it under the nav once the divider has scrolled up. */
@@ -180,6 +179,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   transition: translate .2s var(--ease), filter .2s;
 }
 .sheet__tab:hover { translate: 0 -3px; filter: brightness(1.06); }
+.sheet__tab::-moz-focus-inner { border: 0; padding: 0; }
 /* Tab label text: sized from the tab's own width (cqi = 1% of it), so it stays on one line at every window size. */
 .sheet__tab { container-type: inline-size; }
 .sheet__tab h2 {
@@ -239,9 +239,9 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .sheet__inner {
   position: relative;
   max-width: var(--content); margin: 0 auto;
-  padding: clamp(20px, 3vw, 48px) var(--gutter);
-  padding-bottom: calc(var(--tab-h) + var(--tab-overhang) + clamp(20px, 3vw, 48px));   /* room for the next divider's tab (and its sticker), which rises over this edge */
-  display: grid; gap: clamp(14px, 3vw, 48px); align-items: center;
+  padding: clamp(20px, 3vw, 28px) var(--gutter);
+  padding-bottom: calc(var(--tab-h) + var(--tab-overhang) + clamp(20px, 6vw, 88px));   /* room for the next divider's tab (and its sticker), which rises over this edge */
+  display: grid; gap: clamp(14px, 3vw, 88px); align-items: center;
 }
 /* paper texture sits on top of the color */
 .sheet__inner::before {
