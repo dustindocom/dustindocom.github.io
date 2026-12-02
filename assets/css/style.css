@@ -161,18 +161,18 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .hero__box {
   position: relative; height: 100%; max-height: 900px;   /* image never grows taller than its real size */
   max-width: var(--content); margin: 0 auto;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 90px), transparent);
-          mask-image: linear-gradient(180deg, #000 calc(100% - 90px), transparent);
+  /*-webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 90px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 90px), transparent); */
 }
 /* very wide windows: image edges dissolve into the hero color instead of stretching */
-@media (min-width: 1700px) {
+/*@media (min-width: 1700px) {
   .hero__box {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, #000 calc(100% - 90px), transparent);
     -webkit-mask-composite: source-in;
             mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, #000 calc(100% - 90px), transparent);
             mask-composite: intersect;
   }
-}
+}*/
 .hero__text { position: absolute; left: var(--gutter); bottom: calc(var(--tab-h) + 4 * (var(--lip) + 1px) + 32px); }
 .hero__text h1 { font-size: clamp(2.6rem, 7vw, 6rem); margin: 0; }
 .hero__text p { margin: .25em 0 0; font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--ink-soft); }
