@@ -60,7 +60,16 @@
       <img src="{{root}}assets/img/ddlogo.svg" width="95" height="40" alt="">
     </a>
     <ul class="site-nav__links">
-      <li><a href="{{root}}works/" data-nav="works">Works</a></li>
+      <li class="nav-dropdown">
+        <a href="{{root}}works/" data-nav="works">Works</a>
+        <button class="nav-dropdown__toggle" type="button" aria-expanded="false" aria-controls="nav-works-menu" aria-label="Show project list"><span class="nav-dropdown__chevron" aria-hidden="true"></span></button>
+        <ul class="nav-dropdown__menu" id="nav-works-menu">
+          <li><a href="{{root}}works/va/">Various Artists</a></li>
+          <li><a href="{{root}}works/two/">Dubl Soda</a></li>
+          <li><a href="{{root}}works/three/">Epic Escape</a></li>
+          <li><a href="{{root}}works/misc/">Miscellaneous work</a></li>
+        </ul>
+      </li>
       <li><a href="{{root}}contact/" data-nav="contact">Contact</a></li>
       <li><a href="{{root}}about/" data-nav="about">About</a></li>
     </ul>

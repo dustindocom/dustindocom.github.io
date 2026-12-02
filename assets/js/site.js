@@ -1,9 +1,10 @@
 /* DUSTIN DO: SITE SCRIPT
    Small on purpose. You do not need to edit this file; all text, colors and
    images live in the HTML and CSS, and the header, nav and footer live in shell.js, which also loads this
-   file. Two jobs:
+   file. Three jobs:
    1. Lets folder links like "works/one/" work when you open the site offline from your computer.
-   2. Runs the binder-divider accordion (scroll-driven; hover and tap also work). */
+   2. Runs the "Works" nav dropdown.
+   3. Runs the binder-divider accordion (scroll-driven; hover and tap also work). */
 (function () {
   'use strict';
 
@@ -22,7 +23,35 @@
     }
   }
 
-  /* 2. Binder dividers, driven by scrolling.
+  /* 2. The "Works" nav dropdown. Hover and keyboard focus show it already (style.css);
+     this just lets the chevron button toggle it open on tap, and closes it on an outside
+     click or Escape. Runs on every page, not just the ones with the binder dividers below. */
+  var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.nav-dropdown'));
+  dropdowns.forEach(function (dd) {
+    var toggle = dd.querySelector('.nav-dropdown__toggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', function () {
+      var open = !dd.classList.contains('is-open');
+      dd.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    dd.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      dd.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    dropdowns.forEach(function (dd) {
+      if (!dd.classList.contains('is-open') || dd.contains(e.target)) return;
+      dd.classList.remove('is-open');
+      var toggle = dd.querySelector('.nav-dropdown__toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  /* 3. Binder dividers, driven by scrolling.
      Think of the dividers as one long page that scrolls normally: each divider is a
      colored edge with its tab, followed by its content. Two rules make it a binder:
        - a divider that would still be below the window stays tucked at the bottom

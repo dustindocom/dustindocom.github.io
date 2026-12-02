@@ -8,8 +8,9 @@
   /* ---- colors ---- */
   --bg: #fefcfc;            /* page background (stretches full window width) */
   --ink: #30221a;           /* main text */
-  --ink-soft: #5b4636;      /* secondary text */
+  --ink-soft: #5d4838;      /* secondary text */
   --nav-bg: #d5b399;        /* navigation bar color */
+  --nav-ink: var(--ink);    /* navigation text color; override per page on <body style="--nav-bg:…; --nav-ink:…;"> */
   --footer-bg: #2a1c13;     /* dark brown footer */
   --footer-ink: #eadfd2;
   --hero-bg: #fefcfc;       /* must match the outer edge color of your hero image */
@@ -87,16 +88,55 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   min-height: calc(var(--header-h) - 12px);
   border: 3px solid #fff;
   border-radius: 14px;
-  background-color: rgba(213, 179, 153, 0.8);   /* #d5b399 at 80% */
+  background-color: color-mix(in srgb, var(--nav-bg) 80%, transparent);
+  color: var(--nav-ink);
   -webkit-backdrop-filter: grayscale(82%);
   backdrop-filter: grayscale(82%);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
 .brand img { display: block; height: 40px; padding: 2px 0; width: auto; }
-.site-nav__links { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(14px, 3vw, 40px); }
+.site-nav__links { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(14px, 3vw, 40px); }
 .site-nav__links a { text-decoration: none; padding: .5em .2em; font-weight: 500; border-bottom: 2px solid transparent; }
-.site-nav__links a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--ink); }
+.site-nav__links a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--nav-ink); }
 .brand[aria-current="page"] { border-bottom: 0; }
+
+/* "Works" dropdown: hover or keyboard focus reveals it on desktop; the chevron button
+   toggles the .is-open class (site.js) so a tap works the same way on touch screens. */
+.nav-dropdown { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav-dropdown__toggle {
+  appearance: none; background: none; border: 0; margin: 0; padding: .6em .3em;
+  color: inherit; cursor: pointer; display: inline-flex; align-items: center;
+}
+.nav-dropdown__chevron {
+  display: inline-block; width: 0; height: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  transition: transform .2s var(--ease);
+}
+.nav-dropdown__menu {
+  /* held 8px below the trigger for breathing room, but ::before fills that gap with an
+     invisible, still-hoverable strip, so the pointer never leaves the hoverable area. */
+  position: absolute; left: 0; top: calc(100% + 8px); margin: 0; padding: 8px;
+  min-width: 200px; list-style: none;
+  background: var(--bg); color: var(--ink); border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(43, 29, 20, .25);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .18s var(--ease), transform .18s var(--ease), visibility .18s;
+}
+.nav-dropdown__menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.nav-dropdown__menu a {
+  display: block; padding: .6em .7em; border-radius: 8px; font-weight: 500;
+  color: var(--ink); white-space: nowrap; border-bottom: 0 !important;
+}
+.nav-dropdown__menu a:hover, .nav-dropdown__menu a:focus-visible { background: var(--nav-bg); }
+.nav-dropdown:focus-within .nav-dropdown__menu, .nav-dropdown.is-open .nav-dropdown__menu {
+  opacity: 1; visibility: visible; transform: none;
+}
+.nav-dropdown:focus-within .nav-dropdown__chevron, .nav-dropdown.is-open .nav-dropdown__chevron { transform: rotate(180deg); }
+@media (hover: hover) {
+  .nav-dropdown:hover .nav-dropdown__menu { opacity: 1; visibility: visible; transform: none; }
+  .nav-dropdown:hover .nav-dropdown__chevron { transform: rotate(180deg); }
+}
 @media (max-width: 480px) {
   .site-nav { padding: 8px 14px; }
 }
@@ -257,6 +297,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   mix-blend-mode: multiply; opacity: var(--paper-opacity);
 }
 .sheet__figure { margin: 0; position: relative; z-index: 1; aspect-ratio: 16 / 10; max-height: 60svh; width: 100%; border-radius: 6px; box-shadow: 0 10px 30px rgba(43, 29, 20, .3); }
+.sheet__figure a { display: block; width: 100%; height: 100%; }
 .sheet__figure .focal { border-radius: inherit; }
 .sheet__copy { position: relative; z-index: 4; }
 .sheet__copy h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
