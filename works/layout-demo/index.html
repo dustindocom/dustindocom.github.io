@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layout demo: image + text rows | Dustin Do</title>
+<meta name="description" content="Demo of variable-width image and text rows for project pages.">
+<meta name="robots" content="noindex">
+<script src="../../assets/js/shell.js"></script>
+</head>
+<body style="--nav-bg:#8fa58f;">
+<site-header></site-header>
+<main id="main">
+<article class="page project" style="--c:#8fa58f">
+  <p class="crumbs"><a href="../">Works</a> / Layout demo</p>
+  <header class="page__head">
+    <h1>Image + text rows</h1>
+    <p>Each row sets its own image width. The text takes whatever is left.</p>
+  </header>
+
+  <section class="splits">
+
+    <div class="split" style="--w:25%">
+      <figure class="split__media">
+        <img src="../../assets/img/ee-main.jpg" width="900" height="1955" alt="Tall phone-style screenshot" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <h3>25%: a tall phone screen</h3>
+        <p>Portrait images like app screens look best narrow. At 25% this one is already taller than the text beside it, so the text sits centered against it.</p>
+        <p><code>&lt;div class="split" style="--w:25%"&gt;</code></p>
+      </div>
+    </div>
+
+    <div class="split split--flip" style="--w:75%">
+      <figure class="split__media">
+        <img src="../../assets/img/va-main.jpg" width="3840" height="2400" alt="Wide landscape image" loading="lazy">
+        <figcaption>Captions are optional.</figcaption>
+      </figure>
+      <div class="split__text">
+        <h3>75%: a wide hero shot</h3>
+        <p>Flipped, so the text is on the left. Wide images get most of the row; the text column never shrinks below about 16rem.</p>
+        <p><code>class="split split--flip" style="--w:75%"</code></p>
+      </div>
+    </div>
+
+    <div class="split" style="--w:50%">
+      <figure class="split__media">
+        <img src="../../assets/img/dubl-main.jpg" width="800" height="500" alt="Landscape image" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <h3>50%: an even split</h3>
+        <p>The default if you leave out <code>--w</code>.</p>
+      </div>
+    </div>
+
+    <div class="split split--flip split--top" style="--w:40%">
+      <figure class="split__media">
+        <img src="../../assets/img/project-two.svg" width="1600" height="1000" alt="Placeholder image" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <h3>40%, aligned to the top</h3>
+        <p>Add <code>split--top</code> when the text is longer than the image is tall, so the heading lines up with the top of the picture instead of floating in the middle.</p>
+        <p>Here is a second paragraph to make this description longer than the image, to show the effect. Any width works: 30%, 33%, 62%, whatever the image wants.</p>
+      </div>
+    </div>
+
+    <div class="split" style="--w:62%">
+      <figure class="split__media">
+        <img src="../../assets/img/project-three.svg" width="1600" height="1000" alt="Placeholder image" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <h3>62%: somewhere in between</h3>
+        <p>Not limited to presets. Under 900px wide, every row stacks: image on top, text below.</p>
+      </div>
+    </div>
+
+  </section>
+</article>
+</main>
+<site-footer></site-footer>
+</body>
+</html>

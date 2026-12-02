@@ -332,6 +332,34 @@ a.ddlinks { display: inline-block;
 .project__pager span { display: block; font: 400 .85rem var(--font-body); color: var(--ink-soft); }
 .project__pager a[rel="next"] { text-align: right; }
 
+/* Image + text rows for project pages. Each row sets its own image width with --w:
+     <div class="split" style="--w:25%">            image left, text right
+     <div class="split split--flip" style="--w:60%"> text left, image right
+   Any width works (25%, 40%, 75%...). The text column never gets narrower than --text-min;
+   if the window is too narrow for both, the image gives up space first. Under 900px the
+   rows stack: image on top, text below. */
+.splits { display: grid; gap: clamp(40px, 7vw, 112px); margin: clamp(32px, 6vw, 80px) 0; }
+.split {
+  --w: 50%;
+  --text-min: 16rem;
+  display: grid; gap: clamp(20px, 4vw, 64px); align-items: center;
+}
+.split__media { margin: 0; }
+.split__media img { width: 100%; border-radius: 8px; }
+.split__media figcaption { font-size: .85rem; color: var(--ink-soft); margin-top: .6em; }
+.split__text h2, .split__text h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+.split__text > :last-child { margin-bottom: 0; }
+.split--top { align-items: start; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: minmax(0, var(--w)) minmax(var(--text-min), 1fr); }
+  .split--flip { grid-template-columns: minmax(var(--text-min), 1fr) minmax(0, var(--w)); }
+  .split--flip .split__media { order: 2; }
+}
+@media (max-width: 899px) {
+  /* tall images (phone screens, posters) would fill several screens when stacked: cap their height */
+  .split__media img { width: auto; max-width: 100%; max-height: 80svh; margin-inline: auto; }
+}
+
 .about { display: grid; gap: clamp(20px, 4vw, 64px); }
 .about__portrait { margin: 0; aspect-ratio: 4 / 5; max-width: 420px; overflow: hidden; border-radius: 8px; }
 @media (min-width: 900px) { .about { grid-template-columns: minmax(260px, 420px) 1fr; align-items: start; } }
