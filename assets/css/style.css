@@ -265,6 +265,11 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 #tab4 {  margin-top: 8px; position: absolute;
 }
+/* TEMPORARY: tab stickers hidden so the tab names show. To bring them back, delete this block.
+   Tab one's wide "Various Artists" image on desktop is the label itself, so it stays; only its
+   phone-size star (under 900px) is hidden. */
+#tab2, #tab3, #tab4 { display: none; }
+@media (max-width: 899.98px) { #tab1 { display: none; } }
 /* Stickers on a divider. Put <img class="sticker"> inside the divider's .sheet__stickers frame. The frame matches the
    content area (the same width on every screen), is never clipped, and tilts with the divider. */
 .sheet__stickers {

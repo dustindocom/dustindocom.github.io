@@ -3,10 +3,11 @@
 /* ---------- helpers ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var dn=function(n){n=n==null?'':String(n);return n.toLowerCase()==='djdustin'?'DJDustin':n};
 var TONES={rose:['#8E6A66','#6F514E'],sage:['#5F7A67','#475E50'],slate:['#566B80','#3F5164'],ochre:['#7F6A40','#615130'],mauve:['#73607F','#584864'],clay:['#94604A','#744A38'],graphite:['#5B5F66','#43474D'],teal:['#4F7476','#3A5859'],sand:['#86745E','#675948']};
 var art=function(k){return 'background:linear-gradient(145deg,'+TONES[k][0]+','+TONES[k][1]+')'};
 var AVK=function(k,kind){
-  if(k==='default') return 'background:url(img/avatar-default.svg) center/cover no-repeat,#fff';
+  if(kind==='img') return 'background:url(img/avatar-'+k+'.svg) center/cover no-repeat,#fff';
   var c1=TONES[k][0],c2=TONES[k][1];
   var m={
     rings:'repeating-radial-gradient(circle at 50% 50%,'+c1+' 0 7px,'+c2+' 7px 14px)',
@@ -23,7 +24,7 @@ var BANNERS=[
   function(){return 'background:repeating-radial-gradient(circle at 80% 120%,#4F7476 0 16px,#3A5859 16px 32px)'},
   function(){return 'background:linear-gradient(135deg,#5B5F66 0 50%,#43474D 50% 100%)'}
 ];
-var AVPRESETS=[['default','img'],['rose','rings'],['teal','stripes'],['ochre','record'],['clay','dots'],['sage','split'],['slate','rings'],['mauve','stripes'],['graphite','dots']];
+var AVPRESETS=[['default','img'],['logo','img'],['rose','rings'],['teal','stripes'],['ochre','record'],['clay','dots'],['sage','split'],['slate','rings'],['mauve','stripes'],['graphite','dots']];
  
 var LOGO=function(w,h){return '<svg viewBox="4 2 261 179" width="'+w+'" height="'+h+'" fill="var(--accent)" fill-rule="evenodd" role="img" aria-label="VA by DD">'+
 '<path d="M182.89,147.16c.41.67.61,1.43.61,2.26,0,.78-.2,1.51-.61,2.17s-.97,1.19-1.69,1.57c.85.29,1.55.82,2.11,1.58.56.77.84,1.62.84,2.54,0,.83-.21,1.6-.62,2.3-.42.7-.97,1.25-1.66,1.63-.35.19-.74.34-1.18.43s-1.01.14-1.73.14h-7.01v-16.7h6.67c1.06,0,1.9.16,2.52.48.75.38,1.33.91,1.74,1.58v.02ZM182.13,151.21c.34-.54.5-1.14.5-1.8,0-.74-.19-1.38-.58-1.93-.38-.55-.87-.96-1.46-1.21-.45-.19-1.2-.29-2.26-.29h-5.52v6.86h5.95c.83,0,1.5-.13,1.99-.38.58-.29,1.03-.7,1.37-1.25h.01ZM182.75,159.22c.35-.58.53-1.22.53-1.91s-.18-1.37-.55-1.96c-.37-.58-.86-1.02-1.49-1.31-.48-.22-1.13-.34-1.94-.34h-6.48v7.22h6.17c.61,0,1.09-.03,1.44-.1s.66-.16.91-.29c.59-.3,1.06-.75,1.42-1.33v.02Z"/>'+
@@ -192,7 +193,7 @@ function hydrate(only){
  
 /* ---------- derived ---------- */
 var tapeBy=function(id){for(var i=0;i<S.tapes.length;i++)if(S.tapes[i].id===id)return S.tapes[i]};
-var ownerName=function(t){return t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name};
+var ownerName=function(t){return dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)};
 var limitOf=function(t){return t.owner==='me'?(S.user&&S.user.premium?20:12):((DB(t.owner)||{}).premium?20:12)};
 var isGuest=function(){return S.user&&S.user.name.toLowerCase()==='guestdj'};
 var mineTapes=function(){return S.tapes.filter(function(t){return t.owner==='me'}).sort(function(a,b){return b.updated-a.updated})};
@@ -316,7 +317,7 @@ function row(s,o){
 }
 function header(){
   return '<header class="hdr"><div>'+LOGO(82,56)+'</div>'+
-   '<button class="avbtn btn0" data-a="account" aria-label="Account menu for '+esc(S.user.name)+'" aria-haspopup="menu" aria-expanded="'+S.pop+'"><div class="av" style="'+meAv()+';width:40px;height:40px"></div></button></header>';
+   '<button class="avbtn btn0" data-a="account" aria-label="Account menu for '+esc(dn(S.user.name))+'" aria-haspopup="menu" aria-expanded="'+S.pop+'"><div class="av" style="'+meAv()+';width:40px;height:40px"></div></button></header>';
 }
 function topbar(title,right){
   return '<div class="top"><button class="ib" style="color:var(--text)" data-a="back" aria-label="Back">'+ic('back',24)+'</button><div class="ttl">'+esc(title||'')+'</div><div style="min-width:44px;display:flex;justify-content:flex-end">'+(right||'')+'</div></div>';
@@ -333,11 +334,11 @@ function viewHome(){
   }).join('');
   var mm=mostMixed();
   var mmList=mm.map(function(m){return m.id});
-  var mmRows=mm.slice(0,5).map(function(m,i){return row(SB(m.id),{rank:i+1,key:'mm',list:mmList,sub:esc(SB(m.id).a)+' · In '+m.n+' MixTapes'})}).join('');
+  var mmRows=mm.slice(0,10).map(function(m,i){return row(SB(m.id),{rank:i+1,key:'mm',list:mmList,sub:esc(SB(m.id).a)+' · In '+m.n+' MixTapes'})}).join('');
   var ht=hotTracks(),htList=ht.map(function(s){return s.id});
-  var htRows=ht.slice(0,5).map(function(s,i){return row(s,{rank:i+1,key:'ht',list:htList})}).join('');
+  var htRows=ht.slice(0,10).map(function(s,i){return row(s,{rank:i+1,key:'ht',list:htList})}).join('');
   var hot=hotTapes().map(hotCard).join('');
-  var djs=RISE.map(DB).filter(Boolean).map(function(d){return '<button class="dj" data-a="dj:'+d.id+'"><div class="c" style="'+AVK(d.av[0],d.av[1])+'"></div><div class="n ell">'+d.name+'</div><div class="s ell">'+d.style+'</div></button>'}).join('');
+  var djs=RISE.map(DB).filter(Boolean).map(function(d){return '<button class="dj" data-a="dj:'+d.id+'"><div class="c" style="'+AVK(d.av[0],d.av[1])+'"></div><div class="n ell">'+esc(dn(d.name))+'</div><div class="s ell">'+d.style+'</div></button>'}).join('');
   return header()+
    '<section style="padding-top:14px"><div class="sh" style="align-items:center"><h2>Saved MixTapes</h2>'+(list.length?'<div class="cap" style="display:flex;align-items:center;gap:5px">'+ic('pin',14)+pinCount+' pinned · hold a tile to pin</div>':'')+'</div>'+
    (list.length?'<div class="fgrid hs">'+tiles+'</div>':'<div class="empty" style="padding:8px 20px">No saved MixTapes yet. Tap the heart on any MixTape to keep it here.</div>')+'</section>'+
@@ -545,7 +546,7 @@ function viewMe(){
   }
   var count=Object.keys(S.liked).length;
   return '<div class="banner" style="'+BANNERS[S.banner]()+'"><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
-   '<div class="mhead"><h1>'+esc(S.user.name)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · every new visitor starts with these MixTapes':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to 12 songs per MixTape')+'</p></div>'+
+   '<div class="mhead"><h1>'+esc(dn(S.user.name))+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · every new visitor starts with these MixTapes':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to 12 songs per MixTape')+'</p></div>'+
    '<div style="padding:16px 20px 0"><div class="seg"><button data-a="metab:tapes" aria-pressed="'+(S.meTab==='tapes')+'">My MixTapes</button><button data-a="metab:liked" aria-pressed="'+(S.meTab==='liked')+'">Liked music ('+count+')</button></div></div>'+body;
 }
  
@@ -594,7 +595,7 @@ function viewMixed(){
 function viewDj(id){
   var d=DB(id)||{id:id,name:id,style:'',av:['graphite','dots']}, ts=S.tapes.filter(function(t){return t.owner===id}), tc=capped('dj'+id,ts,9);
   return topbar('')+
-   '<div style="text-align:center;padding:4px 20px 0"><div class="av" style="'+AVK(d.av[0],d.av[1])+';width:96px;height:96px;margin:0 auto"></div><h1 style="font-size:24px;font-weight:700;margin-top:12px">'+d.name+'</h1><div class="muted" style="font-size:14px;margin-top:2px">'+d.style+(d.premium?' · Premium · up to 20 songs':'')+'</div></div>'+
+   '<div style="text-align:center;padding:4px 20px 0"><div class="av" style="'+AVK(d.av[0],d.av[1])+';width:96px;height:96px;margin:0 auto"></div><h1 style="font-size:24px;font-weight:700;margin-top:12px">'+esc(dn(d.name))+'</h1><div class="muted" style="font-size:14px;margin-top:2px">'+d.style+(d.premium?' · Premium · up to 20 songs':'')+'</div></div>'+
    '<div class="sh" style="padding-top:22px"><h2>MixTapes</h2><div class="cap">'+ts.length+'</div></div><div class="tgrid" style="padding-top:0">'+
    tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn;
 }
@@ -604,7 +605,7 @@ function viewSettings(){
   return topbar('Settings')+
    '<div class="cap2">Appearance</div><div class="card" style="padding:12px"><div class="seg">'+seg+'</div><div class="help">System follows your phone. The choice is remembered in this prototype until you reload.</div></div>'+
    '<div class="cap2">Profile</div><div class="card"><button class="crow" data-a="customize"><span style="display:flex;align-items:center;gap:12px">'+ic('brush',20)+'Avatar and banner</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button></div>'+
-   '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card" style="padding:12px"><div class="seg">'+[['1','Remember searches'],['0','Do not remember']].map(function(o){return '<button data-a="pref:recent:'+o[0]+'" aria-pressed="'+((PREFS.recent?'1':'0')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><button class="crow" data-a="sugclear" style="margin-top:8px;border:0;padding:0;min-height:40px"><span>Clear recent searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+esc(S.user.name)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">12 songs</span></div></div>'+
+   '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card" style="padding:12px"><div class="seg">'+[['1','Remember searches'],['0','Do not remember']].map(function(o){return '<button data-a="pref:recent:'+o[0]+'" aria-pressed="'+((PREFS.recent?'1':'0')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><button class="crow" data-a="sugclear" style="margin-top:8px;border:0;padding:0;min-height:40px"><span>Clear recent searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+esc(dn(S.user.name))+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">12 songs</span></div></div>'+
    '<div style="padding:4px 20px"><button class="pill ghost" style="width:100%" data-a="logout">'+ic('logout',20)+' Log out</button></div>'+
    '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected.</p>';
 }
@@ -853,7 +854,7 @@ function sheetHtml(){
 }
 function popHtml(){
   if(!S.pop) return '';
-  return '<div class="scrim" data-a="close" style="background:transparent"></div><div class="pop" role="menu"><div class="who"><b>'+esc(S.user.name)+'</b><span>'+(!isGuest()?'Standard DJ':Store.guestMode()==='edit'?'Editing the default everyone sees':Store.guestMode()==='sandbox'?'Guest DJ · changes stay on this device':'Shared Guest DJ name')+'</span></div>'+
+  return '<div class="scrim" data-a="close" style="background:transparent"></div><div class="pop" role="menu"><div class="who"><b>'+esc(dn(S.user.name))+'</b><span>'+(!isGuest()?'Standard DJ':Store.guestMode()==='edit'?'Editing the default everyone sees':Store.guestMode()==='sandbox'?'Guest DJ · changes stay on this device':'Shared Guest DJ name')+'</span></div>'+
    (Store.guestMode()==='sandbox'?'<button class="srow" role="menuitem" data-a="guestreset" style="min-height:46px"><span class="ico">'+ic('logout',20)+'</span>Reset to default</button>':'')+
    '<button class="srow" role="menuitem" data-a="settings" style="min-height:46px"><span class="ico">'+ic('gear',20)+'</span>Settings</button>'+
    '<button class="srow" role="menuitem" data-a="logout" style="min-height:46px"><span class="ico">'+ic('logout',20)+'</span>Log out</button></div>';
