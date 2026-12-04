@@ -262,7 +262,7 @@ home(); works_index(); project_pages(); contact(); about(); not_found()
 
 # ---------------------------------------------------------------- misc files
 w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
-urls = ["", "works/", "works/one/", "works/two/", "works/three/", "works/misc/", "contact/", "about/"]
+urls = ["", "works/", "works/one/", "works/dubl/", "works/ee/", "works/misc/", "contact/", "about/"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>{DOMAIN}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 w("site.webmanifest", '{\n  "name": "Dustin Do",\n  "short_name": "Dustin Do",\n  "start_url": "/",\n  "display": "browser",\n  "background_color": "#ece3da",\n  "theme_color": "#d5b399",\n  "icons": [{"src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml"}]\n}\n')

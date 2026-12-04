@@ -39,9 +39,16 @@ w.VAApi={
   /* The catalog lives on the repo's `charts` branch (the bot commits it there every 6 hours), read straight from GitHub.
      Falls back to a local data/charts.json (node va/scripts/get-data.mjs) for working offline. */
   CHARTS_URL:'https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/charts.json',
+  /* charts.json is small (hot chart, hot by genre, top of each list). The full library sits beside it, one file per genre
+     (library/<genre>.json), read from the same place charts.json came from. */
+  dataBase:'',
   loadCharts:function(){
-    var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('charts '+r.status);return r.json()})};
-    return get(w.VAApi.CHARTS_URL).catch(function(){return get('data/charts.json')});
+    var A=w.VAApi,get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('charts '+r.status);return r.json()})};
+    var from=function(u){return get(u).then(function(d){A.dataBase=u.replace(/charts\.json$/,'');return d})};
+    return from(A.CHARTS_URL).catch(function(){return from('data/charts.json')});
+  },
+  loadPart:function(g){
+    return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()});
   },
   search:function(term){
     var u='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=40&term='+encodeURIComponent(term);

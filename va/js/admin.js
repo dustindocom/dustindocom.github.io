@@ -29,6 +29,9 @@ $('#check').onclick=function(){run(function(){
   });
 })};
 
+/* open the app as Guest DJ while still signed in as the admin, so its changes become the shared default */
+$('#editguest').onclick=function(){try{localStorage.setItem('va.name','GuestDJ')}catch(e){}};
+
 /* starter tape ids, plus the 14 the old starter data used, so a re-seed or removal leaves nothing behind */
 var starterIds=function(){return VASeed.SPEC.map(function(sp){return sp[0]}).concat(VASeed.LEGACY).map(function(id){return 'premade-'+id})};
 

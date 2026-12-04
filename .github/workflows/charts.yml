@@ -28,5 +28,5 @@ jobs:
         run: |
           git config user.name "va-charts-bot"
           git config user.email "va-charts-bot@users.noreply.github.com"
-          git add charts.json crawl.json
+          git add -A charts.json crawl.json library
           git diff --cached --quiet || (git commit -m "Refresh charts" && git push)

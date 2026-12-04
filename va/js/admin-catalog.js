@@ -21,22 +21,25 @@ function bars(rows,max){
 }
 
 function render(d){
-  var S=d.songs||[], st=d.status||null, c=function(f){return S.filter(f).length};
+  // d.stats: counts over the whole library, which no longer fits in charts.json. Older files carried every song instead.
+  var S=d.songs||[], st=d.status||null, X=d.stats||null, c=function(f){return S.filter(f).length};
   var hours=(Date.now()-new Date(d.updated))/36e5;
   var fresh=hours<8?['ok','Up to date']:hours<24?['warn','A run was missed']:['bad','Stale: the workflow may be failing'];
-  var tags={style:c(function(s){return s.st&&s.st.length}),mood:c(function(s){return s.md&&s.md.length}),ls:c(function(s){return s.ls}),ev:c(function(s){return s.ev})};
+  var tags=X?X.tagged:{style:c(function(s){return s.st&&s.st.length}),mood:c(function(s){return s.md&&s.md.length}),ls:c(function(s){return s.ls}),ev:c(function(s){return s.ev})};
+  var total=X?X.songs:S.length, explicit=X?X.explicit:c(function(s){return s.e});
   var noLfm=st?!st.lastfm:(tags.style+tags.mood+tags.ls===0);
   var G=(d.vocab&&d.vocab.genres)||{}, byG={}, byD={};
-  S.forEach(function(s){byG[s.g]=(byG[s.g]||0)+1;byD[s.dec]=(byD[s.dec]||0)+1});
+  if(X){byG=X.byGenre;byD=X.byDecade}
+  else S.forEach(function(s){byG[s.g]=(byG[s.g]||0)+1;byD[s.dec]=(byD[s.dec]||0)+1});
   var gRows=Object.keys(byG).sort(function(a,b){return byG[b]-byG[a]}).map(function(k){return [G[k]||k,byG[k]]});
   var dRows=(d.decades||Object.keys(byD)).map(function(k){return [k,byD[k]||0]});
   var h='';
   h+='<div class="stat"><span class="dot '+fresh[0]+'"></span><b>'+fresh[1]+'</b><span class="muted"> · built '+esc(ago(d.updated))+' ('+esc(new Date(d.updated).toLocaleString())+') · from '+esc(src)+'</span></div>';
   h+='<div class="kpis">'+
-     '<div><b>'+n(S.length)+'</b><span>songs</span></div>'+
+     '<div><b>'+n(total)+'</b><span>songs</span></div>'+
      '<div><b>'+(st?'+'+n(st.added):'–')+'</b><span>new last run</span></div>'+
      '<div><b>'+n((d.all||[]).length)+'</b><span>on the hot chart</span></div>'+
-     '<div><b>'+n(c(function(s){return s.e}))+'</b><span>explicit</span></div></div>';
+     '<div><b>'+n(explicit)+'</b><span>explicit</span></div></div>';
   if(st){
     h+='<h3>Artist crawl</h3><div class="bar wide"><span class="bt"><i style="width:'+pct(st.artistsDone,st.artists)+'%"></i></span><span class="bn">'+n(st.artistsDone)+' / '+n(st.artists)+'</span></div>'+
        '<p class="note">Artists searched in the last 90 days. Each run searches up to 80 more.'+
@@ -46,7 +49,7 @@ function render(d){
          '. '+n(st.countries||0)+' country charts read, '+n(st.years||0)+' Billboard years done.':'')+
        (st.hotFresh===false?' <span class="bad">The hot chart failed last run and was kept from before.</span>':'')+'</p>';
   }
-  h+='<h3>Tagging</h3>'+bars([['Style',tags.style],['Mood',tags.mood],['Listeners',tags.ls],['Evergreen',tags.ev]],S.length);
+  h+='<h3>Tagging</h3>'+bars([['Style',tags.style],['Mood',tags.mood],['Listeners',tags.ls],['Evergreen',tags.ev]],total);
   if(noLfm)h+='<p class="note bad">Last.fm did not run, so styles, moods, All-time and On repeat are empty. Add a repo secret named <code>LASTFM_KEY</code> (<a href="'+REPO+'/settings/secrets/actions" target="_blank" rel="noopener">Secrets</a>).</p>';
   h+='<div class="two"><div><h3>By decade</h3>'+bars(dRows,Math.max.apply(null,dRows.map(function(r){return r[1]}).concat(1)))+'</div>'+
      '<div><h3>By genre</h3>'+bars(gRows,Math.max.apply(null,gRows.map(function(r){return r[1]}).concat(1)))+'</div></div>';

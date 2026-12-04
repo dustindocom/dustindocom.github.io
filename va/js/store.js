@@ -31,6 +31,8 @@ var Local=(function(){
       ls.set('va.localuser',JSON.stringify(cur));
       return Promise.resolve({user:cur});
     },
+    guestMode:function(){return null},
+    resetGuest:function(){return Promise.resolve()},
     signOut:function(){ls.del('va.localuser');cur=null;return Promise.resolve()},
     newId:function(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
     load:function(){
@@ -56,8 +58,20 @@ var Fire=(function(){
     return m;
   }
   function ensureAuth(x){return x.auth.currentUser?Promise.resolve():x.A.signInAnonymously(x.auth)}
+  /* Guest DJ: the guestdj MixTapes and profile in the database are the default every new visitor sees.
+     Only an admin (signed in on admin.html, then "Edit the Guest DJ default") writes them ('edit').
+     Everyone else gets a private copy ('sandbox'): their changes stay in this browser and never reach the database. */
+  var GKEY='va.guest.sandbox', guest=null;
+  function guestMode(x,lo){
+    if(lo!=='guestdj') return Promise.resolve(null);
+    var u=x.auth.currentUser;
+    if(!u||u.isAnonymous) return Promise.resolve('sandbox');
+    return x.F.getDoc(x.F.doc(x.db,'admins',u.uid)).then(function(s){return s.exists()?'edit':'sandbox'},function(){return 'sandbox'});
+  }
+  function sbox(){var o=null;try{o=JSON.parse(ls.get(GKEY)||'null')}catch(e){}return o&&o.tapes?o:{tapes:{},profile:null}}
+  function sboxSave(o){ls.set(GKEY,JSON.stringify(o));return Promise.resolve()}
   function djView(id,u,p){
-    var av=(p&&p.avatar||'graphite:dots').split(':');
+    var av=(p&&p.avatar||'default:img').split(':');
     return {id:id,name:(u&&u.name)||id,style:(p&&p.style)||'',av:[av[0],av[1]||'dots'],premium:!!(u&&u.premium)};
   }
   return {
@@ -73,7 +87,7 @@ var Fire=(function(){
           var d=s.data();
           if(d.protected&&!(x.auth.currentUser&&x.auth.currentUser.email===emailFor(lo))) return null;
           if(!d.protected&&!x.auth.currentUser) return null;
-          cur={name:d.name,protected:!!d.protected,premium:!!d.premium};return cur;
+          return guestMode(x,lo).then(function(g){guest=g;cur={name:d.name,protected:!!d.protected,premium:!!d.premium};return cur});
         });
       }).catch(function(){return null});
     },
@@ -88,7 +102,11 @@ var Fire=(function(){
               if(!pw) throw err('need-password','This name is locked. Enter its password.');
               return x.A.signInWithEmailAndPassword(x.auth,emailFor(lo),pw).then(function(){return {user:{name:d.name,protected:true,premium:!!d.premium}}});
             }
-            return ensureAuth(x).then(function(){return {user:{name:d.name,protected:false,premium:!!d.premium},notice:lo==='guestdj'?'':'This name is shared, so anyone using it can edit its MixTapes.'}});
+            return ensureAuth(x).then(function(){return guestMode(x,lo)}).then(function(g){
+              guest=g;
+              var notice=g==='edit'?'Editing the Guest DJ default. Every new visitor will see these changes.':g==='sandbox'?'':'This name is shared, so anyone using it can edit its MixTapes.';
+              return {user:{name:d.name,protected:false,premium:!!d.premium},notice:notice};
+            });
           }
           if(lo==='guestdj') throw err('setup','Guest DJ is not set up in the database yet. See the setup guide.');
           checkName(name);
@@ -102,7 +120,9 @@ var Fire=(function(){
         });
       }).then(function(r){cur=r.user;ls.set('va.name',cur.name);return r});
     },
-    signOut:function(){ls.del('va.name');cur=null;return boot().then(function(x){return x.A.signOut(x.auth)})},
+    guestMode:function(){return guest},
+    resetGuest:function(){ls.del(GKEY);return Promise.resolve()},
+    signOut:function(){ls.del('va.name');cur=null;guest=null;return boot().then(function(x){return x.A.signOut(x.auth)})},
     newId:function(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},
     load:function(user){
       var lo=user.name.toLowerCase();
@@ -122,6 +142,17 @@ var Fire=(function(){
             l.forEach(function(id,i){if(l.indexOf(id)===i)likes[id]=(likes[id]||0)+1});
           });
           var tapes=r[0].docs.map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],updated:v.updatedAt||0,desc:v.description||''}});
+          var profile=r[2].exists()?r[2].data():null;
+          if(guest==='sandbox'){
+            /* lay this visitor's own Guest DJ changes over the shared default */
+            var sb=sbox();
+            Object.keys(sb.tapes).forEach(function(id){
+              var t=sb.tapes[id];
+              tapes=tapes.filter(function(x){return !(x.id===id&&x.owner===lo)});
+              if(t&&!tapes.some(function(x){return x.id===id}))tapes.push({id:id,title:t.name,owner:lo,songs:t.songs||[],updated:t.updatedAt||0,desc:t.description||''});
+            });
+            if(sb.profile) profile=sb.profile;
+          }
           var feat=r[1].exists()?r[1].data():{};
           var names=feat.djsOnTheRise||[];
           return Promise.all(names.map(function(n){
@@ -129,18 +160,22 @@ var Fire=(function(){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:r[2].exists()?r[2].data():null,hot:feat.hotMixtapes||[],djs:djs,likes:likes};
+            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes};
           });
         });
       });
     },
     saveTape:function(t){
       var lo=cur.name.toLowerCase();
+      if(guest==='sandbox'){var sb=sbox();sb.tapes[t.id]={name:t.name,description:t.description||'',createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs};return sboxSave(sb)}
       return boot().then(function(x){return x.F.setDoc(x.F.doc(x.db,'playlists',t.id),{name:t.name,description:t.description||'',ownerName:lo,createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs})});
     },
-    deleteTape:function(id){return boot().then(function(x){return x.F.deleteDoc(x.F.doc(x.db,'playlists',id))})},
+    deleteTape:function(id){
+      if(guest==='sandbox'){var sb=sbox();sb.tapes[id]=null;return sboxSave(sb)}
+      return boot().then(function(x){return x.F.deleteDoc(x.F.doc(x.db,'playlists',id))})},
     saveProfile:function(p){
       var lo=cur.name.toLowerCase();
+      if(guest==='sandbox'){var sb=sbox();sb.profile=Object.assign({},sb.profile||{},p,{updatedAt:Date.now()});return sboxSave(sb)}
       return boot().then(function(x){var d=Object.assign({},p,{updatedAt:Date.now()});return x.F.setDoc(x.F.doc(x.db,'profiles',lo),d,{merge:true})});
     }
   };

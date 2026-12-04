@@ -21,7 +21,8 @@ Do these in order. Nothing here needs a credit card.
 11. **Try it.** Open the site, sign in with a new name, like a MixTape, create one, reload.
 
 ## How editing works
-- A name with no password is open: anyone who signs in as that name can edit its MixTapes (Guest DJ is always like this).
+- A name with no password is open: anyone who signs in as that name can edit its MixTapes.
+- Guest DJ is the exception: its MixTapes and profile are the default every new visitor starts from. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu). To change the default, sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database.
 - A name with a password is locked to its owner. The 37 starter DJs are locked to your admin account.
 - Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document to raise that name to 20.
 - Only DJDustin can change `featured/home` (the Hot MixTapes and DJs on the Rise). Edit it in the console, or re-run "Load starter data".

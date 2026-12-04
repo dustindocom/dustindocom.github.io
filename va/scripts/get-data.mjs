@@ -12,9 +12,11 @@ try { git('fetch', '--quiet', 'origin', 'charts:refs/remotes/origin/charts'); } 
   ref = 'charts'; // offline, or the branch is not pushed yet: use the local one
   console.warn('Could not fetch origin/charts, using the local charts branch.');
 }
-await mkdir(DATA, { recursive: true });
-for (const f of ['charts.json', 'crawl.json']) {
+await mkdir(new URL('library/', DATA), { recursive: true });
+// charts.json and crawl.json, plus the library split by genre (library/<genre>.json) once the branch has it
+const lib = String(git('ls-tree', '--name-only', ref, 'library/')).split('\n').filter((f) => f.endsWith('.json'));
+for (const f of ['charts.json', 'crawl.json', ...lib]) {
   await writeFile(new URL(f, DATA), git('show', `${ref}:${f}`));
 }
 const d = JSON.parse(git('show', `${ref}:charts.json`));
-console.log(`va/data updated: ${d.songs.length} songs, built ${d.updated}`);
+console.log(`va/data updated: ${d.stats?.songs ?? d.songs.length} songs (${lib.length} library files), built ${d.updated}`);

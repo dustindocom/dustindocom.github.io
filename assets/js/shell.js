@@ -65,8 +65,8 @@
         <button class="nav-dropdown__toggle" type="button" aria-expanded="false" aria-controls="nav-works-menu" aria-label="Show project list"><span class="nav-dropdown__chevron" aria-hidden="true"></span></button>
         <ul class="nav-dropdown__menu" id="nav-works-menu">
           <li><a href="{{root}}works/va/">Various Artists</a></li>
-          <li><a href="{{root}}works/two/">Dubl Soda</a></li>
-          <li><a href="{{root}}works/three/">Epic Escape</a></li>
+          <li><a href="{{root}}works/dubl/">Dubl Soda</a></li>
+          <li><a href="{{root}}works/ee/">Epic Escape</a></li>
           <li><a href="{{root}}works/misc/">Miscellaneous work</a></li>
         </ul>
       </li>

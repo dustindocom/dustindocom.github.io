@@ -109,7 +109,8 @@ h2{font-size:18px;font-weight:600}
 .row .tx{flex:1;min-width:0}
 .row .ti{font-size:15px;font-weight:600}
 .row .su{font-size:12px;color:var(--muted)}
-.row.on{margin:0 8px;padding-left:12px;border-radius:14px;background:color-mix(in srgb,var(--hi) 20%,var(--bg))}
+.row.on{isolation:isolate}
+.row.on:before{content:"";position:absolute;inset:0 8px;z-index:-1;border-radius:14px;background:color-mix(in srgb,var(--hi) 20%,var(--bg))}
 .row.on .ti{font-weight:700}
 .row.on .su{color:var(--text)}
 .ib{width:44px;height:44px;flex:none;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
@@ -157,14 +158,14 @@ label.l2{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
 /* me */
 .banner{height:128px;position:relative}
 .bavatar{position:absolute;left:20px;bottom:-34px;width:76px;height:76px;border-radius:50%;border:3px solid var(--bg)}
-.gear{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:rgba(14,16,20,.55);color:#F4F1EA;border:0;display:flex;align-items:center;justify-content:center}
+.gear{position:absolute;right:8px;top:8px;width:57px;height:57px;border-radius:50%;background:#F4F1EA;color:#15171B;border:0;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
 .mhead{padding:44px 20px 0}
 .mhead h1{font-size:24px;font-weight:700}
 .mhead p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;height:38px;border-radius:9px;border:0;background:none;font-size:14px;font-weight:500;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 20px}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;padding:14px 20px}
 .tg{text-align:left;background:none;border:0;padding:0;min-width:0}
 .tg .c{aspect-ratio:1;border-radius:14px;position:relative;overflow:hidden}
 .tg .n{margin-top:6px;font-size:14px;font-weight:600}
@@ -371,10 +372,9 @@ label.l2{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
 #screen{scroll-padding-bottom:160px}
 #screen.nonav{scroll-padding-bottom:0}
 
-/* tags: genre, style and mood chips on songs and MixTapes; each opens that tag's page */
+/* tags: genre and style chips on songs and MixTapes; each opens that tag's page */
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:500;cursor:pointer}
-.tag.mood{background:transparent;border-style:dashed}
 .tag:hover{border-color:var(--hi)}
 .seemore{font-size:13px;font-weight:600;color:var(--hi);cursor:pointer}
 .seemore:hover{text-decoration:underline;text-underline-offset:3px}

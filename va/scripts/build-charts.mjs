@@ -35,8 +35,8 @@ const SIMILAR_PER_RUN = 15; // Last.fm similar-artist lookups per run
 const DISCOVER_REFRESH_DAYS = 7; // Last.fm and ListenBrainz top lists
 const MAX_FOUND = 8000; // discovered artists kept in crawl.json
 const KV_BUDGET = +process.env.KV_BUDGET || 40; // karaoke searches per run
-const TRACK_BUDGET = +process.env.TRACK_BUDGET || 300; // Last.fm song lookups per run
-const ARTIST_TAG_BUDGET = 100;
+const TRACK_BUDGET = +process.env.TRACK_BUDGET || 3000; // Last.fm song lookups per run
+const ARTIST_TAG_BUDGET = 1000;
 const LFM_TAGS_PER_RUN = 4;
 const LFM_TAG_TRACKS = 100; // top tracks read per Last.fm genre or decade tag
 const PER_ARTIST = 6;
@@ -44,7 +44,7 @@ const PER_GENRE = 15;
 const RECRAWL_DAYS = 90; // an artist is searched again after this long
 const RETAG_DAYS = 60; // a song's Last.fm tags and counts are refreshed after this long
 const LFM_REFRESH_DAYS = 7;
-const MAX_SONGS = 15000;
+const MAX_SONGS = 50000;
 const ERA_CUTOFF = 2000;
 const DATA = new URL('../data/', import.meta.url);
 const TODAY = Math.floor(Date.now() / 864e5);
@@ -632,11 +632,20 @@ const readJSON = async (name, fallback) => {
   try { return JSON.parse(await readFile(new URL(name, DATA), 'utf8')); } catch { return fallback; }
 };
 
+// The library is split by genre into library/<genre>.json; charts.json holds only what the app shows first (see CORE_LIST).
+// Each library song carries o, its place in the overall order. Older data kept every song in charts.json.
+async function readLibrary(prev) {
+  const parts = await Promise.all(GENRES.map((g) => readJSON(`library/${g}.json`, null)));
+  const songs = parts.flatMap((p) => p?.songs || []).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9));
+  // A missing part falls back to whatever charts.json has, so a partial checkout never drops songs it can still see.
+  return [...songs, ...(prev.songs || [])].map(({ o, ...s }) => s);
+}
+
 export async function build() {
   const prev = await readJSON('charts.json', {});
   const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {} },
     await readJSON('crawl.json', {}));
-  const lib = new Library(prev.songs || []);
+  const lib = new Library(await readLibrary(prev));
   console.log(`library: ${lib.byId.size} songs from the last run`);
 
   let hot, hotFresh = true;
@@ -715,12 +724,43 @@ export async function build() {
   };
 }
 
+// The top of each Charts list, so every list opens before the library arrives. Same rules as LISTS in js/app.js.
+const CORE_LIST = 100;
+const RANKS = {
+  alltime: [(s) => s.ls > 0, (s) => s.ls],
+  ever: [(s) => s.ev > 0, (s) => s.ev],
+  repeat: [(s) => s.ls >= 50000 && s.rp > 0, (s) => s.rp],
+  sing: [(s) => s.kv >= 3, (s) => s.kv],
+};
+// charts.json: the hot chart, hot by genre and the top of each list, plus counts for the admin page.
+// library/<genre>.json: every song of that genre, which the app loads after its first screen.
+export function split(data) {
+  const songs = data.songs.map((s, o) => ({ ...s, o }));
+  const top = {};
+  for (const [k, [has, by]] of Object.entries(RANKS)) top[k] = songs.filter(has).sort((a, b) => by(b) - by(a)).slice(0, CORE_LIST).map((s) => s.id);
+  const want = new Set([...data.all, ...Object.values(data.byGenre).flat(), ...Object.values(top).flat()]);
+  const count = (f) => songs.filter(f).length, tally = (f) => songs.reduce((m, s) => (m[f(s)] = (m[f(s)] || 0) + 1, m), {});
+  const stats = {
+    songs: songs.length, explicit: count((s) => s.e), byGenre: tally((s) => s.g), byDecade: tally((s) => s.dec),
+    tagged: { style: count((s) => s.st), mood: count((s) => s.md), ls: count((s) => s.ls), ev: count((s) => s.ev) },
+  };
+  const parts = Object.fromEntries(GENRES.map((g) => [g, songs.filter((s) => s.g === g)]));
+  for (const s of songs) if (!parts[s.g]) parts.pop.push(s); // a genre outside the list still gets saved
+  return {
+    core: { ...data, v: 2, stats, top, parts: Object.fromEntries(GENRES.map((g) => [g, parts[g].length])), songs: songs.filter((s) => want.has(s.id)) },
+    parts: Object.fromEntries(GENRES.map((g) => [g, { updated: data.updated, g, songs: parts[g] }])),
+  };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { data, crawl } = await build();
   if (data.songs.length < 10) throw new Error('Too few songs, keeping the previous charts.json');
-  await mkdir(DATA, { recursive: true });
-  await writeFile(new URL('charts.json', DATA), JSON.stringify(data));
+  const { core, parts } = split(data);
+  await mkdir(new URL('library/', DATA), { recursive: true });
+  for (const [g, p] of Object.entries(parts)) await writeFile(new URL(`library/${g}.json`, DATA), JSON.stringify(p));
+  await writeFile(new URL('charts.json', DATA), JSON.stringify(core));
   await writeFile(new URL('crawl.json', DATA), JSON.stringify(crawl));
+  console.log(`split: charts.json ${core.songs.length} songs, library ` + GENRES.map((g) => `${g} ${parts[g].songs.length}`).join(', '));
   const S = data.songs, c = (f) => S.filter(f).length;
   console.log(`charts.json: ${S.length} songs, ${data.all.length} in the hot chart, ${c((s) => s.e)} explicit`);
   console.log('by decade: ' + data.decades.map((d) => `${d} ${c((s) => s.dec === d)}`).join(', '));

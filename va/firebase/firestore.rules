@@ -10,7 +10,9 @@ service cloud.firestore {
     }
     function canEditAs(name) {
       let u = userDoc(name);
-      return isAdmin() || (signedIn() && (u.protected == false || u.ownerUid == request.auth.uid));
+      // guestdj holds the default state every visitor starts from, so only an admin may change it
+      return isAdmin() || (signedIn() && name != 'guestdj'
+        && (u.protected == false || u.ownerUid == request.auth.uid));
     }
     function songLimit(name) {
       return userDoc(name).get('premium', false) == true ? 20 : 12;
@@ -52,6 +54,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    match /admins/{uid} { allow read, write: if false; }
+    // a signed-in user may check only their own admin status
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
   }
 }
