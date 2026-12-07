@@ -49,6 +49,15 @@ service cloud.firestore {
       allow delete: if canEditAs(resource.data.ownerName);
     }
 
+    // custom MixTape cover art, one document per MixTape id: everyone sees it, only an admin sets it
+    match /covers/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 400000;
+      allow delete: if isAdmin();
+    }
+
     match /featured/{doc} {
       allow read: if true;
       allow write: if isAdmin();

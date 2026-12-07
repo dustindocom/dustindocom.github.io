@@ -54,6 +54,7 @@ var P={
   link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 3.6-6 8-6s8 2 8 6',
+  image:'M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01',
   brush:'M4 20c3 0 5-1 5-3a3 3 0 0 0-3-3c-2 0-2 3-2 6zM9 14 20 3l1 1-11 11'
 };
 var ic=function(n,s,o){o=o||{};s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="'+(o.fill||'none')+'" stroke="'+(o.nostroke?'none':'currentColor')+'" stroke-width="'+(o.sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+P[n]+'"/></svg>'};
@@ -61,6 +62,8 @@ var PLAY='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" ar
 var PAUSE='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 var NEXT='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M6 5l10 7-10 7zM18 5h2v14h-2z"/></svg>';
 var PREV='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M18 5L8 12l10 7zM4 5h2v14H4z"/></svg>';
+/* premium DJ badge: yellow crown, orange outline and band, red gems. Sized in em so it follows the name beside it */
+var CROWN='<svg class="crown" viewBox="0 0 24 20" role="img" aria-label="Premium DJ"><path d="M3.6 14.5 2 5.6l5.4 3.6L12 2.6l4.6 6.6L22 5.6l-1.6 8.9z" fill="#FFD02E" stroke="#F08A12" stroke-width="1.5" stroke-linejoin="round"/><rect x="3" y="14" width="18" height="5" rx="1.4" fill="#F08A12"/><g fill="#E0242F"><circle cx="2.2" cy="5" r="1.7"/><circle cx="12" cy="2.2" r="1.9"/><circle cx="21.8" cy="5" r="1.7"/><path d="m12 8.6 2 2.4-2 2.4-2-2.4z"/></g></svg>';
 var DOTS='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
  
 /* ---------- data (all names are made up) ---------- */
@@ -89,6 +92,7 @@ var SB=function(id){return CAT[id]};
 var sart=function(x){return x&&x.art?"background:url('"+x.art+"') center/cover no-repeat,"+art(x.tone||'graphite').slice(11):art(x?x.tone:'graphite')};
  
 var DJS=VASeed.DJS.slice(), RISE=VASeed.RISE.slice();
+var PREM={}; /* premium DJ ids from the database, including DJs who aren't in DJS */
 var DB=function(id){for(var i=0;i<DJS.length;i++)if(DJS[i].id===id)return DJS[i]};
  
 /* ---------- state ---------- */
@@ -101,7 +105,7 @@ var S={
   hot:[],booting:true,sg:{items:[],active:-1,open:false},
   playing:null,isPlaying:false,prog:0,
   vt:'light',chartL:'hot',chartG:'all',chartE:'all',chartD:'any',chartS:[],chartN:50,crateQ:'',meTab:'tapes',xCount:2341,xMuted:true,
-  avatar:0,banner:0,newName:false
+  avatar:0,banner:0,newName:false,admin:false
 };
 var CTX={};
 var uid=0;
@@ -138,8 +142,63 @@ function friendly(e){
   if(/email-already-in-use|credential-already-in-use/.test(c)) return 'That name is already locked. Enter its password.';
   return m||'Something went wrong. Try again.';
 }
+/* ---------- custom covers: everyone sees them, only an admin gets the controls (S.admin) ---------- */
+var COVERS={}; // MixTape id -> {img: JPEG data URL, url: short blob URL for CSS}
+function setCover(id,img){
+  if(COVERS[id]) URL.revokeObjectURL(COVERS[id].url);
+  delete COVERS[id];
+  var m=/^data:image\/jpeg;base64,([A-Za-z0-9+\/]+=*)$/.exec(img||''); if(!m) return;
+  try{
+    var b=atob(m[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    COVERS[id]={img:img,url:URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))};
+  }catch(e){}
+}
+/* runs after sign-in without holding up Home; a failure just leaves the collages */
+function loadExtras(){
+  var who=S.user; S.admin=false;
+  Store.isAdmin().then(function(a){if(S.user===who&&a){S.admin=true;render({keep:1})}});
+  Store.loadCovers().then(function(o){
+    if(S.user!==who) return;
+    Object.keys(COVERS).forEach(function(id){if(!o[id])setCover(id,null)});
+    Object.keys(o).forEach(function(id){if(!COVERS[id]||COVERS[id].img!==o[id])setCover(id,o[id])});
+    if(Object.keys(o).length) render({keep:1});
+  }).catch(function(e){console.warn('Custom covers did not load',e)});
+}
+/* center-crop to a 600px square JPEG, small enough for a Firestore document */
+function squareJpeg(file){
+  return new Promise(function(ok,no){
+    var u=URL.createObjectURL(file),im=new Image();
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error('That file could not be read as an image. Try a JPG or PNG.'))};
+    im.onload=function(){
+      var n=Math.min(im.naturalWidth,im.naturalHeight),z=Math.min(600,n)||600,c=document.createElement('canvas'),x=c.getContext('2d');
+      c.width=c.height=z;x.fillStyle='#fff';x.fillRect(0,0,z,z);x.imageSmoothingQuality='high';
+      x.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,z,z);
+      URL.revokeObjectURL(u);
+      var q=.85,out=c.toDataURL('image/jpeg',q);
+      while(out.length>200000&&q>.35){q-=.1;out=c.toDataURL('image/jpeg',q)}
+      if(out.length<400000) ok(out); else no(new Error('That image is too detailed to store. Try another one.'));
+    };
+    im.src=u;
+  });
+}
+function saveCover(id,img){
+  return Store.saveCover(id,img).then(function(){setCover(id,img);render({keep:1})});
+}
+function coverFail(e){console.warn(e);toast(esc(friendly(e)))}
+function pickCover(id){
+  var old=$('#coverfile'); if(old) old.remove();
+  var f=document.createElement('input');f.type='file';f.accept='image/*';f.id='coverfile';f.hidden=true;
+  f.onchange=function(){
+    var file=f.files[0];f.remove(); if(!file||!S.admin) return;
+    toast('Uploading cover…');
+    squareJpeg(file).then(function(img){return saveCover(id,img)}).then(function(){toast('Cover art updated')}).catch(coverFail);
+  };
+  document.body.appendChild(f);f.click();
+}
 function applyLoad(r){
+  loadExtras();
   var me=S.user.name.toLowerCase(), seedMine=[];
+  PREM={};(r.premium||[]).forEach(function(id){PREM[id]=true});
   if(r.tapes){
     /* the database only sends the DJs on the Rise; keep every starter DJ so their tapes, pages and song limits still work */
     var fd={},rd=r.djs||[];rd.forEach(function(d){fd[d.id]=d});
@@ -193,8 +252,15 @@ function hydrate(only){
  
 /* ---------- derived ---------- */
 var tapeBy=function(id){for(var i=0;i<S.tapes.length;i++)if(S.tapes[i].id===id)return S.tapes[i]};
-var ownerName=function(t){return dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)};
-var limitOf=function(t){return t.owner==='me'?(S.user&&S.user.premium?20:12):((DB(t.owner)||{}).premium?20:12)};
+/* show every DJ name on screen through these so premium DJs keep their crown and the name opens their public page.
+   The crown follows the name; a long name is cut off before it, never the crown itself.
+   nameHtml: plain, inside something that already links to that page. (The page itself puts the crown by "Premium" instead.) nameLink: a button.
+   ownerHtml: a MixTape's DJ; pass card=1 inside a card, which is itself a button and can't hold another */
+var isPrem=function(d){return !!(d&&(d.premium||PREM[String(d.name).toLowerCase()]===true))};
+var nameHtml=function(d){return '<span class="nm"><span class="nt">'+esc(dn(d.name))+'</span>'+(isPrem(d)?CROWN:'')+'</span>'};
+var nameLink=function(d,card){var g=card?'span':'button';return '<'+g+' class="nlink" data-a="dj:'+esc(d.id||String(d.name).toLowerCase())+'">'+nameHtml(d)+'</'+g+'>'};
+var ownerHtml=function(t,card){return nameLink(t.owner==='me'?S.user:DB(t.owner)||{name:t.owner},card)};
+var limitOf=function(t){return t.owner==='me'?(S.user&&S.user.premium?20:12):(isPrem(DB(t.owner)||{name:t.owner})?20:12)};
 var isGuest=function(){return S.user&&S.user.name.toLowerCase()==='guestdj'};
 var mineTapes=function(){return S.tapes.filter(function(t){return t.owner==='me'}).sort(function(a,b){return b.updated-a.updated})};
 function favTapes(){
@@ -281,14 +347,15 @@ function songsFor(kind,k,tapes){
 }
 function hotCard(t){
   var n=likeCount(t.id);
-  return '<button class="hcard" data-a="tape:'+t.id+'" title="'+esc(t.title)+'"><div class="hcover" style="'+coverStyle(t)+'"><div class="chip">'+t.songs.length+' songs</div>'+
+  return '<button class="hcard" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="hcover" style="'+coverStyle(t)+'"><div class="chip">'+t.songs.length+' songs</div>'+
    '<div class="chip lk" aria-label="'+n+(n===1?' like':' likes')+'">'+ic('heart',11,{fill:'currentColor',sw:0})+n+'</div></div>'+
-   '<div class="n ell">'+esc(t.title)+'</div><div class="b ell">'+esc(ownerName(t))+'</div></button>';
+   '<div class="n ell">'+esc(t.title)+'</div><div class="b byl">'+ownerHtml(t,1)+'</div></button>';
 }
 function songCount(id){var n=0;S.tapes.forEach(function(t){if(t.songs.indexOf(id)>=0)n++});return n}
 var curSong=function(){return S.playing?SB(S.playing.songId):null};
 var meAv=function(){var a=AVPRESETS[S.avatar];return AVK(a[0],a[1])};
 var coverStyle=function(t){
+  if(COVERS[t.id]) return "background:url('"+COVERS[t.id].url+"') center/cover no-repeat";
   var arts=[];(t.songs||[]).forEach(function(id){var x=SB(id);if(x&&x.art&&arts.length<4&&arts.indexOf(x.art)<0)arts.push(x.art)});
   var f=t.songs&&t.songs.length&&SB(t.songs[0]);
   var g=art(TONE_G[t.genre]||(f&&TONE_G[f.g])||'graphite').slice(11);
@@ -338,7 +405,7 @@ function viewHome(){
   var ht=hotTracks(),htList=ht.map(function(s){return s.id});
   var htRows=ht.slice(0,10).map(function(s,i){return row(s,{rank:i+1,key:'ht',list:htList})}).join('');
   var hot=hotTapes().map(hotCard).join('');
-  var djs=RISE.map(DB).filter(Boolean).map(function(d){return '<button class="dj" data-a="dj:'+d.id+'"><div class="c" style="'+AVK(d.av[0],d.av[1])+'"></div><div class="n ell">'+esc(dn(d.name))+'</div><div class="s ell">'+d.style+'</div></button>'}).join('');
+  var djs=RISE.map(DB).filter(Boolean).map(function(d){return '<button class="dj" data-a="dj:'+d.id+'"><div class="c" style="'+AVK(d.av[0],d.av[1])+'"></div><div class="n ell">'+nameHtml(d)+'</div><div class="s ell">'+d.style+'</div></button>'}).join('');
   return header()+
    '<section style="padding-top:14px"><div class="sh" style="align-items:center"><h2>Saved MixTapes</h2>'+(list.length?'<div class="cap" style="display:flex;align-items:center;gap:5px">'+ic('pin',14)+pinCount+' pinned · hold a tile to pin</div>':'')+'</div>'+
    (list.length?'<div class="fgrid hs">'+tiles+'</div>':'<div class="empty" style="padding:8px 20px">No saved MixTapes yet. Tap the heart on any MixTape to keep it here.</div>')+'</section>'+
@@ -490,19 +557,84 @@ function pickSuggestion(i){
   var it=S.sg.items[i]; if(!it) return;
   commitSearch(it.type==='song'?(it.text+' '+it.sub):it.text);
 }
-S.cs={items:null,loading:false,fail:false};
-function crateResults(){
-  var q=S.crateQ.trim().toLowerCase();
-  if(!q) return '<div class="sh" style="padding-top:12px"><h2 style="font-size:15px">Browse the crate</h2><div class="cap">From the charts</div></div>'+rowsFor(SONGS,'cr0',12);
-  if(S.cs.loading) return '<div class="empty">Searching Apple Music…</div>';
-  if(S.cs.items){
-    if(!S.cs.items.length) return '<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'". Try an artist or a different spelling.</div>';
-    return '<div class="sh" style="padding-top:12px"><h2 style="font-size:15px">'+S.cs.items.length+' results</h2><div class="cap">Clean versions only</div></div>'+rowsFor(S.cs.items,'cr1',15);
+/* ---- Crate search: the app's own library (from Apple Music, with listener counts) blended with Apple's live search, ranked by relevance ---- */
+S.cs={q:'',remote:null,loading:false,fail:false};
+var STOPW={the:1,a:1,an:1,by:1,and:1,feat:1,ft:1,featuring:1,of:1,with:1,'-':1};
+var VARIANT=/\b(live|remix|mix|instrumental|karaoke|acoustic|demo|cover|tribute|edit|sped up|slowed|reverb|re ?recorded|8 bit|lullaby|a cappella|piano version|orchestral)\b/;
+var FAKEART=/karaoke|tribute|lullaby|8 bit|vitamin string|rockabye|piano dreamers|sing a ?long|backing track|in the style of/;
+function nrm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’`.!]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function baseTitle(t){return nrm((t||'').replace(/\s*[\(\[][^\)\]]*[\)\]]/g,'').replace(/\s+-\s+.*$/,''))}
+function primaryArtist(a){return nrm((a||'').split(/,|&| feat\.? | ft\.? | x | with /i)[0])}
+/* the same recording on several albums (Hot Fuss, Direct Hits...) collapses to one row; remixes and live takes stay apart */
+function dupKey(x){return primaryArtist(x.a)+'|'+nrm((x.t||'').replace(/\s*[\(\[][^\)\]]*(remaster|mono|stereo|bonus|deluxe|from |soundtrack|version\b)[^\)\]]*[\)\]]/gi,'').replace(/\s+-\s+.*remaster.*$/i,''))}
+var SX=new WeakMap();
+function sIdx(x){
+  var c=SX.get(x);if(c) return c;
+  var t=nrm(x.t),a=nrm(x.a),ex=nrm((G[x.g]||'')+' '+(x.gn||'')+' '+(x.st||[]).join(' ')+' '+(x.md||[]).join(' ')+' '+(x.dec||''));
+  c={t:t,a:a,tw:t.split(' '),aw:a.split(' '),xw:ex.split(' '),tc:t.replace(/ /g,''),ac:a.replace(/ /g,''),bt:baseTitle(x.t),pa:primaryArtist(x.a)};c.bc=c.bt.replace(/ /g,'');c.pc=c.pa.replace(/ /g,'');SX.set(x,c);return c;
+}
+function hasWord(ws,tk,pre){for(var i=0;i<ws.length;i++){if(ws[i]===tk||(pre&&ws[i].indexOf(tk)===0))return true}return false}
+/* -1 = not a match. Every word typed must land in the title, the artist or the song's genre/tags (little words like "the" may miss). */
+function sScore(x,toks,qn,qc){
+  var I=sIdx(x),s=0,inTA=0;
+  for(var i=0;i<toks.length;i++){
+    var tk=toks[i];
+    if(hasWord(I.tw,tk))s+=10,inTA++;
+    else if(hasWord(I.aw,tk))s+=8,inTA++;
+    else if(hasWord(I.tw,tk,1))s+=6,inTA++;
+    else if(hasWord(I.aw,tk,1))s+=5,inTA++;
+    else if(tk.length>=3&&(I.tc.indexOf(tk)>=0||I.ac.indexOf(tk)>=0))s+=3,inTA++;
+    else if(hasWord(I.xw,tk,tk.length>=3))s+=2;
+    else if(!STOPW[tk])return -1;
   }
-  var res=SONGS.filter(function(x){return (x.t+' '+x.a+' '+G[x.g]).toLowerCase().indexOf(q)>=0});
-  var note=S.cs.fail?'<div class="help" style="padding:10px 20px 0">Live search is unavailable right now. Showing songs from the charts.</div>':'';
-  if(!res.length) return note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'".</div>';
-  return note+rowsFor(res,'cr1',15);
+  /* the whole query is the title, the artist, or both: the best of these counts once (a band named after its hit does not double up) */
+  var ph=0,qp=" "+qn+" ";
+  if(I.bt===qn||(qc.length>=4&&I.bc===qc))ph=60;else if(I.bt&&I.bt.indexOf(qn)===0)ph=25;else if((" "+I.t+" ").indexOf(qp)>=0)ph=15;
+  if(I.a===qn||I.pa===qn||(qc.length>=4&&I.pc===qc))ph=Math.max(ph,60); // "acdc" finds AC/DC
+  if(I.bt&&I.pa&&qn!==I.bt&&qp.indexOf(" "+I.bt+" ")>=0&&qp.indexOf(" "+I.pa+" ")>=0)ph=Math.max(ph,120); // "title artist" or "artist title"
+  else [I.pa,I.pa.replace(/^the /,"")].forEach(function(pa){ // artist plus part of the title: "queen bohemian", "weeknd blinding"
+    if(!pa||qn===pa||qp.indexOf(" "+pa+" ")<0)return;
+    var rest=qp.replace(" "+pa+" "," ").trim();
+    if(rest&&(" "+I.bt).indexOf(" "+rest)>=0)ph=Math.max(ph,90);
+  });
+  s+=ph;
+  if(!inTA)s-=10; // matched only on genre/tags
+  var vm=I.t.match(VARIANT);if(vm&&qn.indexOf(vm[1])<0)s-=20;
+  if(FAKEART.test(I.a)&&!FAKEART.test(qn))s-=40;
+  return s;
+}
+var SCACHE={k:'',list:[]};
+function crateSearchList(q){
+  var qn=nrm(q),k=qn+'|'+SONGS.length+'|'+(S.cs.q===q&&S.cs.remote?S.cs.remote.length:-1);
+  if(SCACHE.k===k) return SCACHE.list;
+  var toks=qn?qn.split(' '):[],qc=qn.replace(/ /g,''),best={};
+  if(!toks.length) return [];
+  var add=function(x,s,pop){var d=dupKey(x),b=best[d];if(!b||s>b.s||(s===b.s&&x.o!=null&&b.x.o==null))best[d]={x:x,s:s,pop:pop}};
+  SONGS.forEach(function(x){
+    var s=sScore(x,toks,qn,qc);if(s<0)return;
+    var p=8+Math.log(1+(x.ls||0))/Math.LN10*3+(CHARTS.hot&&CHARTS.hot[x.id]?5:0);add(x,s+p,p);
+  });
+  if(S.cs.q===q&&S.cs.remote) S.cs.remote.forEach(function(x){
+    var c=CAT[x.id]&&CAT[x.id].o!=null?CAT[x.id]:x,s=sScore(c,toks,qn,qc);
+    if(s<0)s=0; // Apple matched it on something we can't see (album, lyrics): keep it, ranked low
+    var p=c.o!=null?8+Math.log(1+(c.ls||0))/Math.LN10*3:18*Math.exp(-x.pos/25);add(c,s+p,p);
+  });
+  /* originals first: among songs with the same title, the best-known take (most listeners, or Apple's first) outranks covers */
+  var bs=Object.keys(best).map(function(d){return best[d]}),top={};
+  bs.forEach(function(b){var t=sIdx(b.x).bt;if(!VARIANT.test(sIdx(b.x).t)&&(!top[t]||b.pop>top[t].pop))top[t]=b});
+  Object.keys(top).forEach(function(t){top[t].s+=15});
+  var list=bs.sort(function(a,b){return b.s-a.s}).slice(0,300).map(function(b){return b.x});
+  SCACHE={k:k,list:list};return list;
+}
+function crateResults(){
+  var q=S.crateQ.trim();
+  if(!q) return '<div class="sh" style="padding-top:12px"><h2 style="font-size:15px">Browse the crate</h2><div class="cap">From the charts</div></div>'+rowsFor(SONGS,'cr0',12);
+  var list=crateSearchList(q),live=S.cs.q===q;
+  var note=live&&S.cs.loading?'<div class="help" style="padding:10px 20px 0">Searching Apple Music for more…</div>':
+    (live&&S.cs.fail?'<div class="help" style="padding:10px 20px 0">Live search is unavailable right now. Showing songs from the library.</div>':'');
+  if(!list.length) return (live&&S.cs.loading)?'<div class="empty">Searching Apple Music…</div>':
+    note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'". Try an artist or a different spelling.</div>';
+  return note+'<div class="sh" style="padding-top:12px"><h2 style="font-size:15px">'+list.length+(list.length>=300?'+':'')+' results</h2><div class="cap">Best matches first · clean versions preferred</div></div>'+rowsFor(list,'cr1',100);
 }
 var searchT=null;
 function crateUpdate(){var n=$('#cres');if(n)n.innerHTML=crateResults()}
@@ -510,14 +642,15 @@ function crateSearchSoon(ms){
   clearTimeout(searchT);
   var q=S.crateQ.trim();
   delete S.more.cr1;
-  if(q.length<2){S.cs={items:null,loading:false,fail:false};crateUpdate();return}
+  if(q.length<2){S.cs={q:'',remote:null,loading:false,fail:false};crateUpdate();return}
+  crateUpdate(); // library matches show right away
   searchT=setTimeout(function(){
-    S.cs={items:null,loading:true,fail:false};crateUpdate();
+    S.cs={q:q,remote:null,loading:true,fail:false};crateUpdate();
     VAApi.search(q).then(function(items){
       if(S.crateQ.trim()!==q) return;
-      items.forEach(function(x){x.tone=TONE_G[x.g]||'graphite';CAT[x.id]=x});
-      S.cs={items:items,loading:false,fail:false};crateUpdate();
-    }).catch(function(){ if(S.crateQ.trim()!==q) return; S.cs={items:null,loading:false,fail:true};crateUpdate(); });
+      items.forEach(function(x){if(CAT[x.id]&&CAT[x.id].o!=null)return;x.tone=TONE_G[x.g]||'graphite';CAT[x.id]=x});
+      S.cs={q:q,remote:items,loading:false,fail:false};crateUpdate();
+    }).catch(function(){ if(S.crateQ.trim()!==q) return; S.cs={q:q,remote:null,loading:false,fail:true};crateUpdate(); });
   },ms);
 }
 /* Rows for a song list. With a step, only the first batch shows, plus a Show more button; playback still runs through the whole list. */
@@ -538,7 +671,7 @@ function viewMe(){
   var body;
   if(S.meTab==='tapes'){
     var mtCap=capped('mine',mt,8);
-    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
+    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
       '<div><button class="newt" data-a="newtape"><span>'+ic('plus',26)+'</span>New MixTape</button></div></div>'+mtCap.btn;
   }else{
     var ls=Object.keys(S.liked).map(SB).filter(Boolean);
@@ -546,7 +679,7 @@ function viewMe(){
   }
   var count=Object.keys(S.liked).length;
   return '<div class="banner" style="'+BANNERS[S.banner]()+'"><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
-   '<div class="mhead"><h1>'+esc(dn(S.user.name))+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · every new visitor starts with these MixTapes':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to 12 songs per MixTape')+'</p></div>'+
+   '<div class="mhead"><h1>'+nameLink(S.user)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · every new visitor starts with these MixTapes':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to '+(S.user.premium?20:12)+' songs per MixTape')+'</p></div>'+
    '<div style="padding:16px 20px 0"><div class="seg"><button data-a="metab:tapes" aria-pressed="'+(S.meTab==='tapes')+'">My MixTapes</button><button data-a="metab:liked" aria-pressed="'+(S.meTab==='liked')+'">Liked music ('+count+')</button></div></div>'+body;
 }
  
@@ -557,8 +690,8 @@ function viewTape(id){
   var rows=t.songs.length?t.songs.map(function(sid,i){return row(SB(sid),{rank:i+1,key:'tp'+t.id,list:ids,tape:own?t.id:''})}).join(''):
     '<div class="empty"><b>No songs yet</b>Find songs in Crate and add them from the ⋯ menu.<div style="margin-top:14px"><button class="pill" data-a="tab:crate">Open Crate</button></div></div>';
   return topbar('',own?'':'')+
-   '<div class="tcover" style="'+coverStyle(t)+'"></div>'+
-   '<div class="tmeta"><h1>'+esc(t.title)+(own?'<button class="btn0" data-a="askrename:'+t.id+'" aria-label="Rename MixTape" title="Rename" style="color:var(--muted);margin-left:8px;vertical-align:2px;padding:4px">'+ic('pencil',18)+'</button>':'')+'</h1><div class="by">by '+(own?'<span style="font-weight:600;color:var(--text)">'+esc(ownerName(t))+'</span>':'<button data-a="dj:'+t.owner+'">'+esc(ownerName(t))+'</button>')+'</div>'+
+   '<div class="tcover" style="'+coverStyle(t)+'">'+(S.admin?'<button class="cvbtn" data-a="cover:'+t.id+'" aria-label="Upload cover art" title="Upload cover art">'+ic('image',20)+'</button>':'')+'</div>'+
+   '<div class="tmeta"><h1>'+esc(t.title)+(own?'<button class="btn0" data-a="askrename:'+t.id+'" aria-label="Rename MixTape" title="Rename" style="color:var(--muted);margin-left:8px;vertical-align:2px;padding:4px">'+ic('pencil',18)+'</button>':'')+'</h1><div class="by">by '+ownerHtml(t)+'</div>'+
    '<span class="cnt'+(t.songs.length>=lim?' full':'')+'">'+t.songs.length+'/'+lim+' songs'+(t.songs.length>=lim?' · full':'')+'</span>'+
    '<span class="cnt">'+ic('heart',12,{fill:'currentColor',sw:0}).replace('<svg','<svg style="vertical-align:-1px;margin-right:4px"')+likeCount(t.id)+(likeCount(t.id)===1?' like':' likes')+'</span>'+
    tagRow(tapeTags(t),'justify-content:center;padding:12px 0 0')+'</div>'+
@@ -583,8 +716,8 @@ function viewTag(kind,k){
 function viewPopular(){
   var ts=popularTapes().filter(function(t){return t.songs.length}), tc=capped('popular',ts,24);
   return topbar('Popular MixTapes')+'<div class="pagehead" style="padding-top:4px"><p>Every MixTape, most liked first.</p></div><div class="tgrid">'+
-   tc.items.map(function(t){var n=likeCount(t.id);return '<button class="tg" data-a="tape:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b ell">'+
-     ic('heart',11,{fill:'currentColor',sw:0}).replace('<svg','<svg style="vertical-align:-1px;margin-right:3px"')+n+' · '+esc(ownerName(t))+'</div></button>'}).join('')+'</div>'+tc.btn;
+   tc.items.map(function(t){var n=likeCount(t.id);return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b byl"><span class="lks">'+
+     ic('heart',11,{fill:'currentColor',sw:0}).replace('<svg','<svg style="vertical-align:-1px;margin-right:3px"')+n+' ·</span>'+ownerHtml(t,1)+'</div></button>'}).join('')+'</div>'+tc.btn;
 }
 /* See More from Home's Most Mixed: every song in a MixTape, most MixTapes first */
 function viewMixed(){
@@ -593,11 +726,15 @@ function viewMixed(){
    (mm.length?mc.items.map(function(m,i){return row(SB(m.id),{rank:i+1,key:'mx',list:ids,sub:esc(SB(m.id).a)+' · In '+m.n+' MixTape'+(m.n===1?'':'s')})}).join('')+mc.btn:'<div class="empty"><b>No songs yet</b>Songs show up here once they are in a MixTape.</div>');
 }
 function viewDj(id){
-  var d=DB(id)||{id:id,name:id,style:'',av:['graphite','dots']}, ts=S.tapes.filter(function(t){return t.owner===id}), tc=capped('dj'+id,ts,9);
+  /* your own page shows what others see: your name, avatar and MixTapes */
+  var self=id===S.user.name.toLowerCase();
+  var d=DB(id)||{id:id,name:id,style:'',av:['graphite','dots']};
+  if(self) d=Object.assign({},d,{name:S.user.name,premium:S.user.premium,av:AVPRESETS[S.avatar]});
+  var ts=S.tapes.filter(function(t){return t.owner===(self?'me':id)}), tc=capped('dj'+id,ts,9);
   return topbar('')+
-   '<div style="text-align:center;padding:4px 20px 0"><div class="av" style="'+AVK(d.av[0],d.av[1])+';width:96px;height:96px;margin:0 auto"></div><h1 style="font-size:24px;font-weight:700;margin-top:12px">'+esc(dn(d.name))+'</h1><div class="muted" style="font-size:14px;margin-top:2px">'+d.style+(d.premium?' · Premium · up to 20 songs':'')+'</div></div>'+
+   '<div style="text-align:center;padding:4px 20px 0"><div class="av" style="'+AVK(d.av[0],d.av[1])+';width:96px;height:96px;margin:0 auto"></div><h1 style="font-size:24px;font-weight:700;margin-top:12px">'+esc(dn(d.name))+'</h1><div class="muted" style="font-size:14px;margin-top:2px">'+[d.style,isPrem(d)?CROWN+'Premium · up to 20 songs':''].filter(Boolean).join(' · ')+'</div></div>'+
    '<div class="sh" style="padding-top:22px"><h2>MixTapes</h2><div class="cap">'+ts.length+'</div></div><div class="tgrid" style="padding-top:0">'+
-   tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn;
+   tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn;
 }
  
 function viewSettings(){
@@ -605,7 +742,7 @@ function viewSettings(){
   return topbar('Settings')+
    '<div class="cap2">Appearance</div><div class="card" style="padding:12px"><div class="seg">'+seg+'</div><div class="help">System follows your phone. The choice is remembered in this prototype until you reload.</div></div>'+
    '<div class="cap2">Profile</div><div class="card"><button class="crow" data-a="customize"><span style="display:flex;align-items:center;gap:12px">'+ic('brush',20)+'Avatar and banner</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button></div>'+
-   '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card" style="padding:12px"><div class="seg">'+[['1','Remember searches'],['0','Do not remember']].map(function(o){return '<button data-a="pref:recent:'+o[0]+'" aria-pressed="'+((PREFS.recent?'1':'0')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><button class="crow" data-a="sugclear" style="margin-top:8px;border:0;padding:0;min-height:40px"><span>Clear recent searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+esc(dn(S.user.name))+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">12 songs</span></div></div>'+
+   '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card" style="padding:12px"><div class="seg">'+[['1','Remember searches'],['0','Do not remember']].map(function(o){return '<button data-a="pref:recent:'+o[0]+'" aria-pressed="'+((PREFS.recent?'1':'0')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><button class="crow" data-a="sugclear" style="margin-top:8px;border:0;padding:0;min-height:40px"><span>Clear recent searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+nameLink(S.user)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">'+(S.user.premium?20:12)+' songs</span></div></div>'+
    '<div style="padding:4px 20px"><button class="pill ghost" style="width:100%" data-a="logout">'+ic('logout',20)+' Log out</button></div>'+
    '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected.</p>';
 }
@@ -820,7 +957,7 @@ function sheetHtml(){
     var s2=SB(sh.id), ts=mineTapes();
     var rows=ts.map(function(t){
       var has=t.songs.indexOf(s2.id)>=0, full=t.songs.length>=limitOf(t);
-      return '<button class="srow'+(full&&!has?' dis':'')+'" data-a="addto:'+t.id+':'+s2.id+'"><div class="sm" style="'+coverStyle(t)+'"></div><span class="ell" style="flex:1;min-width:0">'+esc(t.title)+'</span><span class="rt">'+(has?ic('check',20,{sw:2.4}).replace('<svg','<svg style="vertical-align:middle;color:var(--hi)"')+' Added':(full?'Full':t.songs.length+'/'+limitOf(t)))+'</span></button>';
+      return '<button class="srow'+(full&&!has?' dis':'')+'" data-a="addto:'+t.id+':'+s2.id+'" title="'+esc(t.title)+'"><div class="sm" style="'+coverStyle(t)+'"></div><span class="ell" style="flex:1;min-width:0">'+esc(t.title)+'</span><span class="rt">'+(has?ic('check',20,{sw:2.4}).replace('<svg','<svg style="vertical-align:middle;color:var(--hi)"')+' Added':(full?'Full':t.songs.length+'/'+limitOf(t)))+'</span></button>';
     }).join('');
     var create=sh.creating?'<div style="padding:4px 20px 10px;display:flex;gap:8px"><input id="newname" class="field" maxlength="40" placeholder="MixTape name" style="height:44px"><button class="pill" data-a="create:'+s2.id+'" style="flex:none;height:44px">Create</button></div>':
       '<button class="srow" data-a="newfor:'+s2.id+'"><span class="ico" style="color:var(--text)">'+ic('plus',22,{sw:2.4})+'</span><b>New MixTape</b></button>';
@@ -834,6 +971,8 @@ function sheetHtml(){
     return wrap('<h3>'+esc(t.title)+'</h3>'+
      '<button class="srow" data-a="liketape:'+t.id+':keep"><span class="ico" style="color:'+(liked?'var(--hi)':'')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</span>'+(liked?'Remove from Favorites':'Add to Favorites')+'</button>'+
      '<button class="srow'+(liked?'':' dis')+'" data-a="pintape:'+t.id+':keep"><span class="ico">'+ic('pin',22,{fill:pinned?'currentColor':'none'})+'</span>'+(pinned?'Unpin from the top':'Pin to the top of Favorites')+'</button>'+
+     (S.admin?'<button class="srow" data-a="cover:'+t.id+'"><span class="ico">'+ic('image',22)+'</span>'+(COVERS[t.id]?'Replace cover art':'Upload cover art')+'</button>'+
+      (COVERS[t.id]?'<button class="srow" data-a="uncover:'+t.id+'"><span class="ico">'+ic('x',22)+'</span>Remove cover art</button>':''):'')+
      (own?'<button class="srow" data-a="askrename:'+t.id+'"><span class="ico">'+ic('pencil',22)+'</span>Rename MixTape</button>':'')+
      (own?'<button class="srow danger" data-a="askdel:'+t.id+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Delete MixTape</button>':''));
   }
@@ -854,7 +993,7 @@ function sheetHtml(){
 }
 function popHtml(){
   if(!S.pop) return '';
-  return '<div class="scrim" data-a="close" style="background:transparent"></div><div class="pop" role="menu"><div class="who"><b>'+esc(dn(S.user.name))+'</b><span>'+(!isGuest()?'Standard DJ':Store.guestMode()==='edit'?'Editing the default everyone sees':Store.guestMode()==='sandbox'?'Guest DJ · changes stay on this device':'Shared Guest DJ name')+'</span></div>'+
+  return '<div class="scrim" data-a="close" style="background:transparent"></div><div class="pop" role="menu"><div class="who"><b>'+nameLink(S.user)+'</b>'+(!isGuest()?(isPrem(S.user)?'<span>'+CROWN+'Premium</span>':''):'<span>'+(Store.guestMode()==='edit'?'Editing the default everyone sees':Store.guestMode()==='sandbox'?'Guest DJ · changes stay on this device':'Shared Guest DJ name')+'</span>')+'</div>'+
    (Store.guestMode()==='sandbox'?'<button class="srow" role="menuitem" data-a="guestreset" style="min-height:46px"><span class="ico">'+ic('logout',20)+'</span>Reset to default</button>':'')+
    '<button class="srow" role="menuitem" data-a="settings" style="min-height:46px"><span class="ico">'+ic('gear',20)+'</span>Settings</button>'+
    '<button class="srow" role="menuitem" data-a="logout" style="min-height:46px"><span class="ico">'+ic('logout',20)+'</span>Log out</button></div>';
@@ -1155,6 +1294,13 @@ function act(a,p,el,e){
       persistProfile();
       if(p[1]==='keep')closeSheet();break;
     case 'tapemore': S.sheet={type:'tape',id:p[0]};break;
+    case 'cover': if(!S.admin)return;closeSheet();pickCover(p[0]);break;
+    case 'uncover':
+      var cv=COVERS[p[0]]; closeSheet(); if(!S.admin||!cv)break;
+      Store.deleteCover(p[0]).then(function(){
+        setCover(p[0],null);render({keep:1});
+        toast('Cover art removed',function(){saveCover(p[0],cv.img).catch(coverFail)});
+      }).catch(coverFail);break;
     case 'askdel': S.sheet={type:'del',id:p[0]};break;
     case 'askrename': S.sheet={type:'rename',id:p[0]};break;
     case 'rename':
@@ -1166,7 +1312,7 @@ function act(a,p,el,e){
       rnT.title=rn;rnT.updated=Date.now();persistTape(rnT);
       toast('Renamed to '+esc(rn),function(){rnT.title=rnOld;persistTape(rnT)});break;
     case 'del':
-      var delT=tapeBy(p[0]); if(delT&&delT.owner==='me')Store.deleteTape(p[0]).catch(saveFail);
+      var delT=tapeBy(p[0]); if(delT&&delT.owner==='me'){Store.deleteTape(p[0]).catch(saveFail);if(S.admin&&COVERS[p[0]])Store.deleteCover(p[0]).catch(saveFail)}
       S.tapes=S.tapes.filter(function(x){return x.id!==p[0]});S.likedTapes=S.likedTapes.filter(function(x){return x!==p[0]});S.pinned=S.pinned.filter(function(x){return x!==p[0]});
       S.stack=S.stack.filter(function(v){return !(v.type==='tape'&&v.id===p[0])});persistProfile();closeSheet();toast('MixTape deleted');break;
     case 'sug': pickSuggestion(+p[0]);return;
@@ -1193,7 +1339,7 @@ function act(a,p,el,e){
     case 'setbn': S.banner=+p[0];persistProfile();break;
     case 'apple': toast('No Apple Music link for this song.');break;
     case 'undo': if(S._undo){S._undo();S._undo=null;$('#toast').innerHTML=''}break;
-    case 'logout': Store.signOut().catch(function(){});S.user=null;S.tapes=[];S.liked={};S.likedTapes=[];S.pinned=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying();break;
+    case 'logout': Store.signOut().catch(function(){});S.user=null;S.admin=false;S.tapes=[];S.liked={};S.likedTapes=[];S.pinned=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying();break;
     case 'guestreset': S.pop=false;Store.resetGuest().then(function(){return Store.load(S.user)}).then(function(d){applyLoad(d);S.stack=[];S.tab='home';render();toast('Back to the Guest DJ default.')}).catch(saveFail);break;
     case 'swipe': xSwipe();break;
   }
@@ -1206,19 +1352,23 @@ function applyTheme(){
  
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-a]'); if(!el) return;
-  if(el.dataset.lpFired){delete el.dataset.lpFired;e.preventDefault();return}
+  var lp=el.closest('[data-lp]'); // the press may have started on the DJ name inside a card
+  if(lp&&lp.dataset.lpFired){delete lp.dataset.lpFired;e.preventDefault();return}
   /* Safari doesn't focus buttons on click; focus row items so arrow keys work right after a click */
   if(el.parentNode&&el.parentNode.classList&&el.parentNode.classList.contains('hs')&&document.activeElement!==el)el.focus({preventScroll:true});
   var parts=el.dataset.a.split(':');
   act(parts[0],parts.slice(1),el,e);
 });
-/* long press on Favorites tiles opens pin menu; right click does the same */
-var lpT=null;
+/* long press on a MixTape card opens its menu, headed by the full title (touch has no hover tooltip) */
+var lpT=null,lpX=0,lpY=0;
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('[data-lp]'); if(!el) return;
+  clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;
   lpT=setTimeout(function(){el.dataset.lpFired='1';var p=el.dataset.lp.split(':');act(p[0],p.slice(1),el,e)},480);
 });
-['pointerup','pointercancel','pointermove','pointerleave'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lpT)})});
+['pointerup','pointercancel','pointerleave'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lpT)})});
+/* a resting finger wobbles a little; only a real move cancels the press */
+document.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-lpX)>5||Math.abs(e.clientY-lpY)>5)clearTimeout(lpT)});
 document.addEventListener('contextmenu',function(e){var el=e.target.closest('[data-lp]');if(el){e.preventDefault()}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(S.sheet||S.pop)){closeSheet();render({keep:1})}});
  

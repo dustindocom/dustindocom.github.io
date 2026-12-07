@@ -42,7 +42,9 @@ var Local=(function(){
     },
     saveTape:function(t){t.updatedAt=Date.now();state.mine[t.id]=t;flush();return Promise.resolve()},
     deleteTape:function(id){delete state.mine[id];flush();return Promise.resolve()},
-    saveProfile:function(p){state.profile=p;flush();return Promise.resolve()}
+    saveProfile:function(p){state.profile=p;flush();return Promise.resolve()},
+    isAdmin:function(){return Promise.resolve(false)},
+    loadCovers:function(){return Promise.resolve({})}
   };
 })();
 
@@ -66,7 +68,12 @@ var Fire=(function(){
     if(lo!=='guestdj') return Promise.resolve(null);
     var u=x.auth.currentUser;
     if(!u||u.isAnonymous) return Promise.resolve('sandbox');
-    return x.F.getDoc(x.F.doc(x.db,'admins',u.uid)).then(function(s){return s.exists()?'edit':'sandbox'},function(){return 'sandbox'});
+    return adminCheck(x).then(function(a){return a?'edit':'sandbox'});
+  }
+  function adminCheck(x){
+    var u=x.auth.currentUser;
+    if(!u||u.isAnonymous) return Promise.resolve(false);
+    return x.F.getDoc(x.F.doc(x.db,'admins',u.uid)).then(function(s){return s.exists()},function(){return false});
   }
   function sbox(){var o=null;try{o=JSON.parse(ls.get(GKEY)||'null')}catch(e){}return o&&o.tapes?o:{tapes:{},profile:null}}
   function sboxSave(o){ls.set(GKEY,JSON.stringify(o));return Promise.resolve()}
@@ -133,7 +140,9 @@ var Fire=(function(){
           F.getDoc(F.doc(db,'featured','home')),
           F.getDoc(F.doc(db,'profiles',lo)),
           /* every profile, to count how many other DJs liked each MixTape; a failure only hides the counts */
-          F.getDocs(F.collection(db,'profiles')).catch(function(){return {docs:[]}})
+          F.getDocs(F.collection(db,'profiles')).catch(function(){return {docs:[]}}),
+          /* every premium DJ, for the crown beside their name; a failure only hides crowns */
+          F.getDocs(F.query(F.collection(db,'usernames'),F.where('premium','==',true))).catch(function(){return {docs:[]}})
         ]).then(function(r){
           var likes={};
           r[3].docs.forEach(function(d){
@@ -160,7 +169,7 @@ var Fire=(function(){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes};
+            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,premium:r[4].docs.map(function(d){return d.id})};
           });
         });
       });
@@ -177,7 +186,12 @@ var Fire=(function(){
       var lo=cur.name.toLowerCase();
       if(guest==='sandbox'){var sb=sbox();sb.profile=Object.assign({},sb.profile||{},p,{updatedAt:Date.now()});return sboxSave(sb)}
       return boot().then(function(x){var d=Object.assign({},p,{updatedAt:Date.now()});return x.F.setDoc(x.F.doc(x.db,'profiles',lo),d,{merge:true})});
-    }
+    },
+    /* custom MixTape covers: small JPEGs kept as text in Firestore (Cloud Storage needs a paid plan). The rules let only an admin write them */
+    isAdmin:function(){return boot().then(adminCheck).catch(function(){return false})},
+    loadCovers:function(){return boot().then(function(x){return x.F.getDocs(x.F.collection(x.db,'covers'))}).then(function(r){var o={};r.docs.forEach(function(d){o[d.id]=d.data().img});return o})},
+    saveCover:function(id,img){return boot().then(function(x){return x.F.setDoc(x.F.doc(x.db,'covers',id),{img:img,updatedAt:Date.now()})})},
+    deleteCover:function(id){return boot().then(function(x){return x.F.deleteDoc(x.F.doc(x.db,'covers',id))})}
   };
 })();
 

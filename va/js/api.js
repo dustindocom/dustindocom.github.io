@@ -51,8 +51,9 @@ w.VAApi={
     return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()});
   },
   search:function(term){
-    var u='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=40&term='+encodeURIComponent(term);
-    return jsonp(u).then(function(d){return preferClean((d.results||[]).filter(ok)).slice(0,25).map(mapTrack)});
+    /* 200 is the most iTunes returns. pos keeps Apple's own order, which the app blends into its relevance score. */
+    var u='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=200&term='+encodeURIComponent(term);
+    return jsonp(u,12000).then(function(d){return preferClean((d.results||[]).filter(ok)).map(function(r,i){var x=mapTrack(r);x.pos=i;return x})});
   },
   lookupMany:function(ids){
     var chunks=[];for(var i=0;i<ids.length;i+=50)chunks.push(ids.slice(i,i+50));

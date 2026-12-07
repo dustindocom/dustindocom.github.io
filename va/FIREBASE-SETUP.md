@@ -25,6 +25,7 @@ Do these in order. Nothing here needs a credit card.
 - Guest DJ is the exception: its MixTapes and profile are the default every new visitor starts from. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu). To change the default, sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database.
 - A name with a password is locked to its owner. The 37 starter DJs are locked to your admin account.
 - Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document to raise that name to 20.
+- Only DJDustin can upload MixTape cover art. Covers are stored in the `covers` collection (600px JPEGs, one document per MixTape), so they survive re-loading the starter data.
 - Only DJDustin can change `featured/home` (the Hot MixTapes and DJs on the Rise). Edit it in the console, or re-run "Load starter data".
 
 ## If something fails
