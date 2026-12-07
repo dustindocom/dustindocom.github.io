@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>VA by DD admin</title>
+<link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="img/favicon.svg">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F6F1E7;--surface:#FBF8F1;--line:#DDD4C2;--text:#16140F;--muted:#6A6354;--accent:#000;--onaccent:#F9F6EE;--ok:#2E7D4F;--bad:#B3382F;--warn:#9A6A00}
@@ -21,6 +24,7 @@ button:disabled{opacity:.45;cursor:default}
 #log{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:340px;overflow:auto}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
 a.btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-weight:600;text-decoration:none;margin:10px 8px 0 0}
+a.btn[hidden]{display:none}
 a.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 6px}
 .stat{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -56,6 +60,10 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
   <label for="pw" style="font-size:13px;color:var(--muted)">DJDustin password</label>
   <input id="pw" type="password" autocomplete="current-password">
   <button id="go">Sign in</button>
+  <p>
+    <a id="openva" class="btn" href="index.html" hidden>Open VA as DJDustin</a>
+    <a id="tologin" class="btn ghost" href="index.html">Go to main login</a>
+  </p>
 </section>
 <section id="tools" hidden>
   <h2>2. Database</h2>

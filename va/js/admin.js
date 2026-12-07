@@ -14,7 +14,7 @@ var snap=function(s){return {trackId:s.id,title:s.t,artist:s.a,artworkUrl:s.art|
 $('#go').onclick=function(){run(function(){
   return S.fb().then(function(x){
     return x.A.signInWithEmailAndPassword(x.auth,S.emailFor('djdustin'),$('#pw').value).then(function(){
-      X=x;log('Signed in as DJDustin ('+x.auth.currentUser.uid+').','ok');$('#tools').hidden=false;
+      X=x;log('Signed in as DJDustin ('+x.auth.currentUser.uid+').','ok');$('#tools').hidden=false;$('#openva').hidden=false;
     });
   });
 })};
@@ -28,6 +28,15 @@ $('#check').onclick=function(){run(function(){
     return F.setDoc(F.doc(db,'featured','home'),{checkedAt:Date.now()},{merge:true}).then(function(){log('Admin write access: OK (admins/'+X.auth.currentUser.uid+' exists)','ok')},function(e){log('Admin write access: DENIED. Create the admins/'+X.auth.currentUser.uid+' document.','bad')});
   });
 })};
+
+/* open the app under your own name: it resumes the last name used here, and if that was GuestDJ you'd be editing everyone's default */
+$('#openva').onclick=function(){try{localStorage.setItem('va.name','DJDustin')}catch(e){}};
+/* sign out first, or the app would skip its login screen */
+$('#tologin').onclick=function(e){
+  e.preventDefault();
+  var go=function(){location.href='index.html'};
+  S.signOut().then(go,function(x){log('Could not sign out: '+(x&&x.message||x),'bad')});
+};
 
 /* open the app as Guest DJ while still signed in as the admin, so its changes become the shared default */
 $('#editguest').onclick=function(){try{localStorage.setItem('va.name','GuestDJ')}catch(e){}};

@@ -51,7 +51,6 @@ var P={
   trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   down:'M6 9l6 6 6-6',
   note:'M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
-  link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 3.6-6 8-6s8 2 8 6',
   image:'M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01',
@@ -489,10 +488,6 @@ function viewCharts(){
    list.map(function(s,i){return row(s,{rank:i+1,key:'ch',list:ids,sub:L.note?esc(s.a)+' · '+esc(L.note(s)):null})}).join('')+empty+more;
 }
 
-function appleLink(s,cls,inner,style){
-  if(s.url) return '<a class="'+cls+'" href="'+esc(s.url)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;'+(style||'')+'">'+inner+'</a>';
-  return '<button class="'+cls+'" data-a="apple" style="'+(style||'')+'">'+inner+'</button>';
-}
 var GTERM={hip:'hip hop',rnb:'r&b soul',elec:'house electronic',pop:'indie pop',rock:'alternative rock',lat:'reggaeton latin',jazz:'jazz funk',afro:'afrobeats',ctry:'country'};
 function viewCrate(){
   var chips=GORDER.map(function(k){return '<button class="cb" data-a="cq:'+GTERM[k]+'">'+G[k]+'</button>'}).join('');
@@ -950,8 +945,7 @@ function sheetHtml(){
      tagRow(songTags(s),'padding:0 20px 12px')+
      '<button class="srow" data-a="add:'+s.id+'"><span class="ico">'+ic('plus',22)+'</span>Add to MixTape</button>'+
      '<button class="srow" data-a="like:'+s.id+':keep"><span class="ico" style="color:'+(liked?'var(--hi)':'')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</span>'+(liked?'Remove from liked music':'Add to liked music')+'</button>'+
-     (sh.tape?'<button class="srow danger" data-a="rmsong:'+s.id+':'+sh.tape+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Remove from this MixTape</button>':'')+
-     appleLink(s,'srow','<span class="ico">'+ic('link',22)+'</span>Listen on Apple Music'));
+     (sh.tape?'<button class="srow danger" data-a="rmsong:'+s.id+':'+sh.tape+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Remove from this MixTape</button>':''));
   }
   if(sh.type==='add'){
     var s2=SB(sh.id), ts=mineTapes();
@@ -1008,7 +1002,7 @@ function playerHtml(){
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
    '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
-   '<div style="text-align:center;margin-top:auto;padding-top:18px">'+appleLink(s,'pill ghost',ic('link',18)+' Listen on Apple Music','height:40px;font-size:14px')+'<div class="help" style="margin-top:10px">'+(S.sim?'No preview for this song, so playback is simulated.':'30-second previews from Apple Music.')+'</div></div></div>';
+   '<div style="text-align:center;margin-top:auto;padding-top:18px"><div class="help">'+(S.sim?'No preview for this song, so playback is simulated.':'30-second previews from Apple Music.')+'</div></div></div>';
 }
  
 /* ---------- render ---------- */
@@ -1337,7 +1331,6 @@ function act(a,p,el,e){
     case 'customize': S.sheet={type:'custom'};break;
     case 'setav': S.avatar=+p[0];persistProfile();break;
     case 'setbn': S.banner=+p[0];persistProfile();break;
-    case 'apple': toast('No Apple Music link for this song.');break;
     case 'undo': if(S._undo){S._undo();S._undo=null;$('#toast').innerHTML=''}break;
     case 'logout': Store.signOut().catch(function(){});S.user=null;S.admin=false;S.tapes=[];S.liked={};S.likedTapes=[];S.pinned=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying();break;
     case 'guestreset': S.pop=false;Store.resetGuest().then(function(){return Store.load(S.user)}).then(function(d){applyLoad(d);S.stack=[];S.tab='home';render();toast('Back to the Guest DJ default.')}).catch(saveFail);break;
