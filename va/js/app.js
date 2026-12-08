@@ -1048,11 +1048,26 @@ function render(opts){
   $('#mini').style.display=(nonav||!s||isX)?'none':'block';
   $('#mini').innerHTML=(!nonav&&s)?'<div class="mp"><button class="btn0" data-a="player" aria-label="Open player" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left"><div style="width:44px;height:44px;border-radius:9px;flex:none;'+sart(s)+'"></div><div class="meta"><div class="t ell">'+esc(s.t)+'</div><div class="a ell">'+esc(s.a)+'</div></div></button>'+
     '<button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="20" height="20"')+'</button><div class="track"><i data-prog style="width:'+(S.prog*100)+'%"></i></div></div>':'';
-  var layer=$('#layer');
-  layer.innerHTML=playerHtml()||(sheetHtml()+popHtml());
+  renderLayer();
   if(Rows)Rows.restore(sig,keepFocus);
   var nn=$('#newname'); if(nn&&!opts.noFocus) setTimeout(function(){nn.focus();if(nn.value)nn.select()},60);
   wireSignin();
+}
+
+/* player, menus and popups. They slide in only when they open: redrawing one that is already up (a like, play, skip)
+   must not replay that, move its scroll, drop keyboard focus or reload the Apple badge */
+var lastLayer='';
+function renderLayer(){
+  var layer=$('#layer'),sh=S.sheet,key=sh?sh.type+(sh.type==='player'?'':':'+(sh.id||'')):S.pop?'pop':'';
+  var same=!!key&&key===lastLayer,box=same&&layer.querySelector('.player,.sheet'),y=box?box.scrollTop:0;
+  var act=document.activeElement,foc=same&&layer.contains(act)&&act.dataset.a,amb=same&&layer.querySelector('.amb');
+  lastLayer=key;
+  layer.classList.toggle('still',same);
+  layer.innerHTML=playerHtml()||(sheetHtml()+popHtml());
+  if(!same) return;
+  box=layer.querySelector('.player,.sheet'); if(box) box.scrollTop=y;
+  var nb=layer.querySelector('.amb'); if(amb&&nb&&nb.href===amb.href) nb.replaceWith(amb);
+  if(foc) Array.prototype.some.call(layer.querySelectorAll('[data-a]'),function(b){if(b.dataset.a===foc){b.focus({preventScroll:true});return true}});
 }
 
 /* ---------- side-scrolling rows (.hs): keep position + focus across renders, arrow keys, mouse wheel ----------

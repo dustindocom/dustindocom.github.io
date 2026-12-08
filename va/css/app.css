@@ -217,6 +217,7 @@ label.l2{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
 .pgrid.bn button{width:calc(50% - 6px);height:56px;border-radius:12px}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+#layer.still>*{animation:none}
 
 /* full player */
 .player{position:absolute;inset:0;background:var(--bg);animation:up .24s ease-out;display:flex;flex-direction:column;padding:0 28px 28px;overflow-y:auto}
