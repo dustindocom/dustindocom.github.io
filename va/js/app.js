@@ -496,6 +496,12 @@ function viewCrate(){
    '<div class="chips hs" id="cchips">'+chips+'</div><div id="cres">'+crateResults()+'</div>';
 }
 /* ---- search autofill: suggestions dropdown + optional inline completion ---- */
+/* Apple's own badge, unaltered and loaded from Apple (its guidelines ban redrawing or restyling it). Apple's search terms want it near
+   previews and artwork, linking to the song. Songs without a stored link use their Apple id; made-up sample songs get no badge */
+function appleBadge(s){
+  var u=/^https:\/\/(music|itunes|geo\.music)\.apple\.com\//.test(s.url||'')?s.url:/^\d+$/.test(s.id)?'https://music.apple.com/us/song/'+s.id:'';
+  return u?'<a class="amb" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="Listen to '+esc(s.t)+' on Apple Music"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" width="141" height="41" alt="Listen on Apple Music"></a>':'';
+}
 var MINC=2,sgT=null,sgCache={};
 function suggHtml(){
   var sg=S.sg; if(!sg.open||!sg.items.length) return '';
@@ -739,7 +745,7 @@ function viewSettings(){
    '<div class="cap2">Profile</div><div class="card"><button class="crow" data-a="customize"><span style="display:flex;align-items:center;gap:12px">'+ic('brush',20)+'Avatar and banner</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button></div>'+
    '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card" style="padding:12px"><div class="seg">'+[['1','Remember searches'],['0','Do not remember']].map(function(o){return '<button data-a="pref:recent:'+o[0]+'" aria-pressed="'+((PREFS.recent?'1':'0')===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><button class="crow" data-a="sugclear" style="margin-top:8px;border:0;padding:0;min-height:40px"><span>Clear recent searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+nameLink(S.user)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">'+(S.user.premium?20:12)+' songs</span></div></div>'+
    '<div style="padding:4px 20px"><button class="pill ghost" style="width:100%" data-a="logout">'+ic('logout',20)+' Log out</button></div>'+
-   '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected.</p>';
+   '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>';
 }
  
 /* ---------- StudioX: a locked door. Entering from the tab bar plays a power-down transition (xEnter),
@@ -1002,7 +1008,7 @@ function playerHtml(){
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
    '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
-   '<div style="text-align:center;margin-top:auto;padding-top:18px"><div class="help">'+(S.sim?'No preview for this song, so playback is simulated.':'30-second previews from Apple Music.')+'</div></div></div>';
+   '<div style="text-align:center;margin-top:auto;padding-top:18px">'+appleBadge(s)+'<div class="help">'+(S.sim?'No preview for this song, so playback is simulated.':'Preview provided courtesy of iTunes.')+'</div></div></div>';
 }
  
 /* ---------- render ---------- */

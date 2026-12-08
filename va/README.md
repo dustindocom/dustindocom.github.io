@@ -20,7 +20,7 @@ Static site for GitHub Pages. No build step.
 - **Tag pages**: the genre and style tags on a song's ⋯ menu and on each MixTape page open a page with that tag's hot songs and its MixTapes.
 - **Artwork**: every song shows its Apple artwork. MixTape covers are a 2×2 collage of their first four songs, unless the admin uploads one (signed in as DJDustin: the picture button on a MixTape's cover, or its ⋯ menu; no one else sees these controls); the full player uses the 600px image.
 - **Search (Crate)**: the app's own library (instant, ranked by listeners) blended with live Apple Music search (up to 200), deduped and sorted by relevance: exact title or artist first, originals over covers, remixes and karaoke lower. Shows 100 at a time, clean versions preferred, with autofill (see below).
-- **Playback**: one audio element plays Apple's previews. If a stored link has expired, the app looks the song up again and retries.
+- **Playback**: one audio element plays Apple's previews. If a stored link has expired, the app looks the song up again and retries. The full player shows Apple's official "Listen on Apple Music" badge, linked to the song.
 - **Database**: Firebase Auth (anonymous plus optional password-locked names) and Firestore, per `FIREBASE-SETUP.md`.
 - **StudioX**: a locked door. Opening the tab plays a power-down transition into the room; the keycard reader always says ACCESS DENIED. Its muffled music starts muted: the speaker button turns it on (and off again). It stops the moment you leave the tab, switch browser tabs, or the window loses focus.
 
