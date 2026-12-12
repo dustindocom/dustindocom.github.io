@@ -25,8 +25,11 @@ function genreKey(name){
 }
 function bigArt(u){return u?u.replace(/\d+x\d+(bb)?(?=\.)/,'300x300bb'):''}
 function mapTrack(r){
-  return {id:String(r.trackId),t:r.trackName,a:r.artistName,art:bigArt(r.artworkUrl100),prev:r.previewUrl||'',url:r.trackViewUrl||'',g:genreKey(r.primaryGenreName),e:r.trackExplicitness==='explicit'?1:0,y:+String(r.releaseDate||'').slice(0,4)||0};
+  return {id:String(r.trackId),t:r.trackName,a:r.artistName,art:bigArt(r.artworkUrl100),prev:r.previewUrl||'',url:r.trackViewUrl||'',g:genreKey(r.primaryGenreName),e:r.trackExplicitness==='explicit'?1:0,y:yr(r),aid:r.artistId||0,al:r.collectionId||0,an:r.collectionName||''};
 }
+function yr(r){return +String(r.releaseDate||'').slice(0,4)||0}
+function find(q,ms){return jsonp('https://itunes.apple.com/lookup?country=US&'+q,ms||12000).then(function(d){return d.results||[]})}
+function mapAlbum(r){return {id:r.collectionId,t:r.collectionName,a:r.artistName,aid:r.artistId,art:bigArt(r.artworkUrl100),y:yr(r),n:r.trackCount||0,e:r.collectionExplicitness==='explicit'?1:0}}
 var ok=function(r){return r&&r.kind==='song'&&r.trackId&&r.previewUrl};
 /* explicit songs are allowed, but when Apple also has a clean version of the same song, keep only the clean one */
 function nk(s){return (s||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9]/g,'')}
@@ -73,6 +76,31 @@ w.VAApi={
       (r[0].results||[]).forEach(function(x){var k='a:'+x.artistName.toLowerCase();if(x.artistName&&!seen[k]){seen[k]=1;out.push({type:'artist',text:x.artistName})}});
       preferClean((r[1].results||[]).filter(ok)).forEach(function(x){var k='s:'+x.trackName.toLowerCase()+x.artistName.toLowerCase();if(!seen[k]){seen[k]=1;out.push({type:'song',text:x.trackName,sub:x.artistName,art:bigArt(x.artworkUrl100).replace('300x300','100x100')})}});
       return out.slice(0,8);
+    });
+  },
+  /* Apple's id for a song's artist (the first one named), by the song, or by name if Apple no longer has the song */
+  artistOf:function(trackId,name){
+    return find('id='+encodeURIComponent(trackId)).then(function(r){
+      if(r[0]&&r[0].artistId) return r[0].artistId;
+      return jsonp('https://itunes.apple.com/search?media=music&entity=musicArtist&country=US&limit=1&term='+encodeURIComponent(name),12000).then(function(d){var x=(d.results||[])[0];if(!x)throw new Error('no artist');return x.artistId});
+    });
+  },
+  /* {name, genre, songs, albums}, both lists in Apple's order, most popular first. Songs include other artists' songs they feature on.
+     Songs come from an artist search: the lookup by artist id puts remixes ahead of the hits for some artists */
+  artist:function(aid){
+    return find('id='+aid+'&entity=album&limit=200').then(function(r){
+      var a=r.filter(function(x){return x.wrapperType==='artist'})[0]; if(!a) throw new Error('no artist');
+      return jsonp('https://itunes.apple.com/search?media=music&entity=song&attribute=artistTerm&country=US&limit=200&term='+encodeURIComponent(a.artistName),12000).then(function(d){
+        return {id:a.artistId,name:a.artistName,genre:a.primaryGenreName||'',songs:preferClean((d.results||[]).filter(ok)).map(mapTrack),
+          albums:r.filter(function(x){return x.wrapperType==='collection'&&x.artistId===a.artistId}).map(mapAlbum)};
+      });
+    });
+  },
+  /* an album and its songs, in track order */
+  album:function(cid){
+    return find('id='+cid+'&entity=song&limit=200').then(function(r){
+      var c=r.filter(function(x){return x.wrapperType==='collection'})[0]; if(!c) throw new Error('no album');
+      var al=mapAlbum(c);al.songs=r.filter(ok).map(mapTrack);return al;
     });
   },
   lookup:function(id){
