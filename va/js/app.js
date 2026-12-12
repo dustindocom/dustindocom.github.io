@@ -638,7 +638,7 @@ function suggestSoon(typedInput){
   if(sgCache[key]){show(sgCache[key]);return}
   sgT=setTimeout(function(){
     VAApi.suggest(q).then(function(items){sgCache[key]=items;show(items)}).catch(function(){});
-  },160);
+  },900);
 }
 function commitSearch(text){
   S.crateQ=text;var q=$('#q');if(q){q.value=text;try{q.setSelectionRange(text.length,text.length)}catch(e){}}
@@ -1632,7 +1632,7 @@ document.addEventListener('keydown',function(e){
   }
 });
 document.addEventListener('input',function(e){
-  if(e.target.id==='q'){S.crateQ=e.target.value;crateSearchSoon(350);suggestSoon(e.inputType&&e.inputType.indexOf('insert')===0);}
+  if(e.target.id==='q'){S.crateQ=e.target.value;crateSearchSoon(900);suggestSoon(e.inputType&&e.inputType.indexOf('insert')===0);}
   if(e.target.id==='newdesc')$('#desccount').textContent=e.target.value.length+'/'+DESC_MAX;
   if(e.target.id==='uname'){
     var g=e.target.value.trim().toLowerCase()==='guestdj'||e.target.value.trim()==='';
