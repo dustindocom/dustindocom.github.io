@@ -38,7 +38,7 @@ var Local=(function(){
     load:function(){
       var raw=ls.get(key());state={mine:{},profile:null};
       if(raw){try{state=JSON.parse(raw)}catch(e){}}
-      return Promise.resolve({tapes:null,mine:Object.keys(state.mine).map(function(k){var t=state.mine[k];return {id:t.id,title:t.name,owner:'me',songs:t.songs,updated:t.updatedAt||0}}),profile:state.profile,hot:null,djs:null,likes:{},first:!raw});
+      return Promise.resolve({tapes:null,mine:Object.keys(state.mine).map(function(k){var t=state.mine[k];return {id:t.id,title:t.name,owner:'me',songs:t.songs,desc:t.description||'',updated:t.updatedAt||0}}),profile:state.profile,hot:null,djs:null,likes:{},first:!raw});
     },
     saveTape:function(t){t.updatedAt=Date.now();state.mine[t.id]=t;flush();return Promise.resolve()},
     deleteTape:function(id){delete state.mine[id];flush();return Promise.resolve()},
@@ -139,16 +139,17 @@ var Fire=(function(){
           F.getDocs(F.collection(db,'playlists')),
           F.getDoc(F.doc(db,'featured','home')),
           F.getDoc(F.doc(db,'profiles',lo)),
-          /* every profile, to count how many other DJs liked each MixTape; a failure only hides the counts */
+          /* every profile, for who liked each MixTape and their avatars; a failure only hides those */
           F.getDocs(F.collection(db,'profiles')).catch(function(){return {docs:[]}}),
           /* every premium DJ, for the crown beside their name; a failure only hides crowns */
           F.getDocs(F.query(F.collection(db,'usernames'),F.where('premium','==',true))).catch(function(){return {docs:[]}})
         ]).then(function(r){
-          var likes={};
+          var likes={},avatars={}; // likes: MixTape id -> ids of the other DJs who like it
           r[3].docs.forEach(function(d){
-            if(d.id===lo) return;
+            if(d.data().avatar) avatars[d.id]=djView(d.id,null,d.data()).av;
+            if(d.id===lo||d.id==='guestdj') return; // Guest DJ's likes are everyone's starting point, not a person's
             var l=d.data().likedMixtapes||[];
-            l.forEach(function(id,i){if(l.indexOf(id)===i)likes[id]=(likes[id]||0)+1});
+            l.forEach(function(id,i){if(l.indexOf(id)===i)(likes[id]=likes[id]||[]).push(d.id)});
           });
           var tapes=r[0].docs.map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],updated:v.updatedAt||0,desc:v.description||''}});
           var profile=r[2].exists()?r[2].data():null;
@@ -169,7 +170,7 @@ var Fire=(function(){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,premium:r[4].docs.map(function(d){return d.id})};
+            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id})};
           });
         });
       });

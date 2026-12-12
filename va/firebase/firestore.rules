@@ -39,13 +39,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function descOk() { return request.resource.data.get('description', '').size() <= 150; }
+
     match /playlists/{id} {
       allow read: if true;
       allow create: if canEditAs(request.resource.data.ownerName)
-        && request.resource.data.songs.size() <= songLimit(request.resource.data.ownerName);
+        && request.resource.data.songs.size() <= songLimit(request.resource.data.ownerName)
+        && descOk();
       allow update: if canEditAs(resource.data.ownerName)
         && request.resource.data.ownerName == resource.data.ownerName
-        && request.resource.data.songs.size() <= songLimit(resource.data.ownerName);
+        && request.resource.data.songs.size() <= songLimit(resource.data.ownerName)
+        && descOk();
       allow delete: if canEditAs(resource.data.ownerName);
     }
 

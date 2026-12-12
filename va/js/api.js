@@ -25,7 +25,7 @@ function genreKey(name){
 }
 function bigArt(u){return u?u.replace(/\d+x\d+(bb)?(?=\.)/,'300x300bb'):''}
 function mapTrack(r){
-  return {id:String(r.trackId),t:r.trackName,a:r.artistName,art:bigArt(r.artworkUrl100),prev:r.previewUrl||'',url:r.trackViewUrl||'',g:genreKey(r.primaryGenreName),e:r.trackExplicitness==='explicit'?1:0};
+  return {id:String(r.trackId),t:r.trackName,a:r.artistName,art:bigArt(r.artworkUrl100),prev:r.previewUrl||'',url:r.trackViewUrl||'',g:genreKey(r.primaryGenreName),e:r.trackExplicitness==='explicit'?1:0,y:+String(r.releaseDate||'').slice(0,4)||0};
 }
 var ok=function(r){return r&&r.kind==='song'&&r.trackId&&r.previewUrl};
 /* explicit songs are allowed, but when Apple also has a clean version of the same song, keep only the clean one */
@@ -50,9 +50,10 @@ w.VAApi={
   loadPart:function(g){
     return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()});
   },
-  search:function(term){
+  /* byGenre: term is a genre name and only songs Apple files under it come back */
+  search:function(term,byGenre){
     /* 200 is the most iTunes returns. pos keeps Apple's own order, which the app blends into its relevance score. */
-    var u='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=200&term='+encodeURIComponent(term);
+    var u='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=200'+(byGenre?'&attribute=genreIndex':'')+'&term='+encodeURIComponent(term);
     return jsonp(u,12000).then(function(d){return preferClean((d.results||[]).filter(ok)).map(function(r,i){var x=mapTrack(r);x.pos=i;return x})});
   },
   lookupMany:function(ids){

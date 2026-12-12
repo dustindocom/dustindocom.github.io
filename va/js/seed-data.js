@@ -1,7 +1,9 @@
 /* Starter data shared by the app (local demo mode) and the admin seeding page. Tapes and songs live in seed-tapes.js. */
 (function(w){
 'use strict';
-var D=w.VASeedTapes;
+var D=w.VASeedTapes, DESC=w.VASeedDesc||{};
+/* original release year of each starter song: {track id: year} */
+var YEARS={};Object.keys(w.VASeedYears||{}).forEach(function(y){w.VASeedYears[y].split(' ').forEach(function(id){YEARS[id]=+y})});
 /* id (lowercase name), name, style, avatar [tone, pattern], premium (up to 20 songs) */
 var DJS=[
 {id:"crateking_ray",name:"CrateKing_Ray",style:"Hip-Hop",av:["ochre","record"],premium:true},
@@ -52,12 +54,28 @@ var SONGS=Object.keys(D.S).map(function(id){var s=D.S[id];return {id:id,t:s[0],a
 /* SPEC rows: [id, title, owner, mood tags, main genre, song ids] */
 var SPEC=D.T;
 function buildTape(sp,i){
-  return {id:sp[0],title:sp[1],owner:sp[2],tags:sp[3].slice(),genre:sp[4],songs:sp[5].slice(),updated:1000-i,premade:true};
+  return {id:sp[0],title:sp[1],owner:sp[2],tags:sp[3].slice(),genre:sp[4],songs:sp[5].slice(),desc:DESC[sp[0]]||'',updated:1000-i,premade:true};
 }
 function mine(songs,id,title,genres,n,u){
   var ids=[];
   genres.forEach(function(g){songs.forEach(function(s){ if(s.g===g&&ids.length<n&&ids.indexOf(s.id)<0)ids.push(s.id)})});
   return {id:id,title:title,owner:'me',genre:genres[0],songs:ids,updated:u};
 }
-w.VASeed={DJS:DJS,RISE:RISE,HOT:HOT,LIKED:LIKED,LEGACY:LEGACY,SONGS:SONGS,SPEC:SPEC,buildTape:buildTape,mine:mine};
+/* which starter DJs like which starter tapes: {tape id: [DJ ids]}. Fixed, so every visitor sees the same likes.
+   A DJ mostly likes tapes in the genres they make themselves, never their own, and some tapes are simply more popular */
+function chance(s){
+  var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;
+  return (h>>>0)/4294967296;
+}
+function starterLikes(){
+  var makes={},out={};
+  SPEC.forEach(function(sp){(makes[sp[2]]=makes[sp[2]]||{})[sp[4]]=1});
+  SPEC.forEach(function(sp){
+    var pop=.08+.92*Math.pow(chance('pop'+sp[0]),1.7); if(HOT.indexOf(sp[0])>=0)pop=Math.max(pop,.85);
+    out[sp[0]]=DJS.filter(function(d){return d.id!==sp[2]&&chance(d.id+'|'+sp[0])<pop*((makes[d.id]||{})[sp[4]]?.85:.4)}).map(function(d){return d.id});
+  });
+  return out;
+}
+w.VASeed={DESC:DESC,YEARS:YEARS,starterLikes:starterLikes,DJS:DJS,RISE:RISE,HOT:HOT,LIKED:LIKED,LEGACY:LEGACY,SONGS:SONGS,SPEC:SPEC,buildTape:buildTape,mine:mine};
 })(window);

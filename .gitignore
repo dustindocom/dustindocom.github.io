@@ -1,5 +1,6 @@
 _build-script-optional.py.txt
 .claude/
 va/data/
+va/lib.json
 ee/source/node_modules/
 aaa/textures/
