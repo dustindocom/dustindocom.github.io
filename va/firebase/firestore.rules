@@ -18,6 +18,18 @@ service cloud.firestore {
       return userDoc(name).get('premium', false) == true ? 20 : 12;
     }
 
+    // Starter content: the app's own DJs and MixTapes, kept apart from the people who sign up
+    // (usernames, profiles, playlists). Everyone reads it, only an admin writes it.
+    match /starterDjs/{name} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /starterMixtapes/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // People. A starter DJ's name can't be taken.
     match /usernames/{name} {
       allow read: if true;
       allow create: if signedIn()
@@ -26,6 +38,7 @@ service cloud.firestore {
         && !(name in ['djdustin','dj-dustin','dj_dustin','dj.dustin',
                       'guestdj','guest-dj','guest_dj','guest.dj',
                       'admin','moderator','support','null','undefined'])
+        && !exists(/databases/$(db)/documents/starterDjs/$(name))
         && request.resource.data.get('premium', false) == false
         && (request.resource.data.protected == false
             || request.resource.data.ownerUid == request.auth.uid);
@@ -50,7 +63,8 @@ service cloud.firestore {
         && request.resource.data.ownerName == resource.data.ownerName
         && request.resource.data.songs.size() <= songLimit(resource.data.ownerName)
         && descOk();
-      allow delete: if canEditAs(resource.data.ownerName);
+      // admin first, so deleting one that is already gone is not an error
+      allow delete: if isAdmin() || canEditAs(resource.data.ownerName);
     }
 
     // custom MixTape cover art, one document per MixTape id: everyone sees it, only an admin sets it

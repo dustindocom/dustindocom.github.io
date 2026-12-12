@@ -17,14 +17,28 @@ Do these in order. Nothing here needs a credit card.
    - Document ID `guestdj` in `usernames`: `name` `GuestDJ`, `protected` false, `premium` false.
 8. **Allow your site.** Authentication → Settings → Authorized domains → add `yourname.github.io`.
 9. **Make sure charts exist.** Actions → Refresh charts → Run workflow (see README). The Music catalog panel at the top of `admin.html` shows the song count once it has run.
-10. **Load the starter data.** Open `https://yourname.github.io/yourrepo/admin.html`, enter the DJDustin password, click **Check setup**, then **Load starter data**. This creates the 37 starter DJs (locked to your admin account; 8 are premium), 400 premade MixTapes with real Apple songs, and the Home lists (6 Hot MixTapes, 8 DJs on the Rise).
+10. **Load the starter data.** Open `https://yourname.github.io/yourrepo/admin.html`, enter the DJDustin password, click **Check setup**, then **Load starter data**. This creates the 37 starter DJs (8 are premium) in `starterDjs`, 400 premade MixTapes with real Apple songs in `starterMixtapes`, and the Home lists (6 Hot MixTapes, 8 DJs on the Rise).
 11. **Try it.** Open the site, sign in with a new name, like a MixTape, create one, reload.
+
+## What is in the database
+| Collection | Holds |
+|---|---|
+| `starterDjs`, `starterMixtapes` | The app's own DJs and MixTapes. Only the admin can change them. |
+| `usernames`, `profiles`, `playlists` | People who sign up and what they make, plus DJDustin and Guest DJ. |
+| `covers`, `featured`, `admins` | Uploaded cover art, the Home lists, and who is an admin. |
+
+### Moving an older database to this layout
+Starter content used to sit among people's. Do these in order; the site keeps working throughout.
+1. Put the current version of the site online.
+2. Publish the current `firebase/firestore.rules` (step 5).
+3. On `admin.html`, sign in and press **Move starter content**. It copies and checks, and deletes nothing.
+4. Open the site and look around. Then press **Delete the old copies**. Likes, pins, covers and the Home lists keep working, because the ids stay the same.
 
 ## How editing works
 - A name with no password is open: anyone who signs in as that name can edit its MixTapes.
 - Guest DJ is the exception: its MixTapes and profile are the default every new visitor starts from. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu). To change the default, sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database.
-- A name with a password is locked to its owner. The 37 starter DJs are locked to your admin account.
-- Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document to raise that name to 20.
+- A name with a password is locked to its owner. The 37 starter DJs are not accounts: nobody can sign in as one or take its name.
+- Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document (or `starterDjs` for a starter DJ) to raise that name to 20.
 - Only DJDustin can upload MixTape cover art. Covers are stored in the `covers` collection (600px JPEGs, one document per MixTape), so they survive re-loading the starter data.
 - Only DJDustin can change `featured/home` (the Hot MixTapes and DJs on the Rise). Edit it in the console, or re-run "Load starter data".
 

@@ -1,7 +1,9 @@
 /* VAStore: one interface, two backends.
    - Firebase (Auth + Firestore) when js/firebase-config.js has a config.
    - Local demo mode (localStorage) when it doesn't.
-   Song objects stored in the database: {trackId, title, artist, artworkUrl, genre}. */
+   Song objects stored in the database: {trackId, title, artist, artworkUrl, genre}.
+   Collections: starterDjs and starterMixtapes hold the app's own DJs and MixTapes; usernames, profiles and playlists hold people's.
+   Databases set up before that split have both kinds in the people's collections; load() reads either, until admin.html moves them. */
 (function(w){
 'use strict';
 var CFG=w.VA_FIREBASE, FB_ON=!!(CFG&&CFG.apiKey&&CFG.projectId);
@@ -118,7 +120,10 @@ var Fire=(function(){
           if(lo==='guestdj') throw err('setup','Guest DJ is not set up in the database yet. See the setup guide.');
           checkName(name);
           if(RESERVED.indexOf(lo)>=0) throw err('reserved','That name is reserved. Try another.');
-          return ensureAuth(x).then(function(){
+          return x.F.getDoc(x.F.doc(x.db,'starterDjs',lo)).catch(function(){return null}).then(function(sd){
+            if(sd&&sd.exists()) throw err('taken','That name belongs to a DJ on the Rise. Try another.');
+            return ensureAuth(x);
+          }).then(function(){
             var uid=x.auth.currentUser.uid, data={name:name,protected:!!pw,premium:false,createdAt:Date.now()};
             var link=pw?x.A.linkWithCredential(x.auth.currentUser,x.A.EmailAuthProvider.credential(emailFor(lo),pw)):Promise.resolve();
             if(pw) data.ownerUid=uid;
@@ -134,15 +139,18 @@ var Fire=(function(){
     load:function(user){
       var lo=user.name.toLowerCase();
       return boot().then(function(x){
-        var F=x.F,db=x.db;
+        var F=x.F,db=x.db,none=function(){return {docs:[]}};
         return Promise.all([
           F.getDocs(F.collection(db,'playlists')),
           F.getDoc(F.doc(db,'featured','home')),
           F.getDoc(F.doc(db,'profiles',lo)),
           /* every profile, for who liked each MixTape and their avatars; a failure only hides those */
-          F.getDocs(F.collection(db,'profiles')).catch(function(){return {docs:[]}}),
+          F.getDocs(F.collection(db,'profiles')).catch(none),
           /* every premium DJ, for the crown beside their name; a failure only hides crowns */
-          F.getDocs(F.query(F.collection(db,'usernames'),F.where('premium','==',true))).catch(function(){return {docs:[]}})
+          F.getDocs(F.query(F.collection(db,'usernames'),F.where('premium','==',true))).catch(none),
+          /* the starter content; empty or refused until it has been moved here, and then the copies in the people's collections are used */
+          F.getDocs(F.collection(db,'starterMixtapes')).catch(none),
+          F.getDocs(F.collection(db,'starterDjs')).catch(none)
         ]).then(function(r){
           var likes={},avatars={}; // likes: MixTape id -> ids of the other DJs who like it
           r[3].docs.forEach(function(d){
@@ -151,7 +159,10 @@ var Fire=(function(){
             var l=d.data().likedMixtapes||[];
             l.forEach(function(id,i){if(l.indexOf(id)===i)(likes[id]=likes[id]||[]).push(d.id)});
           });
-          var tapes=r[0].docs.map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],updated:v.updatedAt||0,desc:v.description||''}});
+          var sdj={},moved={};
+          r[6].docs.forEach(function(d){sdj[d.id]=d.data()});
+          r[5].docs.forEach(function(d){moved[d.id]=1});
+          var tapes=r[5].docs.concat(r[0].docs.filter(function(d){return !moved[d.id]})).map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],updated:v.updatedAt||0,desc:v.description||''}});
           var profile=r[2].exists()?r[2].data():null;
           if(guest==='sandbox'){
             /* lay this visitor's own Guest DJ changes over the shared default */
@@ -166,11 +177,12 @@ var Fire=(function(){
           var feat=r[1].exists()?r[1].data():{};
           var names=feat.djsOnTheRise||[];
           return Promise.all(names.map(function(n){
+            if(sdj[n]) return djView(n,sdj[n],sdj[n]);
             return Promise.all([F.getDoc(F.doc(db,'usernames',n)),F.getDoc(F.doc(db,'profiles',n))]).then(function(z){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id})};
+            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id}).concat(Object.keys(sdj).filter(function(n){return sdj[n].premium}))};
           });
         });
       });
