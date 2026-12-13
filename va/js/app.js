@@ -128,8 +128,12 @@ function unsnap(o){
   if(!CAT[id]) CAT[id]={id:id,t:o.title,a:o.artist,art:o.artworkUrl||'',g:o.genre||'pop',tone:TONE_G[o.genre||'pop']||'graphite',prev:'',url:'',y:o.year||0};
   return id;
 }
-function tapeOut(t){return {id:t.id,name:t.title,description:t.desc||'',createdAt:t.created||t.updated||Date.now(),songs:t.songs.map(snap).filter(Boolean)}}
-function profileOut(){var a=AVPRESETS[S.avatar];return {avatar:a[0]+':'+a[1],banner:S.banner,likedSongs:Object.keys(S.liked).map(snap).filter(Boolean),likedMixtapes:S.likedTapes.slice(),pinnedMixtapes:S.pinned.slice()}}
+/* liked songs, newest first. S.liked maps a song id to its place in line, higher = liked later; the order can't come from the object's keys,
+   because browsers sort number-like keys by number. Saved as a list, newest first. */
+function likedIds(){return Object.keys(S.liked).sort(function(a,b){return S.liked[b]-S.liked[a]})}
+function likeSong(id){var top=likedIds()[0];S.liked[id]=top?S.liked[top]+1:1}
+function tapeOut(t){return {id:t.id,name:t.title,description:t.desc||'',createdAt:t.created||t.updated||Date.now(),songs:t.songs.map(snap).filter(Boolean),cover:onTape(t,t.cover)}}
+function profileOut(){var a=AVPRESETS[S.avatar];return {avatar:a[0]+':'+a[1],banner:S.banner,likedSongs:likedIds().map(snap).filter(Boolean),likedMixtapes:S.likedTapes.slice(),pinnedMixtapes:S.pinned.slice()}}
 function saveFail(e){console.warn(e);toast('Could not save. Check your connection and try again.')}
 function persistTape(t){if(t&&t.owner==='me'&&S.user)Store.saveTape(tapeOut(t)).catch(saveFail)}
 function persistProfile(){if(S.user)Store.saveProfile(profileOut()).catch(saveFail)}
@@ -207,10 +211,10 @@ function applyLoad(r){
     RISE=rd.length?rd.map(function(d){return d.id}):VASeed.RISE.slice();
     /* the database doesn't store mood tags, the main genre or starter descriptions; starter tapes get theirs back from the seed */
     var spec={};VASeed.SPEC.forEach(function(sp){spec['premade-'+sp[0]]=sp});
-    S.tapes=r.tapes.map(function(t){var sp=spec[t.id];return {id:t.id,title:t.title,owner:t.owner===me?'me':t.owner,desc:t.desc||(sp&&VASeed.DESC[sp[0]])||'',songs:t.songs.map(unsnap),updated:t.updated||0,premade:!!DB(t.owner),tags:sp?sp[3].slice():[],genre:sp?sp[4]:null}});
+    S.tapes=r.tapes.map(function(t){var sp=spec[t.id];return {id:t.id,title:t.title,owner:t.owner===me?'me':t.owner,desc:t.desc||(sp&&VASeed.DESC[sp[0]])||'',songs:t.songs.map(unsnap),cover:t.cover||[],updated:t.updated||0,premade:!!DB(t.owner),tags:sp?sp[3].slice():[],genre:sp?sp[4]:null}});
   }else{
     DJS=VASeed.DJS.slice();RISE=VASeed.RISE.slice();
-    var mt=r.mine.map(function(t){return {id:t.id,title:t.title,owner:'me',desc:t.desc||'',songs:t.songs.map(unsnap),updated:t.updated}});
+    var mt=r.mine.map(function(t){return {id:t.id,title:t.title,owner:'me',desc:t.desc||'',songs:t.songs.map(unsnap),cover:t.cover||[],updated:t.updated}});
     if(r.first&&!mt.length){mt=[VASeed.mine(SONGS,'m1','driving with no destination',['elec','rnb'],8,2000),VASeed.mine(SONGS,'m2','Sunday morning, no plans',['rnb','jazz'],7,1900)];seedMine=mt}
     S.tapes=VASeed.SPEC.map(function(sp,i){return VASeed.buildTape(sp,i,SONGS)}).concat(mt);
   }
@@ -219,11 +223,11 @@ function applyLoad(r){
   S.likes=r.likes||{};S.avatars=r.avatars||{};
   var pr=r.profile;
   if(pr){
-    S.liked={};(pr.likedSongs||[]).forEach(function(o){S.liked[unsnap(o)]=1});
+    S.liked={};(pr.likedSongs||[]).slice().reverse().forEach(function(o,i){S.liked[unsnap(o)]=i+1});
     S.likedTapes=(pr.likedMixtapes||[]).slice();S.pinned=(pr.pinnedMixtapes||[]).slice();
     var ai=AVPRESETS.map(function(a){return a.join(':')}).indexOf(pr.avatar);S.avatar=ai<0?0:ai;S.banner=pr.banner||0;
   }else if(!r.tapes){
-    S.liked={};if(SONGS.length>3){S.liked[SONGS[1].id]=1;S.liked[SONGS[3].id]=1}
+    S.liked={};if(SONGS.length>3){likeSong(SONGS[3].id);likeSong(SONGS[1].id)}
     S.likedTapes=VASeed.LIKED.slice();S.pinned=[];
     S.tapes.filter(function(t){return t.owner==='me'}).forEach(function(t){S.likedTapes.unshift(t.id);S.pinned.push(t.id)});
     S.avatar=0;S.banner=0;
@@ -239,7 +243,7 @@ function hydrate(only){
   if(!want){
     want=[];
     favTapes().concat(S.hot.map(tapeBy)).concat(S.tapes.filter(function(t){return t.owner==='me'})).forEach(function(t){if(t)want=want.concat(t.songs)});
-    want=want.concat(Object.keys(S.liked)).concat(mostMixed().slice(0,20).map(function(m){return m.id})).concat(hotTracks().slice(0,20).map(function(s){return s.id}));
+    want=want.concat(likedIds()).concat(mostMixed().slice(0,20).map(function(m){return m.id})).concat(hotTracks().slice(0,20).map(function(s){return s.id}));
   }
   var ids=want.filter(function(id,i){var c=CAT[id];return c&&!c.prev&&!c.asked&&/^\d+$/.test(id)&&want.indexOf(id)===i});
   if(!ids.length) return;
@@ -361,16 +365,30 @@ function hotCard(t){
 function songCount(id){var n=0;S.tapes.forEach(function(t){if(t.songs.indexOf(id)>=0)n++});return n}
 var curSong=function(){return S.playing?SB(S.playing.songId):null};
 var meAv=function(){var a=AVPRESETS[S.avatar];return AVK(a[0],a[1])};
+/* t.cover: up to four song ids the owner picked for the cover, in order. Empty means automatic: the first four different artworks.
+   A pick counts only while its song is on the MixTape */
+var COVER_MAX=4;
+function onTape(t,picks){return (Array.isArray(picks)?picks:[]).filter(function(id){return t.songs.indexOf(id)>=0}).slice(0,COVER_MAX)}
+/* one song id per different artwork, in the MixTape's order */
+function tapeArts(t,ids){var seen={};return (ids||t.songs||[]).filter(function(id){var x=SB(id);if(!x||!x.art||seen[x.art])return false;return seen[x.art]=true})}
 var coverStyle=function(t){
   if(COVERS[t.id]) return "background:url('"+COVERS[t.id].url+"') center/cover no-repeat";
-  var arts=[];(t.songs||[]).forEach(function(id){var x=SB(id);if(x&&x.art&&arts.length<4&&arts.indexOf(x.art)<0)arts.push(x.art)});
+  return collage(t,t.cover);
+};
+function collage(t,picks){
+  var arts=tapeArts(t,onTape(t,picks)),own=arts.length;
+  if(!own) arts=tapeArts(t);
+  arts=arts.slice(0,COVER_MAX).map(function(id){return SB(id).art});
+  /* two or three picks still fill the 2x2 grid, with the first one on both corners */
+  if(own===2) arts=[arts[0],arts[1],arts[1],arts[0]];
+  if(own===3) arts.push(arts[0]);
   var f=t.songs&&t.songs.length&&SB(t.songs[0]);
   var g=art(TONE_G[t.genre]||(f&&TONE_G[f.g])||'graphite').slice(11);
   var u=function(x){return "url('"+x+"')"};
   if(arts.length>=4) return 'background:'+u(arts[0])+' 0 0/50% 50% no-repeat,'+u(arts[1])+' 100% 0/50% 50% no-repeat,'+u(arts[2])+' 0 100%/50% 50% no-repeat,'+u(arts[3])+' 100% 100%/50% 50% no-repeat,'+g;
   if(arts.length) return 'background:'+u(arts[0])+' center/cover no-repeat,'+g;
   return 'background:'+g;
-};
+}
 var sartBig=function(x){return x&&x.art?"background:url('"+x.art.replace('300x300','600x600')+"') center/cover no-repeat,"+art(x.tone||'graphite').slice(11):art(x?x.tone:'graphite')};
  
 /* ---------- components ---------- */
@@ -773,7 +791,7 @@ function viewMe(){
     body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
       '<div><button class="newt" data-a="newtape"><span>'+ic('plus',26)+'</span>New MixTape</button></div></div>'+mtCap.btn;
   }else{
-    var ls=Object.keys(S.liked).map(SB).filter(Boolean);
+    var ls=likedIds().map(SB).filter(Boolean);
     body=ls.length?rowsFor(ls,'liked',20):'<div class="empty"><b>No liked songs yet</b>Tap the heart on any song to keep it here.</div>';
   }
   var count=Object.keys(S.liked).length;
@@ -782,6 +800,8 @@ function viewMe(){
    '<div style="padding:16px 20px 0"><div class="seg"><button data-a="metab:tapes" aria-pressed="'+(S.meTab==='tapes')+'">My MixTapes</button><button data-a="metab:liked" aria-pressed="'+(S.meTab==='liked')+'">Liked music ('+count+')</button></div></div>'+body;
 }
  
+/* the cover picker needs your own MixTape and at least two different artworks to choose from */
+function canPick(t){return t.owner==='me'&&tapeArts(t).length>1}
 function viewTape(id){
   var t=tapeBy(id); if(!t) return topbar('')+'<div class="empty"><b>MixTape not found</b></div>';
   var own=t.owner==='me', lim=limitOf(t), liked=S.likedTapes.indexOf(t.id)>=0, pinned=S.pinned.indexOf(t.id)>=0&&liked;
@@ -789,7 +809,7 @@ function viewTape(id){
   var rows=t.songs.length?t.songs.map(function(sid,i){return row(SB(sid),{rank:i+1,key:'tp'+t.id,list:ids,tape:own?t.id:''})}).join(''):
     '<div class="empty"><b>No songs yet</b>Find songs in Search and add them from the ⋯ menu.<div style="margin-top:14px"><button class="pill" data-a="tab:crate">Open Search</button></div></div>';
   return topbar('',own?'':'')+
-   '<div class="tcover" style="'+coverStyle(t)+'">'+(S.admin?'<button class="cvbtn" data-a="cover:'+t.id+'" aria-label="Upload cover art" title="Upload cover art">'+ic('image',20)+'</button>':'')+'</div>'+
+   '<div class="tcover" style="'+coverStyle(t)+'">'+(canPick(t)?'<button class="cvbtn" data-a="covers:'+t.id+'" aria-label="Choose cover art" title="Choose cover art">'+ic('image',20)+'</button>':S.admin?'<button class="cvbtn" data-a="cover:'+t.id+'" aria-label="Upload cover art" title="Upload cover art">'+ic('image',20)+'</button>':'')+'</div>'+
    '<div class="tmeta"><h1>'+esc(t.title)+(own?'<button class="btn0" data-a="askrename:'+t.id+'" aria-label="Edit name and description" title="Edit name and description" style="color:var(--muted);margin-left:8px;vertical-align:2px;padding:4px">'+ic('pencil',18)+'</button>':'')+'</h1><div class="by">by '+ownerHtml(t)+'</div>'+
    (t.desc?'<p class="tdesc">'+esc(t.desc)+'</p>':'')+
    '<span class="cnt'+(t.songs.length>=lim?' full':'')+'">'+t.songs.length+'/'+lim+' songs'+(t.songs.length>=lim?' · full':'')+'</span>'+
@@ -1167,10 +1187,19 @@ function sheetHtml(){
     return wrap('<h3>'+esc(t.title)+'</h3>'+
      '<button class="srow" data-a="liketape:'+t.id+':keep"><span class="ico" style="color:'+(liked?'var(--hi)':'')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</span>'+(liked?'Remove from Favorites':'Add to Favorites')+'</button>'+
      '<button class="srow'+(liked?'':' dis')+'" data-a="pintape:'+t.id+':keep"><span class="ico">'+ic('pin',22,{fill:pinned?'currentColor':'none'})+'</span>'+(pinned?'Unpin from the top':'Pin to the top of Favorites')+'</button>'+
+     (canPick(t)?'<button class="srow" data-a="covers:'+t.id+'"><span class="ico">'+ic('image',22)+'</span>Choose cover art</button>':'')+
      (S.admin?'<button class="srow" data-a="cover:'+t.id+'"><span class="ico">'+ic('image',22)+'</span>'+(COVERS[t.id]?'Replace cover art':'Upload cover art')+'</button>'+
       (COVERS[t.id]?'<button class="srow" data-a="uncover:'+t.id+'"><span class="ico">'+ic('x',22)+'</span>Remove cover art</button>':''):'')+
      (own?'<button class="srow" data-a="askrename:'+t.id+'"><span class="ico">'+ic('pencil',22)+'</span>Edit name and description</button>':'')+
      (own?'<button class="srow danger" data-a="askdel:'+t.id+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Delete MixTape</button>':''));
+  }
+  if(sh.type==='covers'){
+    var ct=tapeBy(sh.id),up=!!COVERS[ct.id],pk=sh.pick;
+    return wrap('<h3>Cover art</h3><div class="cvtop"><div class="cvprev" style="'+collage(ct,pk)+'" role="img" aria-label="Cover preview"></div><div><b aria-live="polite">'+(pk.length?pk.length+' of '+COVER_MAX+' picked':'Automatic')+'</b><p class="help">Pick one for a full cover, or up to four for a grid. With none picked, the first four artworks are used.</p>'+
+      (up?'<p class="help">This MixTape has an uploaded picture, which shows instead of these.</p>':'')+'</div></div>'+
+     '<div class="cvgrid">'+tapeArts(ct).map(function(id){var x=SB(id),n=pk.indexOf(id)+1;
+      return '<button data-a="covpick:'+id+'" aria-pressed="'+(n>0)+'" aria-label="'+esc(x.t+' by '+x.a)+(n?', number '+n:'')+'" title="'+esc(x.t)+'" style="'+sart(x)+'">'+(n?'<span>'+n+'</span>':'')+'</button>'}).join('')+'</div>'+
+     '<div class="cvfoot"><button class="pill ghost" data-a="covauto"'+(pk.length?'':' disabled style="opacity:.4"')+'>Use automatic</button><button class="pill" data-a="covsave:'+ct.id+'">Save</button></div>');
   }
   if(sh.type==='likers'){
     return wrap('<h3>Liked by</h3>'+likersOf(tapeBy(sh.id)).map(djOf).map(function(d){
@@ -1488,7 +1517,7 @@ function act(a,p,el,e){
     case 'player': S.sheet={type:'player'};break;
     case 'seek': var r=el.getBoundingClientRect();S.prog=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(!S.sim&&AU.duration&&isFinite(AU.duration))AU.currentTime=S.prog*AU.duration;break;
     case 'like':
-      var id=p[0]; if(S.liked[id]){delete S.liked[id]}else{S.liked[id]=1}
+      var id=p[0]; if(S.liked[id]){delete S.liked[id]}else{likeSong(id)}
       persistProfile();
       if(p[1]==='keep'){closeSheet()}
       break;
@@ -1514,7 +1543,7 @@ function act(a,p,el,e){
       toast('Removed from '+esc(rt.title),function(){rt.songs.splice(ri,0,rs);persistTape(rt)});break;
     case 'liketape':
       var lid=p[0],li=S.likedTapes.indexOf(lid);
-      if(li>=0){S.likedTapes.splice(li,1);S.pinned=S.pinned.filter(function(x){return x!==lid})}else{S.likedTapes.push(lid)}
+      if(li>=0){S.likedTapes.splice(li,1);S.pinned=S.pinned.filter(function(x){return x!==lid})}else{S.likedTapes.unshift(lid)}
       persistProfile();
       if(p[1]==='keep')closeSheet();break;
     case 'pintape':
@@ -1524,6 +1553,23 @@ function act(a,p,el,e){
       persistProfile();
       if(p[1]==='keep')closeSheet();break;
     case 'tapemore': S.sheet={type:'tape',id:p[0]};break;
+    case 'covers':
+      var cvT=tapeBy(p[0]); if(!cvT||!canPick(cvT))return;
+      S.sheet={type:'covers',id:cvT.id,pick:tapeArts(cvT,onTape(cvT,cvT.cover))};break;
+    case 'covpick':
+      var pks=S.sheet&&S.sheet.pick; if(!pks)return;
+      var pkI=pks.indexOf(p[0]);
+      if(pkI>=0)pks.splice(pkI,1);
+      else if(pks.length>=COVER_MAX){toast('Four is the most. Tap a picked one to remove it.');return}
+      else pks.push(p[0]);
+      renderLayer();return;
+    case 'covauto': if(S.sheet&&S.sheet.pick)S.sheet.pick=[];renderLayer();return;
+    case 'covsave':
+      var csT=tapeBy(p[0]),csN=((S.sheet&&S.sheet.pick)||[]).slice();
+      closeSheet(); if(!csT||csT.owner!=='me')break;
+      var csO=(csT.cover||[]).slice(); if(csN.join()===csO.join())break;
+      csT.cover=csN;csT.updated=Date.now();persistTape(csT);
+      toast(csN.length?'Cover art updated':'Cover art set to automatic',function(){csT.cover=csO;persistTape(csT)});break;
     case 'cover': if(!S.admin)return;closeSheet();pickCover(p[0]);break;
     case 'uncover':
       var cv=COVERS[p[0]]; closeSheet(); if(!S.admin||!cv)break;

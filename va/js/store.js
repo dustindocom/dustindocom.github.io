@@ -40,7 +40,7 @@ var Local=(function(){
     load:function(){
       var raw=ls.get(key());state={mine:{},profile:null};
       if(raw){try{state=JSON.parse(raw)}catch(e){}}
-      return Promise.resolve({tapes:null,mine:Object.keys(state.mine).map(function(k){var t=state.mine[k];return {id:t.id,title:t.name,owner:'me',songs:t.songs,desc:t.description||'',updated:t.updatedAt||0}}),profile:state.profile,hot:null,djs:null,likes:{},first:!raw});
+      return Promise.resolve({tapes:null,mine:Object.keys(state.mine).map(function(k){var t=state.mine[k];return {id:t.id,title:t.name,owner:'me',songs:t.songs,cover:t.cover||[],desc:t.description||'',updated:t.updatedAt||0}}),profile:state.profile,hot:null,djs:null,likes:{},first:!raw});
     },
     saveTape:function(t){t.updatedAt=Date.now();state.mine[t.id]=t;flush();return Promise.resolve()},
     deleteTape:function(id){delete state.mine[id];flush();return Promise.resolve()},
@@ -162,7 +162,7 @@ var Fire=(function(){
           var sdj={},moved={};
           r[6].docs.forEach(function(d){sdj[d.id]=d.data()});
           r[5].docs.forEach(function(d){moved[d.id]=1});
-          var tapes=r[5].docs.concat(r[0].docs.filter(function(d){return !moved[d.id]})).map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],updated:v.updatedAt||0,desc:v.description||''}});
+          var tapes=r[5].docs.concat(r[0].docs.filter(function(d){return !moved[d.id]})).map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],cover:v.cover||[],updated:v.updatedAt||0,desc:v.description||''}});
           var profile=r[2].exists()?r[2].data():null;
           if(guest==='sandbox'){
             /* lay this visitor's own Guest DJ changes over the shared default */
@@ -170,7 +170,7 @@ var Fire=(function(){
             Object.keys(sb.tapes).forEach(function(id){
               var t=sb.tapes[id];
               tapes=tapes.filter(function(x){return !(x.id===id&&x.owner===lo)});
-              if(t&&!tapes.some(function(x){return x.id===id}))tapes.push({id:id,title:t.name,owner:lo,songs:t.songs||[],updated:t.updatedAt||0,desc:t.description||''});
+              if(t&&!tapes.some(function(x){return x.id===id}))tapes.push({id:id,title:t.name,owner:lo,songs:t.songs||[],cover:t.cover||[],updated:t.updatedAt||0,desc:t.description||''});
             });
             if(sb.profile) profile=sb.profile;
           }
@@ -189,8 +189,8 @@ var Fire=(function(){
     },
     saveTape:function(t){
       var lo=cur.name.toLowerCase();
-      if(guest==='sandbox'){var sb=sbox();sb.tapes[t.id]={name:t.name,description:t.description||'',createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs};return sboxSave(sb)}
-      return boot().then(function(x){return x.F.setDoc(x.F.doc(x.db,'playlists',t.id),{name:t.name,description:t.description||'',ownerName:lo,createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs})});
+      if(guest==='sandbox'){var sb=sbox();sb.tapes[t.id]={name:t.name,description:t.description||'',createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs,cover:t.cover||[]};return sboxSave(sb)}
+      return boot().then(function(x){return x.F.setDoc(x.F.doc(x.db,'playlists',t.id),{name:t.name,description:t.description||'',ownerName:lo,createdAt:t.createdAt||Date.now(),updatedAt:Date.now(),songs:t.songs,cover:t.cover||[]})});
     },
     deleteTape:function(id){
       if(guest==='sandbox'){var sb=sbox();sb.tapes[id]=null;return sboxSave(sb)}
