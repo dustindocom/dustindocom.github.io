@@ -994,6 +994,8 @@ function viewSettings(){
    '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>';
 }
  
+/* StudioX is hidden from the tab bar for now; set this to true to bring the tab back */
+var SHOW_X=false;
 /* ---------- StudioX: a locked door. Entering from the tab bar plays a power-down transition (xEnter),
    then the room lights up in stages. The keycard reader always denies. ---------- */
 var X={go:false,reader:'',denied:false,notYet:false,sw:false,timers:[],navUntil:0};
@@ -1303,7 +1305,7 @@ function render(opts){
   $('#nav').classList.toggle('xnav',!!isX);
   $('#nav').classList.toggle('sx-navgo',!!isX&&Date.now()<X.navUntil);
   if(isX){xFit();xMuteBtn();xwStart()}
-  $('#nav').innerHTML=nonav?'':[['home','Home'],['charts','Charts'],['x','StudioX'],['crate','Search'],['me','Me']].map(function(t){
+  $('#nav').innerHTML=nonav?'':[['home','Home'],['charts','Charts'],['x','StudioX'],['crate','Search'],['me','Me']].filter(function(t){return SHOW_X||t[0]!=='x'}).map(function(t){
     var cur=S.tab===t[0]&&!(top&&0);
     return '<div class="tabw"><button class="tab" data-a="tab:'+t[0]+'" aria-current="'+(cur?'page':'false')+'"><div class="bar"></div>'+ic(t[0],24,{sw:t[0]==='x'?3.2:1.8})+'<div>'+t[1]+'</div></button></div>';
   }).join('');
