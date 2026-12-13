@@ -839,7 +839,9 @@ function viewTape(id){
   var own=t.owner==='me', lim=limitOf(t), liked=S.likedTapes.indexOf(t.id)>=0, pinned=isPinned(t);
   var ids=t.songs.slice();
   var rows=t.songs.length?t.songs.map(function(sid,i){return row(SB(sid),{rank:i+1,key:'tp'+t.id,list:ids,tape:own?t.id:''})}).join(''):
-    '<div class="empty"><b>No songs yet</b>Find songs in Search and add them from the ⋯ menu.<div style="margin-top:14px"><button class="pill" data-a="tab:crate">Open Search</button></div></div>';
+    '<div class="empty"'+(own?' style="padding-bottom:8px"':'')+'><b>No songs yet</b>'+(own?'Add some from your liked music, or find more in Search.':'')+'</div>';
+  /* your own MixTape, while it has open slots */
+  if(own&&t.songs.length<lim) rows+='<div class="addmore"><button class="pill" data-a="addliked:'+t.id+'">+ Liked Music</button><button class="pill" data-a="tab:crate">Search</button></div>';
   return topbar('',own?'':'')+
    '<div class="tcover" style="'+coverStyle(t)+'">'+(canPick(t)?'<button class="cvbtn" data-a="covers:'+t.id+'" aria-label="Choose cover art" title="Choose cover art">'+ic('image',20)+'</button>':S.admin?'<button class="cvbtn" data-a="cover:'+t.id+'" aria-label="Upload cover art" title="Upload cover art">'+ic('image',20)+'</button>':'')+'</div>'+
    '<div class="tmeta"><h1>'+esc(t.title)+(own?'<button class="btn0" data-a="askrename:'+t.id+'" aria-label="Edit name and description" title="Edit name and description" style="color:var(--muted);margin-left:8px;vertical-align:2px;padding:4px">'+ic('pencil',18)+'</button>':'')+'</h1><div class="by">by '+ownerHtml(t)+'</div>'+
@@ -1212,6 +1214,18 @@ function sheetHtml(){
       '<button class="srow" data-a="newfor:'+s2.id+'"><span class="ico" style="color:var(--text)">'+ic('plus',22,{sw:2.4})+'</span><b>New MixTape</b></button>';
     return wrap('<h3>Add to MixTape</h3><div class="muted ell" style="padding:0 20px 8px;font-size:var(--t13)">'+esc(s2.t)+' · '+esc(s2.a)+'</div>'+create+rows);
   }
+  /* your liked songs that weren't on this MixTape when the list opened; tap to add, tap again to take it back off */
+  if(sh.type==='addliked'){
+    var at=tapeBy(sh.id),alim=limitOf(at),afull=at.songs.length>=alim;
+    var als=likedIds().filter(function(id){return SB(id)&&sh.had.indexOf(id)<0}),ac=capped('addliked',als,50);
+    return wrap('<h3>Add liked music</h3><div class="muted" style="padding:0 20px 8px;font-size:var(--t13);display:flex;gap:12px"><span class="ell" style="flex:1;min-width:0">'+esc(at.title)+'</span><span aria-live="polite" style="flex:none">'+at.songs.length+'/'+alim+' songs'+(afull?' · full':'')+'</span></div>'+
+     (als.length?ac.items.map(function(id){
+       var x=SB(id),has=at.songs.indexOf(id)>=0,off=afull&&!has;
+       return '<button class="srow'+(off?' dis':'')+'"'+(off?' disabled':'')+' data-a="likedpick:'+at.id+':'+id+'" aria-pressed="'+has+'" title="'+esc(x.t)+'"><div class="sm" style="'+sart(x)+'"></div><span style="flex:1;min-width:0"><span class="ell" style="display:block">'+esc(x.t)+'</span><span class="ell muted" style="display:block;font-size:var(--t13);font-weight:400">'+esc(x.a)+'</span></span><span class="rt" style="'+(has?'color:var(--hi)':'')+'">'+ic(has?'check':'plus',20,{sw:2.4})+'</span></button>';
+      }).join('')+ac.btn:
+      '<div class="empty" style="padding-top:20px"><b>'+(likedIds().length?'All your liked music is on this MixTape':'No liked songs yet')+'</b>'+(likedIds().length?'Like more songs, or find some in Search.':'Tap the heart on any song to keep it here.')+'</div>')+
+     '<div class="cvfoot"><button class="pill" data-a="close">Done</button></div>');
+  }
   if(sh.type==='newtape'){
     return wrap('<h3>New MixTape</h3><div style="padding:4px 20px 10px;display:flex;gap:8px"><input id="newname" class="field" maxlength="40" placeholder="MixTape name" style="height:44px"><button class="pill" data-a="create:" style="flex:none;height:44px">Create</button></div>');
   }
@@ -1572,6 +1586,14 @@ function act(a,p,el,e){
       if(tt.songs.indexOf(sid)>=0){toast('Already on '+esc(tt.title));break}
       if(addSong(tt.id,sid)){persistTape(tt);closeSheet();toast('Added to '+esc(tt.title),function(){tt.songs=tt.songs.filter(function(x){return x!==sid});persistTape(tt)});}
       break;
+    case 'addliked':
+      var alT=tapeBy(p[0]); if(!alT||alT.owner!=='me')return;
+      delete S.more.addliked;S.sheet={type:'addliked',id:alT.id,had:alT.songs.slice()};break;
+    case 'likedpick':
+      var lpT2=tapeBy(p[0]),lpS=p[1]; if(!lpT2||lpT2.owner!=='me'||!S.sheet||S.sheet.type!=='addliked')return;
+      if(lpT2.songs.indexOf(lpS)>=0){lpT2.songs=lpT2.songs.filter(function(x){return x!==lpS})}
+      else if(!addSong(lpT2.id,lpS))return;
+      persistTape(lpT2);break;
     case 'create':
       var nm=($('#newname')||{}).value; nm=(nm||'').trim();
       if(!nm){toast('Name your MixTape first');return}
