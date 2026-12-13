@@ -84,7 +84,7 @@ var RAW=[
 ];
 /* SONGS = the catalog used for charts and the premade MixTapes. CAT = every song the app has seen (charts, search, MixTapes). */
 var SAMPLE=RAW.map(function(r,i){return {id:'p'+i,g:r[0],t:r[1],a:r[2],tone:TONE_G[r[0]],hot:100-((i*37)%61)}});
-var SONGS=SAMPLE.slice(),CAT={},CHARTS={all:[],byGenre:{},updated:null,live:false};
+var SONGS=SAMPLE.slice(),CAT={},CHARTS={all:[],updated:null,live:false};
 SAMPLE.forEach(function(x){CAT[x.id]=x});
 /* songs on the starter MixTapes; previews are looked up on first play, like any saved song */
 VASeed.SONGS.forEach(function(s){if(!CAT[s.id])CAT[s.id]={id:s.id,t:s.t,a:s.a,g:s.g,art:s.art,tone:TONE_G[s.g]||'graphite',prev:'',url:''}});
@@ -526,9 +526,11 @@ function viewCharts(){
   var l=S.chartL,e=S.chartE,d=S.chartD,g=S.chartG,st=S.chartS,n=S.chartN,L=LISTS[l];
   var V=CHARTS.vocab||{styles:{}};
   var hotOnly=l==='hot'&&e==='all'&&!d.length&&!st.length;
-  var pool=hotOnly?(g==='all'?CHARTS.all:(CHARTS.byGenre[g]||[])).map(SB).filter(Boolean):chartPool(e,d,g,st,l);
+  var pool=hotOnly&&g==='all'?hotTracks():chartPool(e,d,g,st,l);
+  if(l==='hot'&&g!=='all') pool=trending(pool); // the genre's songs on today's chart, then what's trending in it
+  var charting=hotOnly&&pool.some(function(x){return CHARTS.hot[x.id]});
   if(L.by) pool=pool.slice().sort(function(a,b){return L.by(b)-L.by(a)});
-  var list=pool.slice(0,n),ids=list.map(function(s){return s.id});
+  var ids=pool.map(function(s){return s.id}); // playback runs through the whole list, not only what has loaded
   var lists=LORDER.filter(function(k){return k==='hot'||k===l||SONGS.some(LISTS[k].has)});
   var segL=lists.length>1?'<div class="chips hs" role="group" aria-label="List">'+lists.map(function(k){return '<button class="cb" data-a="cl:'+k+'" aria-pressed="'+(l===k)+'">'+LISTS[k].label+'</button>'}).join('')+'</div>':'';
   var segE='<div style="padding:4px 20px 10px"><div class="seg" role="group" aria-label="Era">'+['all','classics','modern'].map(function(k){return '<button data-a="ce:'+k+'" aria-pressed="'+(e===k)+'">'+ERAL[k]+'</button>'}).join('')+'</div></div>';
@@ -542,15 +544,14 @@ function viewCharts(){
   var what=(d.length?DECS.filter(function(k){return d.indexOf(k)>=0}).map(function(k){return DECL[k]}).join(' + '):(e==='all'?'':ERAL[e]))+(g!=='all'?(d.length||e!=='all'?' ':'')+G[g]:'');
   var tag=st.map(function(k){return V.styles[k]?V.styles[k][0]:''}).filter(Boolean).join(', ');
   var sub=L.desc?L.desc+([what,tag].filter(Boolean).length?' · '+[what,tag].filter(Boolean).join(' · '):''):
-    hotOnly?'What\'s hot right now'+(g==='all'?', across every genre':' in '+G[g]):
+    hotOnly?(g==='all'?'What\'s hot right now, across every genre':charting?'What\'s hot right now in '+G[g]+', then what\'s trending':'What\'s trending in '+G[g]):
     'The most played '+(what||'songs')+(tag?' · '+tag:'')+(e==='classics'&&!d.length?', before '+(CHARTS.eraCutoff||2000):e==='modern'&&!d.length?', '+(CHARTS.eraCutoff||2000)+' and later':'');
   // Only the hot chart and the top of each list come with the first load; filtered lists fill in once the library arrives.
-  if(CHARTS.live&&!CHARTS.full&&!hotOnly)sub+=' · Loading the full library…';
+  if(CHARTS.live&&!CHARTS.full&&!(hotOnly&&g==='all'))sub+=' · Loading the full library…';
   var src=CHARTS.live?'. '+(l==='alltime'||l==='repeat'||st.length?'Last.fm and Apple Music':'Apple Music')+', updated '+new Date(CHARTS.updated).toLocaleDateString()+'.':'. Sample data: the live chart did not load.';
-  var more=pool.length>n?moreBtn('cmore'):'';
-  var empty=!list.length?'<div class="empty"><b>No songs here yet</b>'+(L.desc?'This list fills in as the library is tagged every few hours. Try fewer filters.':'The library grows every few hours. Try another decade or genre.')+'</div>':'';
+  var empty=!pool.length?'<div class="empty"><b>No songs here yet</b>'+(L.desc?'This list fills in as the library is tagged every few hours. Try fewer filters.':'The library grows every few hours. Try another decade or genre.')+'</div>':'';
   return '<div class="pagehead"><h1>Charts</h1><p>'+esc(sub)+src+'</p></div>'+segL+segE+chipsD+chipsG+chipsS+
-   list.map(function(s,i){return row(s,{rank:i+1,key:'ch',list:ids,note:L.note?esc(L.note(s)):''})}).join('')+empty+more;
+   More.list(pool,n,50,function(s,i){return row(s,{rank:i+1,key:'ch',list:ids,note:L.note?esc(L.note(s)):''})},function(k){S.chartN=k})+empty;
 }
 
 /* Apple's own badge, unaltered and loaded from Apple (its guidelines ban redrawing or restyling it). Apple's search terms want it near
@@ -560,7 +561,7 @@ function appleBadge(s){
   return u?'<a class="amb" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="Listen to '+esc(s.t)+' on Apple Music"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" width="141" height="41" alt="Listen on Apple Music"></a>':'';
 }
 /* ---- Search's record-store browsing: up to two genres (S.digG), any of their subgenres (S.digS: genre -> styles), most trending first ---- */
-var DIGMAX=2,DIGSTEP=20;
+var DIGMAX=2,DIGSTEP=50;
 /* Apple's name for each genre, for its genre lookup */
 var GTERM={hip:'hip-hop',rnb:'r&b',elec:'electronic',pop:'pop',rock:'rock',lat:'latin',jazz:'jazz',afro:'reggae',ctry:'country'};
 S.dig={sig:null,list:[],v:''};S.digApple={};
@@ -581,7 +582,7 @@ function digPool(){
   return digBase.list.concat(ap);
 }
 /* Most trending first: Apple's live chart, then listeners per year since release, which favors songs climbing now over old hits with
-   more listeners in total. (CHARTS.byGenre is no help: it is mostly Last.fm's all-time top songs per genre.) Then Apple's and the MixTapes' songs, then those with no listener count */
+   more listeners in total. Then Apple's and the MixTapes' songs, then those with no listener count */
 function trending(list){
   var yr=new Date().getFullYear()+1,key={};
   list.forEach(function(x){
@@ -765,20 +766,20 @@ function crateResults(){
   if(!q){
     var dl=digList();
     return digPanel()+'<div class="sh" style="padding-top:12px;align-items:center"><h2 style="font-size:var(--t15)">'+(S.digG.length?dl.length.toLocaleString()+(dl.length===1?' song':' songs'):'Trending now')+'</h2>'+(S.digG.length?'<div class="cap">Trending first</div>':'')+'</div>'+
-      (dl.length?rowsFor(dl,'cr0',DIGSTEP):'<div class="empty"><b>No songs here yet</b>Try another subgenre.</div>');
+      (dl.length?autoRows(dl,'cr0',DIGSTEP):'<div class="empty"><b>No songs here yet</b>Try another subgenre.</div>');
   }
   var all=crateSearchList(q),list=all.filter(digMatch),live=S.cs.q===q;
-  var note=live&&S.cs.loading?'<div class="help" style="padding:10px 20px 0">Searching Apple Music for more…</div>':
+  var note=live&&S.cs.loading?waiting('Searching Apple Music for more','slim'):
     (live&&S.cs.fail?'<div class="help" style="padding:10px 20px 0">Live search is unavailable right now. Showing songs from the library.</div>':'');
   note=digPanel()+note;
-  if(!list.length) return (live&&S.cs.loading)?'<div class="empty">Searching Apple Music…</div>':
+  if(!list.length) return (live&&S.cs.loading)?waiting('Searching Apple Music'):
     note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'"'+(S.digG.length?' in '+esc(S.digG.map(function(g){return G[g]}).join(' or '))+'.<div style="margin-top:14px"><button class="pill" data-a="dg:all">Search every genre</button></div>':'. Try an artist or a different spelling.')+'</div>';
-  return note+'<div class="sh" style="padding-top:12px"><h2 style="font-size:var(--t15)">'+list.length+(all.length>=300?'+':'')+' result'+(list.length===1?'':'s')+'</h2><div class="cap">Best matches first</div></div>'+rowsFor(list,'cr1',100);
+  return note+'<div class="sh" style="padding-top:12px"><h2 style="font-size:var(--t15)">'+list.length+(all.length>=300?'+':'')+' result'+(list.length===1?'':'s')+'</h2><div class="cap">Best matches first</div></div>'+autoRows(list,'cr1',100);
 }
 /* songs from Apple join CAT; ones the library already has keep the library's copy. Returns the copies in use */
 function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;c.al=x.al;c.an=x.an;return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=x})}
 var searchT=null;
-function crateUpdate(){var n=$('#cres');if(n)n.innerHTML=crateResults()}
+function crateUpdate(){var n=$('#cres');if(n){n.innerHTML=crateResults();waves()}}
 function crateSearchSoon(ms){
   clearTimeout(searchT);
   var q=S.crateQ.trim();
@@ -794,11 +795,13 @@ function crateSearchSoon(ms){
     }).catch(function(){ if(S.crateQ.trim()!==q) return; S.cs={q:q,remote:null,loading:false,fail:true};crateUpdate(); });
   },ms);
 }
-/* Rows for a song list without numbers (Search, Liked songs): no number column, so the playing bars sit on the artwork. With a step, only the first batch shows, plus a Show more button; playback still runs through the whole list. */
-function rowsFor(list,key,step){
-  var ids=list.map(function(s){return s.id}),c=step?capped(key,list,step):{items:list,btn:''};
-  return c.items.map(function(s){return row(s,{key:key,list:ids})}).join('')+c.btn;
+/* Rows for a song list without numbers (Search, Liked songs): no number column, so the playing bars sit on the artwork. More rows load by themselves at the bottom; playback runs through the whole list. */
+function autoRows(list,key,step){
+  var ids=list.map(function(s){return s.id});
+  return More.list(list,S.more[key]||step,step,function(s){return row(s,{key:key,list:ids})},function(n){S.more[key]=n});
 }
+/* the same for a grid of MixTapes */
+function autoTiles(list,key,step){return More.list(list,S.more[key]||step,step,likeTile,function(n){S.more[key]=n},'tgrid')}
 /* Show more: S.more[key] is how many items a section has open. Each press opens one more step. */
 S.more={};
 function capped(key,list,step){
@@ -822,12 +825,12 @@ function viewMe(){
     body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-drag="tape:'+t.id+'" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
       '<div><button class="newt" data-a="newtape"><span>'+ic('plus',26)+'</span>New MixTape</button></div></div>'+mtCap.btn;
   }else if(S.meTab==='ltapes'){
-    var lt=likedOthers(),ltCap=capped('ltapes',lt,12);
-    body=lt.length?'<div class="tgrid">'+ltCap.items.map(likeTile).join('')+'</div>'+ltCap.btn:
+    var lt=likedOthers();
+    body=lt.length?autoTiles(lt,'ltapes',24):
       '<div class="empty"><b>No liked MixTapes yet</b>Tap the heart on another DJ\'s MixTape to keep it here.<div style="margin-top:14px"><button class="pill" data-a="popular">See Hot MixTapes</button></div></div>';
   }else{
     var ls=likedIds().map(SB).filter(Boolean);
-    body=ls.length?rowsFor(ls,'liked',20):'<div class="empty"><b>No liked songs yet</b>Tap the heart on any song to keep it here.</div>';
+    body=ls.length?autoRows(ls,'liked',50):'<div class="empty"><b>No liked songs yet</b>Tap the heart on any song to keep it here.</div>';
   }
   var tab=function(k,label,n){return '<button data-a="metab:'+k+'" aria-pressed="'+(S.meTab===k)+'">'+label+'<span>'+n+'</span></button>'};
   return '<div class="banner" style="'+BANNERS[S.banner]()+'"><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
@@ -861,13 +864,13 @@ function viewTape(id){
 /* one genre, style or mood: its hot songs and its MixTapes */
 function viewTag(kind,k){
   var label=tagLabel(kind,k), tapes=tapesFor(kind,k), songs=songsFor(kind,k,tapes);
-  var key='tg'+kind+k, ids=songs.map(function(s){return s.id}), sc=capped(key,songs,10);
+  var key='tg'+kind+k, ids=songs.map(function(s){return s.id});
   var what=kind==='g'?'Genre':kind==='st'?'Style':'Mood';
   return topbar(label)+
    '<div class="pagehead" style="padding-top:4px"><p>'+what+' · '+songs.length+' songs · '+tapes.length+' MixTapes</p></div>'+
    (tapes.length?'<section style="padding-top:14px"><div class="sh"><h2>Hot MixTapes</h2><div class="cap">Most liked first</div></div><div class="hrow hs" aria-label="MixTapes in '+esc(label)+'">'+tapes.slice(0,HOT_N).map(hotCard).join('')+'</div></section>':'')+
    '<section class="sec"><div class="sh" style="padding-bottom:4px"><h2>Hot songs</h2><div class="cap">'+esc(label)+'</div></div>'+
-   (songs.length?sc.items.map(function(s,i){return row(s,{rank:i+1,key:key,list:ids})}).join('')+sc.btn:'<div class="empty"><b>No songs here yet</b>The library is tagged every few hours. Check back soon.</div>')+'</section>';
+   (songs.length?More.list(songs,S.more[key]||50,50,function(s,i){return row(s,{rank:i+1,key:key,list:ids})},function(n){S.more[key]=n}):'<div class="empty"><b>No songs here yet</b>The library is tagged every few hours. Check back soon.</div>')+'</section>';
 }
 /* a MixTape's styles: the ones at least two of its songs share, so one stray song doesn't put it under a style */
 function tapeStyles(t){
@@ -890,7 +893,7 @@ function viewPopular(){
   var inD=all.filter(function(x){return !d.length||d.some(function(k){return x.d.indexOf(k)>=0})}).map(function(x){return x.t});
   var inGenre=function(k){return tapesFor('g',k).filter(function(t){return inD.indexOf(t)>=0})};
   var inG=(g==='all'?inD:inGenre(g)).map(function(t){return {t:t,st:g==='all'?[]:tapeStyles(t)}});
-  var ts=inG.filter(function(x){return !st.length||st.some(function(k){return hasStyle(x,k)})}).map(function(x){return x.t}), tc=capped('popular',ts,24);
+  var ts=inG.filter(function(x){return !st.length||st.some(function(k){return hasStyle(x,k)})}).map(function(x){return x.t});
   var gs=GORDER.filter(function(k){return k===g||inGenre(k).length}), ds=['mix'].concat(DECS).filter(function(k){return all.some(function(x){return x.d.indexOf(k)>=0})});
   var chips=(ds.length?'<div class="chips hs" role="group" aria-label="Decades, pick any"><button class="cb" data-a="pd:any" aria-pressed="'+(!d.length)+'">Any decade</button>'+ds.map(function(k){return '<button class="cb" data-a="pd:'+k+'" aria-pressed="'+(d.indexOf(k)>=0)+'">'+POPD[k]+'</button>'}).join('')+'</div>':'')+
     '<div class="chips hs" role="group" aria-label="Genre"><button class="cb" data-a="pg:all" aria-pressed="'+(g==='all')+'">All genres</button>'+gs.map(function(k){return '<button class="cb" data-a="pg:'+k+'" aria-pressed="'+(g===k)+'">'+G[k]+'</button>'}).join('')+'</div>'+
@@ -898,14 +901,13 @@ function viewPopular(){
   var tag=[ds.filter(function(k){return d.indexOf(k)>=0}).map(function(k){return POPD[k]}).join(' + '),st.map(function(k){return tagLabel('st',k)}).join(', ')].filter(Boolean).join(' · ');
   var sub=g==='all'&&!d.length?'Every MixTape, most liked first.':ts.length+(g==='all'?'':' '+G[g])+' MixTape'+(ts.length===1?'':'s')+(tag?' · '+tag:'')+', most liked first.';
   return topbar('Hot MixTapes')+'<div class="pagehead" style="padding-top:4px"><p>'+esc(sub)+'</p></div>'+chips+
-   (ts.length?'':'<div class="empty"><b>No MixTapes here yet</b>Try another decade, genre or style.</div>')+'<div class="tgrid">'+
-   tc.items.map(likeTile).join('')+'</div>'+tc.btn;
+   (ts.length?'':'<div class="empty"><b>No MixTapes here yet</b>Try another decade, genre or style.</div>')+autoTiles(ts,'popular',24);
 }
 /* See More from Home's Most Mixed: every song in a MixTape, most MixTapes first */
 function viewMixed(){
-  var mm=mostMixed(),ids=mm.map(function(m){return m.id}),mc=capped('mixed',mm,25);
+  var mm=mostMixed(),ids=mm.map(function(m){return m.id});
   return topbar('Most Mixed')+'<div class="pagehead" style="padding-top:4px"><p>Songs in the most MixTapes.</p></div>'+
-   (mm.length?mc.items.map(function(m,i){return row(SB(m.id),{rank:i+1,key:'mx',list:ids,note:'In '+m.n+' MixTape'+(m.n===1?'':'s')})}).join('')+mc.btn:'<div class="empty"><b>No songs yet</b>Songs show up here once they are in a MixTape.</div>');
+   (mm.length?More.list(mm,S.more.mixed||50,50,function(m,i){return row(SB(m.id),{rank:i+1,key:'mx',list:ids,note:'In '+m.n+' MixTape'+(m.n===1?'':'s')})},function(n){S.more.mixed=n}):'<div class="empty"><b>No songs yet</b>Songs show up here once they are in a MixTape.</div>');
 }
 /* ---------- artists and albums, straight from Apple ----------
    ARTISTS is keyed by the song whose artist was tapped, ALBUMS by Apple's album id ('s'+song id until that is known).
@@ -954,7 +956,7 @@ function editions(list){
   return out;
 }
 function applePending(c,again){
-  return c&&c.fail?'<div class="empty"><b>Can\'t reach Apple Music</b>Check your connection and try again.<div style="margin-top:14px"><button class="pill" data-a="'+again+'">Try again</button></div></div>':'<div class="empty" role="status">Loading from Apple Music…</div>';
+  return c&&c.fail?'<div class="empty"><b>Can\'t reach Apple Music</b>Check your connection and try again.<div style="margin-top:14px"><button class="pill" data-a="'+again+'">Try again</button></div></div>':waiting('Loading from Apple Music');
 }
 var albumGrid=function(list){return '<div class="tgrid" style="padding-top:4px">'+list.map(function(a){
   var t=a.t.replace(/ - (Single|EP)$/,'');
@@ -1183,7 +1185,124 @@ function xwFrame(ms){
   XW.raf=requestAnimationFrame(xwFrame);
 }
 
-function viewSplash(){return '<div style="display:flex;align-items:center;justify-content:center;height:100%">'+LOGO(150,103)+'</div>'}
+/* ---------- opening splash: the full logo over a loader a fifth of its width ----------
+   The loader is a flat line that starts to roll from the left, then gets faster, more jagged and more random as the app loads; at 100% some sections hit full height while the ones between keep moving.
+   step(x) adds a finished loading step's share; they come to .9, and finish() does the rest. Between steps the line creeps toward the next one, so it never looks stuck. */
+var SPLOGO='<svg viewBox="11 14 477 177" fill="var(--accent)" role="img" aria-label="Various Artists by DD"><g><polygon points="274.14 62.35 264.6 85.6 251.91 62.35 243.85 62.35 261.53 96.84 267.33 96.84 281.99 62.35 274.14 62.35"/><path d="M292.33,88.58h12.89l3.4,8.26h7.9l-14.66-34.49h-5.96l-14.66,34.49h7.68l3.4-8.26ZM298.81,72.5l4.17,10.34h-8.39l4.22-10.34Z"/><path d="M329.5,83.5h3.42l9.27,13.34h8.71l-10.1-14.3c4.02-1.43,6.4-4.96,6.4-9.59,0-5.13-3.11-10.6-11.83-10.6h-13.67v34.49h7.81v-13.34ZM329.5,68.21h4.75c3.48,0,5.25,1.62,5.25,4.8s-1.77,4.69-5.25,4.69h-4.75v-9.49Z"/><rect x="357.41" y="62.35" width="7.81" height="34.49"/><path d="M390.95,61.4c-10.69,0-18.75,7.82-18.75,18.19s8.06,18.19,18.75,18.19,18.58-7.82,18.58-18.19-7.99-18.19-18.58-18.19ZM390.95,91.38c-6.34,0-10.61-4.73-10.61-11.78s4.26-11.78,10.61-11.78,10.44,4.73,10.44,11.78-4.2,11.78-10.44,11.78Z"/><path d="M430.24,97.79c10.07,0,15.85-6.16,15.85-16.91v-18.53h-7.64v18.31c0,6.82-2.72,10.27-8.1,10.27s-8.1-3.46-8.1-10.27v-18.31h-7.92v18.53c0,10.59,5.95,16.91,15.91,16.91Z"/><path d="M466.24,91.49c-4.44,0-7.88-2.38-9.98-4.38l-.59-.57-1.88,6.45.24.21c1.83,1.61,5.86,4.31,12.22,4.31,5.87,0,12.72-2.83,12.72-10.83,0-6.06-3.45-9.51-11.54-11.54-4.72-1.15-5.37-2.65-5.37-4.09,0-2.13,1.73-3.35,4.75-3.35s6.33,1.46,8.37,2.82l.56.37,1.75-5.72-.27-.21c-2.75-2.13-6.62-3.4-10.35-3.4-7.21,0-12.05,3.99-12.05,9.93,0,5.47,3.43,9.09,10.2,10.75,5.62,1.38,6.65,2.8,6.65,5.1,0,2.51-2.13,4.13-5.42,4.13Z"/><g><path d="M295.78,110.3l-13.79,32.45h7.22l3.2-7.77h12.13l3.2,7.77h7.43l-13.79-32.45h-5.61ZM294.53,129.58l3.97-9.73,3.93,9.73h-7.9Z"/><path d="M344.03,120.28c0-4.82-2.92-9.98-11.13-9.98h-12.86v32.45h7.35v-12.55h3.22l8.72,12.55h8.19l-9.5-13.45c3.78-1.35,6.02-4.67,6.02-9.02ZM331.85,124.74h-4.47v-8.93h4.47c3.28,0,4.94,1.52,4.94,4.52s-1.66,4.41-4.94,4.41Z"/><polygon points="348.44 116.23 359.1 116.23 359.1 142.75 366.44 142.75 366.44 116.23 377.1 116.23 377.1 110.3 348.44 110.3 348.44 116.23"/><rect x="383.35" y="110.3" width="7.35" height="32.45"/><path d="M410.72,122.34c-4.44-1.08-5.05-2.49-5.05-3.85,0-2,1.63-3.15,4.47-3.15s5.96,1.37,7.88,2.65l.53.35,1.64-5.38-.26-.2c-2.58-2-6.22-3.2-9.74-3.2-6.78,0-11.34,3.76-11.34,9.35,0,5.15,3.23,8.55,9.6,10.12,5.29,1.3,6.26,2.63,6.26,4.79,0,2.36-2,3.89-5.1,3.89-4.17,0-7.41-2.24-9.39-4.12l-.56-.53-1.77,6.07.23.2c1.72,1.51,5.51,4.06,11.5,4.06,5.52,0,11.97-2.67,11.97-10.19,0-5.7-3.25-8.95-10.86-10.85Z"/><polygon points="424.05 116.23 434.71 116.23 434.71 142.75 442.05 142.75 442.05 116.23 452.71 116.23 452.71 110.3 424.05 110.3 424.05 116.23"/><path d="M468.1,122.34c-4.44-1.08-5.05-2.49-5.05-3.85,0-2,1.63-3.15,4.47-3.15s5.96,1.37,7.88,2.65l.53.35,1.64-5.38-.26-.2c-2.58-2-6.22-3.2-9.74-3.2-6.78,0-11.34,3.76-11.34,9.35,0,5.15,3.23,8.55,9.6,10.12,5.29,1.3,6.26,2.63,6.26,4.79,0,2.36-2,3.89-5.1,3.89-4.17,0-7.41-2.24-9.39-4.12l-.56-.53-1.77,6.07.23.2c1.72,1.51,5.51,4.06,11.5,4.06,5.52,0,11.97-2.67,11.97-10.19,0-5.7-3.25-8.95-10.86-10.85Z"/></g></g><g><path d="M396.21,158.35c.41.67.61,1.43.61,2.26,0,.78-.2,1.51-.61,2.17s-.97,1.19-1.69,1.57c.85.29,1.55.82,2.11,1.58.56.77.84,1.62.84,2.54,0,.83-.21,1.6-.62,2.3-.42.7-.97,1.25-1.66,1.63-.35.19-.74.34-1.18.43s-1.01.14-1.73.14h-7.01v-16.7h6.67c1.06,0,1.9.16,2.52.48.75.38,1.33.91,1.74,1.58ZM395.46,162.41c.34-.54.5-1.14.5-1.8,0-.74-.19-1.38-.58-1.93-.38-.55-.87-.96-1.46-1.21-.45-.19-1.2-.29-2.26-.29h-5.52v6.86h5.95c.83,0,1.5-.13,1.99-.38.58-.29,1.03-.7,1.37-1.25ZM396.08,170.41c.35-.58.53-1.22.53-1.91s-.18-1.37-.55-1.96c-.37-.58-.86-1.02-1.49-1.31-.48-.22-1.13-.34-1.94-.34h-6.48v7.22h6.17c.61,0,1.09-.03,1.44-.1s.66-.16.91-.29c.59-.3,1.06-.75,1.42-1.33Z"/><path d="M402.97,156.29l5.93,8.93,5.88-8.93h1.06l-6.5,9.86v6.84h-.89v-6.84l-6.53-9.86h1.06Z"/><path d="M438.39,172.99v-16.7h6.22c1.22,0,2.34.3,3.37.91,1.03.61,1.85,1.43,2.46,2.46.61,1.03.91,2.16.91,3.37v3.22c0,1.22-.3,2.34-.91,3.37-.61,1.03-1.43,1.85-2.46,2.46-1.03.61-2.16.91-3.37.91h-6.22Z"/><path d="M456.14,172.99v-16.7h6.22c1.22,0,2.34.3,3.37.91,1.03.61,1.85,1.43,2.46,2.46.61,1.03.91,2.16.91,3.37v3.22c0,1.22-.3,2.34-.91,3.37-.61,1.03-1.43,1.85-2.46,2.46-1.03.61-2.16.91-3.37.91h-6.22Z"/></g><path d="M60.72,145.53h47.82L184.03,14.78h-12.7l-69.15,119.74L58.89,59.53H11.07l49.65,86ZM89.74,134.02h-16.97l-36.95-64h16.97l36.95,64Z"/><path d="M219.32,59.53h-47.77l-75.49,130.74h12.7l69.15-119.74,43.29,75h47.77l-49.65-86ZM190.34,71.03h16.97l36.95,64h-16.97l-36.95-64Z"/><path d="M177.79,102.8c-10.68,0-19.33,8.65-19.33,19.33s8.65,19.33,19.33,19.33,19.33-8.65,19.33-19.33-8.65-19.33-19.33-19.33ZM177.79,128.66c-3.61,0-6.53-2.92-6.53-6.53s2.92-6.53,6.53-6.53,6.53,2.92,6.53,6.53-2.92,6.53-6.53,6.53Z"/></svg>';
+/* the waveform: p is how far along it is (0 flat, 1 done), peak how far it is into the last rise, now the time on its own clock (waveClock) */
+var STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wavePath(p,peak,now){
+  var N=32,SUB=4,TALL=11; // peaks, points drawn per peak, full height (the sharp tips reach a little past it)
+  function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function noise(i,k){var n=Math.sin(i*127.1+k*311.7)*43758.5453;return n-Math.floor(n)}
+  /* a rolling wave at first; the jagged peaks take over as p grows */
+  var t=STILL?0:now,chaos=Math.max(ease((p-.36)/.56),peak),h=[],pts='M2 16H5',i,j;
+  for(i=0;i<N;i++){
+    var k=Math.floor(t/110),f=t/110-k,r=.1+.9*(noise(i,k)*(1-f)+noise(i,k+1)*f);
+    /* in sevenths: the 2nd, 4th and 6th rise to full height at the end, the 1st, 3rd, 5th and 7th stay lower and keep moving */
+    r=Math.floor(i*7/N)%2?r+(1-r)*peak:r*(1-.3*peak);
+    h.push((i%2?1:-1)*r);
+  }
+  for(j=1;j<N*SUB;j++){
+    var u=j/SUB,x=u/N,q=Math.floor(u-.5),g=u-.5-q; // between peaks q and q+1
+    var zig=q<0?h[0]*u*2:q>N-2?h[N-1]*(N-u)*2:h[q]*(1-g)+h[q+1]*g;
+    var wave=.62*Math.sin(x*Math.PI*6-t*.008)*Math.min(1,x*6,(1-x)*6); // tapers into the flat ends
+    var on=ease((p*2.4-x)/.5); // the line wakes up from the left
+    pts+='L'+(5+50*x).toFixed(3)+' '+(16+TALL*on*(wave*(1-chaos)+zig*chaos)).toFixed(2);
+  }
+  return pts+'L55 16H58';
+}
+/* draws the waveform on a clock of its own that runs faster as it fills: normal speed while it rolls, 3 times that when it's full and
+   4 times in the last rise. Adding the time up frame by frame keeps the line from jumping when the speed changes */
+function waveClock(){
+  var t=0,last=0;
+  return function(p,peak,now){
+    t=last?t+Math.max(0,Math.min(60,now-last))*(1+2*p*p+peak):now; last=now;
+    return wavePath(p,peak,t);
+  };
+}
+var WAVE='<svg class="wave" viewBox="0 0 60 32" aria-hidden="true"><path d="M2 16H58"/></svg>';
+function viewSplash(){return '<div class="splash"><div class="spl" role="status" aria-label="Loading">'+SPLOGO+WAVE+'</div></div>'}
+var Splash=(function(){
+  var FILL=1000,RISE=180,HOLD=320; // ms: fastest a full line can fill, the last rise, how long the finished waveform shows
+  var p=0,goal=.2,last=0,end=null,wave=waveClock();
+  function draw(now){
+    var path=$('.spl .wave path'); if(!path&&last) return; // the app is showing
+    var dt=last?Math.min(60,now-last):0,peak=0;last=now;
+    if(end){
+      p=Math.min(1,end.p+(now-end.t)/FILL);
+      peak=Math.max(0,Math.min(1,(now-end.t-(1-end.p)*FILL)/RISE));
+    }else p+=Math.min(dt/FILL,(goal-p)*dt/500);
+    if(path) path.setAttribute('d',wave(p,peak,now));
+    requestAnimationFrame(draw);
+  }
+  return {
+    start:function(){requestAnimationFrame(draw)},
+    step:function(x){goal+=x},
+    /* fills what's left, shows the finished waveform, then resolves. On a timer, because a hidden tab draws no frames */
+    finish:function(){return new Promise(function(ok){
+      end={p:p,t:performance.now()};
+      setTimeout(ok,document.hidden?0:(1-p)*FILL+RISE+HOLD);
+    })}
+  };
+})();
+/* ---------- long lists: more loads by itself at the bottom (Charts, Search, Hot MixTapes, Most Mixed, genre and style pages, and what you've liked) ----------
+   The list ends in the same waveform. When it comes into view above the player bar it plays once, then the next ones are added
+   under those already there, without redrawing them. They are already on the device, so TIME is only there for the animation. */
+var More=(function(){
+  var TIME=600,RISE=120,next=null,eye=null,busy=null;
+  /* the first n of a list, with the waveform after them if there are more. grow(n) remembers how many are showing; grid is the class
+     of a box to put them in, which the waveform stays out of */
+  function list(all,n,step,html,grow,grid){
+    next=function(){var from=n;n+=step;grow(n);return {html:all.slice(from,n).map(function(s,i){return html(s,from+i)}).join(''),more:all.length>n,grid:grid}};
+    var first=all.slice(0,n).map(function(s,i){return html(s,i)}).join('');
+    return (grid?'<div class="'+grid+'">'+first+'</div>':first)+(all.length>n?'<div class="morew" role="status" aria-label="Loading more">'+WAVE+'</div>':'');
+  }
+  function play(el){
+    if(busy===el) return;
+    busy=el;
+    var t0=performance.now(),path=el.querySelector('path'),wave=waveClock();
+    (function draw(now){
+      if(busy!==el||!el.isConnected) return;
+      var t=Math.max(0,now-t0);
+      path.setAttribute('d',wave(Math.min(1,t/TIME),Math.max(0,Math.min(1,(t-TIME)/RISE)),now));
+      requestAnimationFrame(draw);
+    })(t0);
+    setTimeout(function(){
+      if(busy!==el) return;
+      busy=null;
+      if(!el.isConnected) return; // the list was redrawn; its new waveform takes over
+      var r=next();
+      if(r.grid)el.previousElementSibling.insertAdjacentHTML('beforeend',r.html);else el.insertAdjacentHTML('beforebegin',r.html);
+      if(!r.more){eye.disconnect();el.remove();return}
+      path.setAttribute('d','M2 16H58');
+      watch(); // look again, in case it's still in view
+    },TIME+RISE);
+  }
+  /* after every redraw: keep an eye on the waveform at the end of the list, if there is one */
+  function watch(){
+    if(eye) eye.disconnect();
+    var el=$('#screen .morew'); if(!el) return;
+    eye=new IntersectionObserver(function(es){if(es[es.length-1].isIntersecting)play(el)},{root:$('#screen'),rootMargin:'0px 0px -140px 0px'});
+    eye.observe(el);
+  }
+  return {list:list,watch:watch};
+})();
+/* the waveform while Apple Music answers: there's no telling how long, so it builds up and then keeps moving until the page is redrawn */
+function waiting(what,cls){return '<div class="waitw'+(cls?' '+cls:'')+'" role="status" aria-label="'+what+'">'+WAVE+'</div>'}
+var Wait=(function(){
+  var t0=0,last=0,on=false,wave=waveClock();
+  function draw(now){
+    var ps=document.querySelectorAll('.waitw path'); if(!ps.length){on=false;return}
+    if(now-last>400)t0=now; // a new wait; a redraw in the middle of one carries on from where it was
+    last=now;
+    var d=wave(.95*(1-Math.exp((t0-now)/600)),0,now);
+    ps.forEach(function(p){p.setAttribute('d',d)});
+    requestAnimationFrame(draw);
+  }
+  return {start:function(){if(!on&&$('.waitw')){on=true;requestAnimationFrame(draw)}}};
+})();
+function waves(){More.watch();Wait.start()}
 function viewSignin(){
   return '<div class="signin">'+LOGO(150,103)+'<h1>Who\'s playing?</h1><p>Pick a DJ name, or leave it blank to join as Guest DJ. You can start building MixTapes right away.</p>'+
    '<form id="sf" style="width:100%" novalidate><label class="l2" for="uname">DJ name <span class="muted" style="font-weight:400">(optional)</span></label>'+
@@ -1314,7 +1433,7 @@ function render(opts){
   var isX=S.user&&!top&&S.tab==='x';
   /* re-rendering StudioX in place would restart its lights and transition, so keep the live scene */
   var keepX=isX&&sig===lastSig&&!!screen.querySelector('.xscene');
-  if(!S.user){html=S.booting?viewSplash():viewSignin();nonav=true}
+  if(S.booting||!S.user){html=S.booting?viewSplash():viewSignin();nonav=true}
   else if(keepX){html=null}
   else if(top){
     html= top.type==='tape'?viewTape(top.id): top.type==='dj'?viewDj(top.id): top.type==='settings'?viewSettings(): top.type==='tag'?viewTag(top.kind,top.key): top.type==='popular'?viewPopular(): top.type==='mixed'?viewMixed(): top.type==='artist'?viewArtist(top): top.type==='album'?viewAlbum(top):'';
@@ -1341,6 +1460,7 @@ function render(opts){
     '<button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="20" height="20"')+'</button><div class="track"><i data-prog style="width:'+(S.prog*100)+'%"></i></div></div>':'';
   var drawn=renderLayer();
   if(Rows)Rows.restore(sig,keepFocus);
+  waves();
   var nn=$('#newname'); if(nn&&drawn) setTimeout(function(){nn.focus();if(nn.value)nn.select()},60);
   wireSignin();
 }
@@ -1699,7 +1819,6 @@ function act(a,p,el,e){
     case 'cg': S.chartG=p[0];S.chartS=[];S.chartN=50;break;
     case 'ce': S.chartE=p[0];S.chartN=50;if(p[0]!=='all')S.chartD=S.chartD.filter(function(k){return decEra(k)===p[0]});break;
     case 'cd': S.chartD=pickMany(S.chartD,p[0]);S.chartN=50;break;
-    case 'cmore': S.chartN+=50;break;
     case 'showmore': S.more[p[0]]=(S.more[p[0]]||+p[1])+(+p[1]);break;
     case 'dg': // a third genre replaces the one picked first
       var dgI=S.digG.indexOf(p[0]);
@@ -1799,24 +1918,14 @@ var Drag=(function(){
     if(!keep&&g.to!==g.from) g.its.forEach(function(c){if(c!==g.el)c.style.transform=''});
     g.el.classList.add('landing');
     g.el.style.transform='translate('+(g.at[to].x-g.at[g.from].x)+'px,'+(g.at[to].y-g.at[g.from].y)+'px)';
-    if(to!==g.from) save(g.el.dataset.drag.split(':'),g.from,to);
+    if(to!==g.from) save(g.el.dataset.drag.split(':'),to);
     setTimeout(function(){
       $('#phone').classList.remove('sorting');
       g.its.forEach(function(c){c.style.transform='';c.classList.remove('lifted','landing')});
       d=null;render({keep:1});
     },still.matches?0:170);
   }
-  function save(k,from,to){
-    if(k[0]==='song'){
-      var t=tapeBy(k[2]); if(!t) return;
-      moveSong(t,k[1],to);
-      toast('Moved to number '+(to+1),function(){moveSong(t,k[1],from)});
-    }else{
-      var was=S.order.slice();
-      moveTape(k[1],to);
-      toast('MixTape moved',function(){S.order=was;persistProfile()});
-    }
-  }
+  function save(k,to){if(k[0]==='song')moveSong(tapeBy(k[2]),k[1],to);else moveTape(k[1],to)}
   document.addEventListener('pointerdown',function(e){
     eat=0;
     if(d){ if(!d.up)forget(); return } // a second finger calls it off
@@ -1984,13 +2093,12 @@ var DATA_READY=VAApi.loadCharts().then(function(d){
   if(!d||!d.songs||!d.songs.length) throw new Error('empty');
   d.songs.forEach(function(x){x.tone=TONE_G[x.g]||'graphite';CAT[x.id]=x});
   SONGS=d.songs.slice();
-  CHARTS={all:d.all||d.songs.map(function(x){return x.id}),byGenre:d.byGenre||{},decades:d.decades||[],eraCutoff:d.eraCutoff||2000,vocab:d.vocab||null,hot:{},updated:d.updated,live:true};
+  CHARTS={all:d.all||d.songs.map(function(x){return x.id}),decades:d.decades||[],eraCutoff:d.eraCutoff||2000,vocab:d.vocab||null,hot:{},updated:d.updated,live:true};
   CHARTS.all.forEach(function(id,i){CHARTS.hot[id]=i+1});
   CHARTS.parts=d.parts||null;CHARTS.full=!d.parts; // older charts.json carried every song
   if(d.vocab&&d.vocab.genres)Object.keys(d.vocab.genres).forEach(function(k){if(G[k])G[k]=d.vocab.genres[k]});
 }).catch(function(){
-  CHARTS={all:SAMPLE.map(function(x){return x.id}),byGenre:{},hot:{},updated:null,live:false};
-  GORDER.forEach(function(g){CHARTS.byGenre[g]=SAMPLE.filter(function(x){return x.g===g}).map(function(x){return x.id})});
+  CHARTS={all:SAMPLE.map(function(x){return x.id}),hot:{},updated:null,live:false};
 }).then(seedTapes);
 /* After the first screen, load the rest of the library (one file per genre) and swap it in as SONGS, in build order (o).
    Songs already in CAT from charts.json keep their objects, so links fetched since stay. A genre file that fails is skipped. */
@@ -2014,10 +2122,13 @@ function loadLibrary(){
 }
 DATA_READY.then(loadLibrary);
 render();
+Splash.start();
+DATA_READY.then(function(){Splash.step(.25)}); // the charts
 Store.resume().then(function(u){
+  Splash.step(.25); // who's signed in
   if(!u) return;
   S.user=u;
-  return Store.load(u).then(function(d){return DATA_READY.then(function(){applyLoad(d)})});
-}).catch(function(){S.user=null}).then(function(){S.booting=false;render()});
+  return Store.load(u).then(function(d){Splash.step(.2);return DATA_READY.then(function(){applyLoad(d)})});
+}).catch(function(){S.user=null}).then(Splash.finish).then(function(){S.booting=false;render()});
 })();
  
