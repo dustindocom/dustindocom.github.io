@@ -55,6 +55,13 @@ var P={
   logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 3.6-6 8-6s8 2 8 6',
   image:'M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01',
+  share:'M13.5 4.5 21 11l-7.5 6.5v-4C8.5 13.5 5.3 15 3 19c.6-6 4-10.2 10.5-10.5z',
+  link:'M9 15l6-6M11 6l.46-.54a5 5 0 0 1 7.07 7.07L18 13M13 18l-.4.53a5 5 0 0 1-7.13-7.07L6 11',
+  chat:'M4 5h16v11H9.5L5 20v-4H4z',
+  mail:'M3 6h18v12H3zM3.5 7l8.5 6 8.5-6',
+  wa:'M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9zM9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1',
+  fb:'M7 10v4h3v7h4v-7h3l1-4h-4V8a1 1 0 0 1 1-1h3V3h-3a5 5 0 0 0-5 5v2z',
+  xcom:'M4 4l11.73 16H20L8.27 4zM4 20l6.77-6.77M13.23 10.77 20 4',
   brush:'M4 20c3 0 5-1 5-3a3 3 0 0 0-3-3c-2 0-2 3-2 6zM9 14 20 3l1 1-11 11'
 };
 var ic=function(n,s,o){o=o||{};s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="'+(o.fill||'none')+'" stroke="'+(o.nostroke?'none':'currentColor')+'" stroke-width="'+(o.sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+P[n]+'"/></svg>'};
@@ -100,7 +107,7 @@ var S={
   user:null,tab:'home',stack:[],sheet:null,pop:false,
   liked:{},
   tapes:[],
-  likedTapes:[],likes:{},avatars:{},
+  likedTapes:[],likes:{},avatars:{},given:[], // given: the liked MixTapes Guest DJ starts with
   pinned:[],order:[], // order: your MixTapes' ids as you dragged them on the Me page; empty until you do
   hot:[],booting:true,sg:{items:[],active:-1,open:false},
   playing:null,isPlaying:false,prog:0,
@@ -221,7 +228,7 @@ function applyLoad(r){
   }
   S.tapes.forEach(function(t){if(!t.genre){var f=t.songs.length&&SB(t.songs[0]);t.genre=f?f.g:'pop'}});
   S.hot=(r.hot||VASeed.HOT).slice();
-  S.likes=r.likes||{};S.avatars=r.avatars||{};
+  S.likes=r.likes||{};S.avatars=r.avatars||{};S.given=r.given||[];
   var pr=r.profile;S.order=((pr&&pr.mixtapeOrder)||[]).slice();
   if(pr){
     S.liked={};(pr.likedSongs||[]).slice().reverse().forEach(function(o,i){S.liked[unsnap(o)]=i+1});
@@ -288,12 +295,13 @@ function mostMixed(){
 /* Home's Hot Tracks: Apple's chart across every genre (See More opens it in Charts) */
 function hotTracks(){return (CHARTS.all||[]).map(SB).filter(Boolean)}
 /* likes are real: each one is a DJ. They come from other DJs' profiles in the database, the starter DJs' fixed likes, and you
-   (so the count moves the moment you tap the heart). A DJ's like of their own MixTape only saves it; it doesn't count. */
+   (so the count moves the moment you tap the heart). A DJ's like of their own MixTape only saves it; it doesn't count,
+   and neither do the likes Guest DJ starts with. */
 var STARTER_LIKES=VASeed.starterLikes();
 function likersOf(t){
   var me=S.user.name.toLowerCase(),own=t.owner==='me'?me:t.owner,seen={},out=[];
   var add=function(id){if(id!==own&&!seen[id]){seen[id]=1;out.push(id)}};
-  if(S.likedTapes.indexOf(t.id)>=0) add(me);
+  if(S.likedTapes.indexOf(t.id)>=0&&S.given.indexOf(t.id)<0) add(me);
   (S.likes[t.id]||[]).concat(STARTER_LIKES[String(t.id).replace(/^premade-/,'')]||[]).forEach(function(id){if(id!==me)add(id)});
   return out;
 }
@@ -431,8 +439,8 @@ function row(s,o){
   return '<div class="row'+(on?' on':'')+'"'+(o.tape?' data-drag="song:'+s.id+':'+o.tape+'"':'')+'>'+
    '<button class="rmain" data-a="play:'+s.id+':'+key+'" aria-label="Play '+esc(s.t)+' by '+esc(s.a)+'">'+
    (o.rank!=null?'<div class="l">'+left+'</div>':'')+
-   '<div class="art" style="'+sart(s)+'">'+(o.rank==null&&on?'<div class="eqo">'+left+'</div>':'')+'</div>'+
-   '<div class="tx"><div class="ti ell">'+(s.e?'<span aria-label="Explicit" title="Explicit" style="display:inline-block;font-size:10px;font-weight:700;line-height:15px;padding:0 4px;margin-right:6px;border-radius:3px;background:var(--muted);color:var(--bg,#0D0F12);vertical-align:1px">E</span>':'')+esc(s.t)+'</div><div class="su ell">'+sub+'</div></div></button>'+
+   '<div class="art" title="'+esc(s.t)+'" style="'+sart(s)+'">'+(o.rank==null&&on?'<div class="eqo">'+left+'</div>':'')+'</div>'+
+   '<div class="tx"><div class="ti ell" title="'+esc(s.t)+'">'+(s.e?'<span aria-label="Explicit" title="Explicit" style="display:inline-block;font-size:10px;font-weight:700;line-height:15px;padding:0 4px;margin-right:6px;border-radius:3px;background:var(--muted);color:var(--bg,#0D0F12);vertical-align:1px">E</span>':'')+esc(s.t)+'</div><div class="su ell">'+sub+'</div></div></button>'+
    '<button class="ib heart'+(liked?' liked':'')+'" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" aria-pressed="'+liked+'" style="color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</button>'+
    '<button class="ib" data-a="more:'+s.id+':'+(o.tape||'')+'" aria-label="More options for '+esc(s.t)+'">'+DOTS+'</button></div>';
 }
@@ -643,7 +651,7 @@ function suggHtml(){
   return head+sg.items.map(function(it,i){
     var lead=it.type==='song'&&it.art?'<span class="sgart" style="background:url(\''+esc(it.art)+'\') center/cover,var(--surface2)"></span>':'<span class="sgico">'+ic(it.type==='recent'?'back':'crate',16).replace('<svg','<svg style="'+(it.type==='recent'?'transform:rotate(0)':'')+'"')+'</span>';
     var sub=it.type==='song'?esc(it.sub):(it.type==='artist'?'Artist':'');
-    return '<button class="sg'+(i===sg.active?' on':'')+'" role="option" id="sg'+i+'" aria-selected="'+(i===sg.active)+'" data-a="sug:'+i+'">'+lead+'<span class="sgt ell">'+esc(it.text)+'</span>'+(sub?'<span class="sgs ell">'+sub+'</span>':'')+'</button>';
+    return '<button class="sg'+(i===sg.active?' on':'')+'" role="option" id="sg'+i+'" aria-selected="'+(i===sg.active)+'" data-a="sug:'+i+'">'+lead+'<span class="sgt ell" title="'+esc(it.text)+'">'+esc(it.text)+'</span>'+(sub?'<span class="sgs ell">'+sub+'</span>':'')+'</button>';
   }).join('');
 }
 function suggUpdate(){
@@ -834,14 +842,14 @@ function viewMe(){
   }
   var tab=function(k,label,n){return '<button data-a="metab:'+k+'" aria-pressed="'+(S.meTab===k)+'">'+label+'<span>'+n+'</span></button>'};
   return '<div class="banner" style="'+BANNERS[S.banner]()+'"><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
-   '<div class="mhead"><h1>'+nameLink(S.user)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · every new visitor starts with these MixTapes':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to '+(S.user.premium?20:12)+' songs per MixTape')+'</p></div>'+
+   '<div class="mhead"><h1>'+nameLink(S.user)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · liked and pinned MixTapes follow DJDustin':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to '+(S.user.premium?20:12)+' songs per MixTape')+'</p></div>'+
    '<div style="padding:16px 20px 0"><div class="seg two">'+tab('tapes','My MixTapes',mt.length)+tab('ltapes','Liked MixTapes',likedOthers().length)+tab('liked','Liked music',Object.keys(S.liked).length)+'</div></div>'+body;
 }
  
 /* the cover picker needs your own MixTape and at least two different artworks to choose from */
 function canPick(t){return t.owner==='me'&&tapeArts(t).length>1}
 function viewTape(id){
-  var t=tapeBy(id); if(!t) return topbar('')+'<div class="empty"><b>MixTape not found</b></div>';
+  var t=tapeBy(id); if(!t) return topbar('')+'<div class="empty"><b>MixTape not found</b>It may have been deleted, or the link is incomplete.</div>';
   var own=t.owner==='me', lim=limitOf(t), liked=S.likedTapes.indexOf(t.id)>=0, pinned=isPinned(t);
   var ids=t.songs.slice();
   var rows=t.songs.length?t.songs.map(function(sid,i){return row(SB(sid),{rank:i+1,key:'tp'+t.id,list:ids,tape:own?t.id:''})}).join(''):
@@ -858,8 +866,71 @@ function viewTape(id){
    '<div class="acts"><button class="pill" data-a="playtape:'+t.id+'"'+(t.songs.length?'':' disabled style="opacity:.4"')+'>'+PLAY+' Play</button>'+
    '<button class="round'+(liked?' on':'')+'" data-a="liketape:'+t.id+'" aria-label="'+(liked?'Unlike MixTape':'Like MixTape')+'" aria-pressed="'+liked+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</button>'+
    '<button class="round'+(pinned?' on':'')+(liked||own?'':'" disabled style="opacity:.4')+'" data-a="pintape:'+t.id+'" aria-label="'+(pinned?'Unpin':'Pin to the top on Home')+'" aria-pressed="'+pinned+'">'+ic('pin',20,{fill:pinned?'currentColor':'none'})+'</button>'+
+   '<button class="round" data-a="share:'+t.id+'" aria-label="Share MixTape" title="Share MixTape">'+ic('share',20,{fill:'currentColor'})+'</button>'+
    '<button class="round" data-a="tapemore:'+t.id+'" aria-label="More options">'+DOTS+'</button></div>'+rows;
 }
+
+/* ---------- sharing: every MixTape has a link, ?tape=<id>, which opens right on it. Someone with no name here opens it as Guest DJ ---------- */
+var LINK=null; // the MixTape this visit's link asks for, until it has been opened
+try{LINK=new URLSearchParams(location.search).get('tape')||null}catch(e){}
+function tapeLink(id){return location.origin+location.pathname.replace(/index\.html$/,'')+'?tape='+encodeURIComponent(id)}
+function openLink(){
+  if(!LINK) return;
+  var t=tapeBy(LINK); if(t) hydrate(t.songs);
+  S.tab='home';S.stack=[{type:'tape',id:LINK}];LINK=null;
+}
+/* the address follows the MixTape on screen, so copying it or reloading works too. Not for one that's only on this device */
+function syncUrl(){
+  if(S.booting||LINK) return;
+  var top=S.user&&S.stack[S.stack.length-1],on=top&&top.type==='tape'&&tapeBy(top.id)&&!Store.needsName(top.id);
+  var q=on?'?tape='+encodeURIComponent(top.id):'';
+  if(location.search!==q) try{history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}
+}
+function shareText(t){return '"'+t.title+'", a MixTape by '+dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)+' on VA by DD'}
+/* the rows of the share sheet. Apps with no web link for sharing (Instagram, TikTok, Discord…) are reached through More apps or Copy link */
+function shareRows(t){
+  var u=tapeLink(t.id),x=shareText(t),e=encodeURIComponent,both=e(x+'\n'+u);
+  var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  var out=function(icon,label,href,web){
+    return '<a class="srow" href="'+esc(href)+'"'+(web?' target="_blank" rel="noopener noreferrer"':'')+'><span class="ico">'+ic(icon,22)+'</span>'+label+(web?'<span class="sr"> (opens in a new tab)</span>':'')+'</a>';
+  };
+  return '<button class="srow" data-a="sharecopy:'+t.id+'"><span class="ico">'+ic('link',22)+'</span>Copy link</button>'+
+   (touch?out('chat','Messages','sms:?&body='+both):'')+
+   out('wa','WhatsApp','https://wa.me/?text='+both,1)+
+   out('mail','Email','mailto:?subject='+e(x)+'&body='+both)+
+   out('fb','Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(u),1)+
+   out('xcom','X','https://x.com/intent/post?text='+e(x)+'&url='+e(u),1)+
+   (navigator.share?'<button class="srow" data-a="sharemore:'+t.id+'"><span class="ico">'+DOTS+'</span>More apps</button>':'');
+}
+function copyText(s){
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(s);
+  return Promise.reject(new Error('no clipboard'));
+}
+/* a guest's own MixTape: give it a DJ name, then go straight on to sharing it */
+function claimAndShare(f){
+  var id=f.dataset.tape,name=$('#djname').value.trim(),pw=$('#djpass').value,er=$('#djerr'),btn=f.querySelector('button[type=submit]');
+  if(btn.disabled) return;
+  er.textContent='';
+  if(!name){er.textContent='Enter a DJ name first.';$('#djname').focus();return}
+  var sh=S.sheet,who=S.user;
+  btn.disabled=true;btn.textContent='Saving…';
+  Promise.resolve().then(function(){return Store.claimName(name,pw)}).then(function(r){
+    var re=function(x){return r.ids[x]||x};
+    var own=function(l){return l.filter(function(x){return S.given.indexOf(x)<0}).map(re)};
+    S.user=r.user;S.likedTapes=own(S.likedTapes);S.pinned=own(S.pinned);S.order=S.order.map(re);S.given=[];
+    S.tapes.forEach(function(t){t.id=re(t.id)});
+    S.stack.forEach(function(v){if(v.type==='tape')v.id=re(v.id)});
+    if(S.playing&&/^tp/.test(S.playing.ctxKey))S.playing.ctxKey='tp'+re(S.playing.ctxKey.slice(2));
+    var next=S.sheet===sh?{type:'share',id:re(id),saved:true}:S.sheet;
+    /* the MixTapes are safely saved by now, so if reading the account back fails, carry on with what's on screen */
+    return Store.load(r.user).then(applyLoad,function(e){console.warn(e)}).then(function(){S.sheet=next;render({keep:1});if(!next||!next.saved)toast('Saved as '+esc(r.user.name))});
+  }).catch(function(e){
+    btn.disabled=false;btn.textContent='Save and share';er.textContent=friendly(e);
+    if(S.user!==who||S.sheet!==sh) return;
+    var bad=e&&/password|credential/.test(e.code||'')?$('#djpass'):/taken|reserved|bad-name/.test(e&&e.code||'')?$('#djname'):null; if(bad) bad.focus();
+  });
+}
+document.addEventListener('submit',function(e){if(e.target.id==='nameform'){e.preventDefault();claimAndShare(e.target)}});
  
 /* one genre, style or mood: its hot songs and its MixTapes */
 function viewTag(kind,k){
@@ -1326,7 +1397,7 @@ function sheetHtml(){
   var wrap=function(inner){return '<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+inner+'</div>'};
   if(sh.type==='song'){
     var s=SB(sh.id), liked=!!S.liked[s.id];
-    return wrap('<div style="display:flex;gap:12px;align-items:center;padding:0 20px 10px"><div class="art" style="width:44px;height:44px;border-radius:9px;'+sart(s)+'"></div><div style="min-width:0"><div class="ell" style="font-weight:600">'+esc(s.t)+'</div><div class="ell muted" style="font-size:var(--t13)">'+artistHtml(s,1)+'</div></div></div>'+
+    return wrap('<div style="display:flex;gap:12px;align-items:center;padding:0 20px 10px"><div class="art" title="'+esc(s.t)+'" style="width:44px;height:44px;border-radius:9px;'+sart(s)+'"></div><div style="min-width:0"><div class="ell" title="'+esc(s.t)+'" style="font-weight:600">'+esc(s.t)+'</div><div class="ell muted" style="font-size:var(--t13)">'+artistHtml(s,1)+'</div></div></div>'+
      tagRow(songTags(s),'padding:0 20px 12px')+
      '<button class="srow" data-a="add:'+s.id+'"><span class="ico">'+ic('plus',22)+'</span>Add to MixTape</button>'+
      '<button class="srow" data-a="like:'+s.id+':keep"><span class="ico" style="color:'+(liked?'var(--hi)':'')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</span>'+(liked?'Remove from liked music':'Add to liked music')+'</button>'+
@@ -1341,7 +1412,7 @@ function sheetHtml(){
     }).join('');
     var create=sh.creating?'<div style="padding:4px 20px 10px;display:flex;gap:8px"><input id="newname" class="field" maxlength="40" placeholder="MixTape name" style="height:44px"><button class="pill" data-a="create:'+s2.id+'" style="flex:none;height:44px">Create</button></div>':
       '<button class="srow" data-a="newfor:'+s2.id+'"><span class="ico" style="color:var(--text)">'+ic('plus',22,{sw:2.4})+'</span><b>New MixTape</b></button>';
-    return wrap('<h3>Add to MixTape</h3><div class="muted ell" style="padding:0 20px 8px;font-size:var(--t13)">'+esc(s2.t)+' · '+esc(s2.a)+'</div>'+create+rows);
+    return wrap('<h3>Add to MixTape</h3><div class="muted ell" title="'+esc(s2.t)+'" style="padding:0 20px 8px;font-size:var(--t13)">'+esc(s2.t)+' · '+esc(s2.a)+'</div>'+create+rows);
   }
   /* your liked songs that weren't on this MixTape when the list opened; tap to add, tap again to take it back off */
   if(sh.type==='addliked'){
@@ -1369,6 +1440,21 @@ function sheetHtml(){
      (own?'<button class="srow" data-a="askrename:'+t.id+'"><span class="ico">'+ic('pencil',22)+'</span>Edit name and description</button>':'')+
      (own?moveRows('movetape:'+t.id,orderedTapes().indexOf(t),mineTapes().length,' in My MixTapes'):'')+
      (own?'<button class="srow danger" data-a="askdel:'+t.id+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Delete MixTape</button>':''));
+  }
+  if(sh.type==='share'){
+    var st=tapeBy(sh.id);
+    return wrap('<h3 tabindex="-1">Share '+esc(st.title)+'</h3>'+
+     (sh.saved?'<div class="muted" role="status" style="padding:0 20px 8px;font-size:var(--t13)">Saved online as '+esc(S.user.name)+'</div>':'')+
+     (sh.manual?'<div style="padding:0 20px 10px"><label class="l2" for="sharelink" style="margin-top:4px">Copying didn\'t work here. Copy this link yourself:</label><input id="sharelink" class="field" readonly value="'+esc(tapeLink(st.id))+'"></div>':'')+
+     shareRows(st));
+  }
+  if(sh.type==='sharename'){
+    var gt=tapeBy(sh.id);
+    return wrap('<h3 tabindex="-1">Pick a DJ name to share this</h3><form id="nameform" data-tape="'+esc(gt.id)+'" novalidate style="padding:0 20px 6px"><p class="muted" style="margin:0;font-size:var(--t14);line-height:1.45">'+esc(gt.title)+' is only saved on this device. Pick a name and we\'ll save it online, so anyone with the link can play it. Your other MixTapes, likes and pins come with you.</p>'+
+     '<label class="l2" for="djname">DJ name</label><input id="djname" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" aria-describedby="djerr">'+
+     '<label class="l2" for="djpass">Password <span class="muted" style="font-weight:400">(optional)</span></label><input id="djpass" class="field" type="password" autocomplete="new-password" aria-describedby="djhelp">'+
+     '<div class="help" id="djhelp">Locks your name. Without one, anyone who uses this name can edit its MixTapes.</div><div class="err" id="djerr" role="alert"></div>'+
+     '<button class="pill" type="submit" style="width:100%;margin-top:6px">Save and share</button><button class="pill ghost" type="button" data-a="close" style="width:100%;margin-top:10px">Not now</button></form>');
   }
   if(sh.type==='covers'){
     var ct=tapeBy(sh.id),up=!!COVERS[ct.id],pk=sh.pick;
@@ -1411,8 +1497,8 @@ function playerHtml(){
   var s=curSong(); if(!s) return '';
   var liked=!!S.liked[s.id], el=S.prog*30;
   return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button><div class="ttl" style="font-size:var(--t13);font-weight:600;color:var(--muted)">Now playing</div><button class="ib" data-a="more:'+s.id+':" aria-label="More options">'+DOTS+'</button></div>'+
-   '<div class="big" style="'+sartBig(s)+'"></div>'+
-   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell">'+esc(s.t)+'</h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
+   '<div class="big" title="'+esc(s.t)+'" style="'+sartBig(s)+'"></div>'+
+   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
    '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
@@ -1456,14 +1542,36 @@ function render(opts){
   }).join('');
   var s=curSong();
   $('#mini').style.display=(nonav||!s||isX)?'none':'block';
-  $('#mini').innerHTML=(!nonav&&s)?'<div class="mp"><button class="btn0" data-a="player" aria-label="Open player" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left"><div style="width:44px;height:44px;border-radius:9px;flex:none;'+sart(s)+'"></div><div class="meta"><div class="t ell">'+esc(s.t)+'</div><div class="a ell">'+esc(s.a)+'</div></div></button>'+
+  $('#mini').innerHTML=(!nonav&&s)?'<div class="mp"><button class="btn0" data-a="player" aria-label="Open player" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left"><div title="'+esc(s.t)+'" style="width:44px;height:44px;border-radius:9px;flex:none;'+sart(s)+'"></div><div class="meta"><div class="t ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></div><div class="a ell">'+esc(s.a)+'</div></div></button>'+
     '<button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="20" height="20"')+'</button><div class="track"><i data-prog style="width:'+(S.prog*100)+'%"></i></div></div>':'';
   var drawn=renderLayer();
   if(Rows)Rows.restore(sig,keepFocus);
-  waves();
+  waves();scrollTitles();syncUrl();
   var nn=$('#newname'); if(nn&&drawn) setTimeout(function(){nn.focus();if(nn.value)nn.select()},60);
   wireSignin();
 }
+
+/* the playing song's title, in the mini-player and the full player: when it doesn't fit it waits, scrolls to its end, waits and scrolls back.
+   Redraws (a like, pause) replace the title, so each scroll is timed from when the song first showed and carries on from there */
+var TITLE_WAIT=2000,TITLE_SPEED=30,titleAt={id:null,t:0}; // ms at each end, px per second
+function scrollTitles(){
+  if(STILL) return;
+  document.querySelectorAll('[data-mq]').forEach(function(el){
+    var box=el.parentNode;
+    if(el.mq){el.mq.cancel();el.mq=null}
+    box.classList.remove('mq');
+    if(titleAt.id!==el.dataset.mq) titleAt={id:el.dataset.mq,t:performance.now()};
+    if(!el.animate||box.scrollWidth<=box.clientWidth) return;
+    box.classList.add('mq');
+    var by=el.offsetWidth-box.clientWidth+16; // 16: clear of the faded edge
+    var go=by/TITLE_SPEED*1000,all=2*(TITLE_WAIT+go),end='translateX(-'+by+'px)';
+    el.mq=el.animate([{transform:'none',offset:0},{transform:'none',offset:TITLE_WAIT/all},{transform:end,offset:(TITLE_WAIT+go)/all},
+      {transform:end,offset:(2*TITLE_WAIT+go)/all},{transform:'none',offset:1}],{duration:all,iterations:Infinity});
+    el.mq.currentTime=performance.now()-titleAt.t;
+  });
+}
+window.addEventListener('resize',scrollTitles);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(scrollTitles);
 
 /* player, menus and popups. They slide in only when they open: redrawing one that is already up (a like, play, skip)
    must not replay that, move its scroll, drop keyboard focus or reload the Apple badge.
@@ -1472,7 +1580,8 @@ function render(opts){
 var lastLayer='',lastSheet=null;
 function renderLayer(){
   var layer=$('#layer'),sh=S.sheet;
-  if(sh&&sh===lastSheet&&layer.querySelector('#newname')) return false;
+  if(sh&&sh===lastSheet&&layer.querySelector('#newname,#djname')) return false;
+  var was=lastSheet,sharing=function(x){return !!x&&/^share/.test(x.type)};
   lastSheet=sh;
   var key=sh?sh.type+(sh.type==='player'?'':':'+(sh.id||'')):S.pop?'pop':'';
   var same=!!key&&key===lastLayer,box=same&&layer.querySelector('.player,.sheet'),y=box?box.scrollTop:0;
@@ -1480,6 +1589,10 @@ function renderLayer(){
   lastLayer=key;
   layer.classList.toggle('still',same);
   layer.innerHTML=playerHtml()||(sheetHtml()+popHtml());
+  /* the share sheets keep the keyboard and screen readers inside until they close, then go back to the button that opened them */
+  ['#screen','#mini','#nav'].forEach(function(s){$(s).inert=sharing(sh)});
+  if(sharing(sh)&&!same) layer.querySelector('.sheet h3').focus({preventScroll:true});
+  else if(sharing(was)&&!sh){var sb=$('#screen [data-a^="share:"]');if(sb)sb.focus({preventScroll:true})}
   if(!same) return true;
   box=layer.querySelector('.player,.sheet'); if(box) box.scrollTop=y;
   var nb=layer.querySelector('.amb'); if(amb&&nb&&nb.href===amb.href) nb.replaceWith(amb);
@@ -1670,6 +1783,11 @@ function moveSong(t,sid,to){
 function moveTape(id,to){S.order=moved(orderedTapes().map(function(t){return t.id}),id,to);persistProfile()}
 function moved(list,id,to){var l=list.filter(function(x){return x!==id});l.splice(Math.max(0,to),0,id);return l}
 function closeSheet(){S.sheet=null;S.pop=false}
+/* while editing the Guest DJ default: its liked and pinned MixTapes come from DJDustin's account (store.js), so they can't be changed here */
+function followsHost(){
+  if(Store.guestMode()!=='edit') return false;
+  closeSheet();toast('Guest DJ\'s likes and pins follow DJDustin. Change them there.');return true;
+}
 function go(v){S.stack.push(v);closeSheet()}
  
 function act(a,p,el,e){
@@ -1757,16 +1875,35 @@ function act(a,p,el,e){
       if(mvI<0||mvN<0||mvN>=mvL.length)return;
       moveTape(p[0],mvN);break;
     case 'liketape':
+      if(followsHost())break;
       var lid=p[0],li=S.likedTapes.indexOf(lid);
       if(li>=0){S.likedTapes.splice(li,1);if(!onHome(tapeBy(lid)))S.pinned=S.pinned.filter(function(x){return x!==lid})}else{S.likedTapes.unshift(lid)}
       persistProfile();
       if(p[1]==='keep')closeSheet();break;
     case 'pintape':
+      if(followsHost())break;
       var pid=p[0];if(!onHome(tapeBy(pid)))break;
       var pi=S.pinned.indexOf(pid);
       if(pi>=0){S.pinned.splice(pi,1);toast('Unpinned')}else{S.pinned.push(pid);toast('Pinned to the top on Home')}
       persistProfile();
       if(p[1]==='keep')closeSheet();break;
+    case 'share':
+      var shT=tapeBy(p[0]); if(!shT)return;
+      S.sheet={type:Store.needsName(shT.id)?'sharename':'share',id:shT.id};break;
+    case 'sharecopy':
+      var scS=S.sheet,scI=p[0];
+      copyText(tapeLink(scI)).then(function(){if(S.sheet===scS)closeSheet();toast('Link copied');render({keep:1})},function(){
+        if(S.sheet!==scS) return;
+        S.sheet={type:'share',id:scI,manual:true};render({keep:1});
+        var sl=$('#sharelink'); if(sl){sl.focus();sl.select()}
+      });
+      return;
+    case 'sharemore':
+      var smT=tapeBy(p[0]); if(!smT)return;
+      navigator.share({title:smT.title,text:shareText(smT),url:tapeLink(smT.id)}).then(function(){closeSheet();render({keep:1})},function(er){
+        if(er&&er.name!=='AbortError') toast('Your share menu didn\'t open. Try Copy link.');
+      });
+      return;
     case 'tapemore': S.sheet={type:'tape',id:p[0]};break;
     case 'covers':
       var cvT=tapeBy(p[0]); if(!cvT||!canPick(cvT))return;
@@ -2011,7 +2148,7 @@ function wireSignin(){
     err.textContent='';btn.disabled=true;btn.textContent='Signing in…';
     Promise.resolve().then(function(){return Store.signIn(name,name.toLowerCase()==='guestdj'?'':pw)}).then(function(r){
       S.user=r.user;
-      return Store.load(r.user).then(function(d){return DATA_READY.then(function(){applyLoad(d);S.tab='home';S.stack=[];render();if(r.notice)toast(esc(r.notice))})});
+      return Store.load(r.user).then(function(d){return DATA_READY.then(function(){applyLoad(d);S.tab='home';S.stack=[];openLink();render();if(r.notice)toast(esc(r.notice))})});
     }).catch(function(e){
       S.user=null;btn.disabled=false;btn.textContent='Continue';err.textContent=friendly(e);
       if(e&&e.code==='need-password'){var pi=$('#upass');if(pi)pi.focus()}
@@ -2125,10 +2262,13 @@ render();
 Splash.start();
 DATA_READY.then(function(){Splash.step(.25)}); // the charts
 Store.resume().then(function(u){
+  /* a shared link opens right on its MixTape: with no name yet, as Guest DJ */
+  return u||!LINK?u:Store.signIn('GuestDJ','').then(function(r){return r.user});
+}).then(function(u){
   Splash.step(.25); // who's signed in
   if(!u) return;
   S.user=u;
-  return Store.load(u).then(function(d){Splash.step(.2);return DATA_READY.then(function(){applyLoad(d)})});
+  return Store.load(u).then(function(d){Splash.step(.2);return DATA_READY.then(function(){applyLoad(d);openLink()})});
 }).catch(function(){S.user=null}).then(Splash.finish).then(function(){S.booting=false;render()});
 })();
  

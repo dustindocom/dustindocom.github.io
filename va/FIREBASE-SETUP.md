@@ -36,7 +36,7 @@ Starter content used to sit among people's. Do these in order; the site keeps wo
 
 ## How editing works
 - A name with no password is open: anyone who signs in as that name can edit its MixTapes.
-- Guest DJ is the exception: its MixTapes and profile are the default every new visitor starts from. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu). To change the default, sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database.
+- Guest DJ is the exception: it is the default every new visitor starts from. Its liked MixTapes are all of DJDustin's own plus the ones DJDustin likes, with DJDustin's pins, read from that account on every load, so to change them just use the app as DJDustin. Its avatar, banner, liked songs and any MixTapes of its own are separate: sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu), and everything they haven't changed keeps following DJDustin.
 - A name with a password is locked to its owner. The 50 starter DJs are not accounts: nobody can sign in as one or take its name.
 - Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document (or `starterDjs` for a starter DJ) to raise that name to 20.
 - When DJs, MixTapes or songs have been added to the starter files (`js/seed-data.js`, `js/seed-tapes.js`), press **Add new starter content** on the admin page. It only adds what the database is missing; **Load starter data** would also reset names, descriptions and the Home lists.

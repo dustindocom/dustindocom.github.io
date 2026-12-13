@@ -35,6 +35,7 @@ var Local=(function(){
     },
     guestMode:function(){return null},
     resetGuest:function(){return Promise.resolve()},
+    needsName:function(){return false},
     signOut:function(){ls.del('va.localuser');cur=null;return Promise.resolve()},
     newId:function(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
     load:function(){
@@ -62,10 +63,28 @@ var Fire=(function(){
     return m;
   }
   function ensureAuth(x){return x.auth.currentUser?Promise.resolve():x.A.signInAnonymously(x.auth)}
-  /* Guest DJ: the guestdj MixTapes and profile in the database are the default every new visitor sees.
-     Only an admin (signed in on admin.html, then "Edit the Guest DJ default") writes them ('edit').
-     Everyone else gets a private copy ('sandbox'): their changes stay in this browser and never reach the database. */
-  var GKEY='va.guest.sandbox', guest=null;
+  /* Guest DJ: every visitor starts with HOST's MixTapes: all HOST's own and the ones HOST likes are Guest DJ's liked MixTapes, with HOST's pins.
+     They are read from HOST's account on every load, so a change there shows here. The avatar, banner and liked songs are the guestdj profile's;
+     only an admin (signed in on admin.html, then "Edit the Guest DJ default") writes those ('edit').
+     Everyone else gets a private copy ('sandbox'): their changes stay in this browser and never reach the database. Likes and pins are kept
+     as what the visitor added and dropped, not as a full list, so the rest keeps following HOST. */
+  var HOST='djdustin', GKEY='va.guest.sandbox', guest=null, given={likes:[],pins:[]};
+  function hostDefault(tapes,p){
+    p=p||{};
+    var ord=p.mixtapeOrder||[];
+    var own=tapes.filter(function(t){return t.owner===HOST}).sort(function(a,b){return b.updated-a.updated})
+      .sort(function(a,b){return ord.indexOf(a.id)-ord.indexOf(b.id)}).map(function(t){return t.id}); // HOST's My MixTapes order
+    return {likes:own.concat((p.likedMixtapes||[]).filter(function(id){return own.indexOf(id)<0})),pins:(p.pinnedMixtapes||[]).slice()};
+  }
+  var without=function(l,out){return l.filter(function(id){return out.indexOf(id)<0})};
+  function changes(list,base,was){
+    return {add:list.filter(function(id){return base.indexOf(id)<0||was.add.indexOf(id)>=0}),drop:without(base.concat(without(was.drop,base)),list)};
+  }
+  /* before HOST's MixTapes were the default it was empty, so a list saved back then is all the visitor's own */
+  function sboxChanges(sb){
+    var p=sb.profile||{};
+    return {likes:sb.likes||{add:p.likedMixtapes||[],drop:[]},pins:sb.pins||{add:p.pinnedMixtapes||[],drop:[]}};
+  }
   function guestMode(x,lo){
     if(lo!=='guestdj') return Promise.resolve(null);
     var u=x.auth.currentUser;
@@ -79,6 +98,34 @@ var Fire=(function(){
   }
   function sbox(){var o=null;try{o=JSON.parse(ls.get(GKEY)||'null')}catch(e){}return o&&o.tapes?o:{tapes:{},profile:null}}
   function sboxSave(o){ls.set(GKEY,JSON.stringify(o));return Promise.resolve()}
+  /* sharing a MixTape a Guest DJ made: it gets a DJ name first, and everything the visitor made or chose as Guest DJ moves to it.
+     Likes and pins that came from HOST stay behind: a like under a name counts, and this visitor didn't give those. */
+  var made=null; // a name created here whose MixTapes then failed to save, so trying again isn't refused as taken
+  function moveGuest(x,lo){
+    var F=x.F,sb=sbox(),ch=sboxChanges(sb),p=sb.profile||{},ids={};
+    var ref=function(c,id){return F.doc(x.db,c,id)},re=function(id){return ids[id]||id};
+    var list=Object.keys(sb.tapes).filter(function(id){return sb.tapes[id]});
+    /* an edited copy of one of Guest DJ's own MixTapes has that one's id, so it needs its own */
+    return Promise.all(list.map(function(id){return F.getDoc(ref('playlists',id)).then(function(s){ids[id]=s.exists()?Fire.newId():id})})).then(function(){
+      return F.getDoc(ref('profiles',lo));
+    }).then(function(s){
+      var old=s.exists()?s.data():null,o=old||{},had={},now=Date.now(),b=F.writeBatch(x.db);
+      list.forEach(function(id){
+        var t=sb.tapes[id];
+        b.set(ref('playlists',ids[id]),{name:t.name,description:t.description||'',ownerName:lo,createdAt:t.createdAt||now,updatedAt:t.updatedAt||now,songs:t.songs||[],cover:t.cover||[]});
+      });
+      var likes=ch.likes.add.map(re),pins=ch.pins.add.map(re).filter(function(id){return likes.indexOf(id)>=0||list.map(re).indexOf(id)>=0});
+      var d={likedMixtapes:likes.concat(without(o.likedMixtapes||[],likes)),pinnedMixtapes:without(o.pinnedMixtapes||[],pins).concat(pins),updatedAt:now,
+        likedSongs:(p.likedSongs||[]).concat(o.likedSongs||[]).filter(function(g){var k=String(g.trackId);return had[k]?false:(had[k]=true)})};
+      if(!old){ // a name that already has a profile keeps its own look and order
+        if(p.avatar) d.avatar=p.avatar;
+        if(p.banner!=null) d.banner=p.banner;
+        d.mixtapeOrder=(p.mixtapeOrder||[]).map(re);
+      }
+      b.set(ref('profiles',lo),d,{merge:true});
+      return b.commit(); // all of it or none, so a failure never leaves half behind
+    }).then(function(){ls.del(GKEY);return ids});
+  }
   function djView(id,u,p){
     var av=(p&&p.avatar||'default:img').split(':');
     return {id:id,name:(u&&u.name)||id,style:(p&&p.style)||'',av:[av[0],av[1]||'dots'],premium:!!(u&&u.premium)};
@@ -133,6 +180,32 @@ var Fire=(function(){
       }).then(function(r){cur=r.user;ls.set('va.name',cur.name);return r});
     },
     guestMode:function(){return guest},
+    /* true for a MixTape that is only on this device, so a link to it would open for no one else */
+    needsName:function(id){return guest==='sandbox'&&!!sbox().tapes[id]},
+    /* -> {user, ids: each moved MixTape's old id -> its id now}. On any failure the visitor is still Guest DJ, with nothing lost */
+    claimName:function(name,pw){
+      var lo=name.toLowerCase(),was=cur;
+      return boot().then(function(x){
+        return x.F.getDoc(x.F.doc(x.db,'usernames',lo)).then(function(s){
+          var d=s.exists()?s.data():null;
+          if(d&&made!==lo){
+            if(d.protected&&!pw) throw err('taken','That name is taken. Try another, or enter its password if it\'s yours.');
+            if(!d.protected) throw err('taken','That name is taken. Try another.');
+          }
+          return Fire.signIn(name,pw).then(function(r){
+            if(!d) made=lo;
+            guest=null;
+            return moveGuest(x,lo).then(function(ids){made=null;return {user:r.user,ids:ids}},function(e){
+              console.warn(e);throw err('move','Your MixTape didn\'t save. Check your connection and try again.');
+            });
+          });
+        }).catch(function(e){
+          cur=was;guest='sandbox';ls.set('va.name',was.name);
+          var u=x.auth.currentUser,back=u&&!u.isAnonymous?x.A.signOut(x.auth).then(function(){return ensureAuth(x)}).catch(function(){}):Promise.resolve();
+          return back.then(function(){throw e});
+        });
+      });
+    },
     resetGuest:function(){ls.del(GKEY);return Promise.resolve()},
     signOut:function(){ls.del('va.name');cur=null;guest=null;return boot().then(function(x){return x.A.signOut(x.auth)})},
     newId:function(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},
@@ -150,7 +223,8 @@ var Fire=(function(){
           F.getDocs(F.query(F.collection(db,'usernames'),F.where('premium','==',true))).catch(none),
           /* the starter content; empty or refused until it has been moved here, and then the copies in the people's collections are used */
           F.getDocs(F.collection(db,'starterMixtapes')).catch(none),
-          F.getDocs(F.collection(db,'starterDjs')).catch(none)
+          F.getDocs(F.collection(db,'starterDjs')).catch(none),
+          guest?F.getDoc(F.doc(db,'profiles',HOST)):null
         ]).then(function(r){
           var likes={},avatars={}; // likes: MixTape id -> ids of the other DJs who like it
           r[3].docs.forEach(function(d){
@@ -164,6 +238,10 @@ var Fire=(function(){
           r[5].docs.forEach(function(d){moved[d.id]=1});
           var tapes=r[5].docs.concat(r[0].docs.filter(function(d){return !moved[d.id]})).map(function(d){var v=d.data();return {id:d.id,title:v.name,owner:v.ownerName,songs:v.songs||[],cover:v.cover||[],updated:v.updatedAt||0,desc:v.description||''}});
           var profile=r[2].exists()?r[2].data():null;
+          if(guest){
+            given=hostDefault(tapes,r[7].exists()?r[7].data():null);
+            profile=Object.assign({},profile,{likedMixtapes:given.likes.slice(),pinnedMixtapes:given.pins.slice()});
+          }
           if(guest==='sandbox'){
             /* lay this visitor's own Guest DJ changes over the shared default */
             var sb=sbox();
@@ -172,7 +250,11 @@ var Fire=(function(){
               tapes=tapes.filter(function(x){return !(x.id===id&&x.owner===lo)});
               if(t&&!tapes.some(function(x){return x.id===id}))tapes.push({id:id,title:t.name,owner:lo,songs:t.songs||[],cover:t.cover||[],updated:t.updatedAt||0,desc:t.description||''});
             });
-            if(sb.profile) profile=sb.profile;
+            /* newest like first, newest pin last, as everywhere else */
+            var ch=sboxChanges(sb);
+            profile=Object.assign(profile,sb.profile,{
+              likedMixtapes:ch.likes.add.concat(without(given.likes,ch.likes.add.concat(ch.likes.drop))),
+              pinnedMixtapes:without(given.pins,ch.pins.add.concat(ch.pins.drop)).concat(ch.pins.add)});
           }
           var feat=r[1].exists()?r[1].data():{};
           var names=feat.djsOnTheRise||[];
@@ -182,7 +264,7 @@ var Fire=(function(){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:profile,hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id}).concat(Object.keys(sdj).filter(function(n){return sdj[n].premium}))};
+            return {tapes:tapes,mine:null,profile:profile,given:guest?given.likes:[],hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id}).concat(Object.keys(sdj).filter(function(n){return sdj[n].premium}))};
           });
         });
       });
@@ -197,7 +279,17 @@ var Fire=(function(){
       return boot().then(function(x){return x.F.deleteDoc(x.F.doc(x.db,'playlists',id))})},
     saveProfile:function(p){
       var lo=cur.name.toLowerCase();
-      if(guest==='sandbox'){var sb=sbox();sb.profile=Object.assign({},sb.profile||{},p,{updatedAt:Date.now()});return sboxSave(sb)}
+      if(guest){
+        p=Object.assign({},p);
+        var likes=p.likedMixtapes||[],pins=p.pinnedMixtapes||[];
+        delete p.likedMixtapes;delete p.pinnedMixtapes; // these come from HOST
+      }
+      if(guest==='sandbox'){
+        var sb=sbox(),was=sboxChanges(sb);
+        sb.likes=changes(likes,given.likes,was.likes);sb.pins=changes(pins,given.pins,was.pins);
+        sb.profile=Object.assign({},p,{updatedAt:Date.now()});
+        return sboxSave(sb);
+      }
       return boot().then(function(x){var d=Object.assign({},p,{updatedAt:Date.now()});return x.F.setDoc(x.F.doc(x.db,'profiles',lo),d,{merge:true})});
     },
     /* custom MixTape covers: small JPEGs kept as text in Firestore (Cloud Storage needs a paid plan). The rules let only an admin write them */
