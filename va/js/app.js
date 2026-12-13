@@ -50,6 +50,7 @@ var P={
   gear:'M9.66 5.19L10.17 2.58A9.6 9.6 0 0 1 13.83 2.58L14.34 5.19A7.2 7.2 0 0 1 15.16 5.53L17.37 4.04A9.6 9.6 0 0 1 19.96 6.63L18.47 8.84A7.2 7.2 0 0 1 18.81 9.66L21.42 10.17A9.6 9.6 0 0 1 21.42 13.83L18.81 14.34A7.2 7.2 0 0 1 18.47 15.16L19.96 17.37A9.6 9.6 0 0 1 17.37 19.96L15.16 18.47A7.2 7.2 0 0 1 14.34 18.81L13.83 21.42A9.6 9.6 0 0 1 10.17 21.42L9.66 18.81A7.2 7.2 0 0 1 8.84 18.47L6.63 19.96A9.6 9.6 0 0 1 4.04 17.37L5.53 15.16A7.2 7.2 0 0 1 5.19 14.34L2.58 13.83A9.6 9.6 0 0 1 2.58 10.17L5.19 9.66A7.2 7.2 0 0 1 5.53 8.84L4.04 6.63A9.6 9.6 0 0 1 6.63 4.04L8.84 5.53A7.2 7.2 0 0 1 9.66 5.19ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   down:'M6 9l6 6 6-6',
+  up:'M6 15l6-6 6 6',
   note:'M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
   logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4 3.6-6 8-6s8 2 8 6',
@@ -100,7 +101,7 @@ var S={
   liked:{},
   tapes:[],
   likedTapes:[],likes:{},avatars:{},
-  pinned:[],
+  pinned:[],order:[], // order: your MixTapes' ids as you dragged them on the Me page; empty until you do
   hot:[],booting:true,sg:{items:[],active:-1,open:false},
   playing:null,isPlaying:false,prog:0,
   vt:'light',chartL:'hot',chartG:'all',chartE:'all',chartD:[],chartS:[],chartN:50,popG:'all',popD:[],popS:[],digG:[],digS:{},crateQ:'',meTab:'tapes',xCount:2341,xMuted:true,
@@ -133,7 +134,7 @@ function unsnap(o){
 function likedIds(){return Object.keys(S.liked).sort(function(a,b){return S.liked[b]-S.liked[a]})}
 function likeSong(id){var top=likedIds()[0];S.liked[id]=top?S.liked[top]+1:1}
 function tapeOut(t){return {id:t.id,name:t.title,description:t.desc||'',createdAt:t.created||t.updated||Date.now(),songs:t.songs.map(snap).filter(Boolean),cover:onTape(t,t.cover)}}
-function profileOut(){var a=AVPRESETS[S.avatar];return {avatar:a[0]+':'+a[1],banner:S.banner,likedSongs:likedIds().map(snap).filter(Boolean),likedMixtapes:S.likedTapes.slice(),pinnedMixtapes:S.pinned.slice()}}
+function profileOut(){var a=AVPRESETS[S.avatar];return {avatar:a[0]+':'+a[1],banner:S.banner,likedSongs:likedIds().map(snap).filter(Boolean),likedMixtapes:S.likedTapes.slice(),pinnedMixtapes:S.pinned.slice(),mixtapeOrder:S.order.slice()}}
 function saveFail(e){console.warn(e);toast('Could not save. Check your connection and try again.')}
 function persistTape(t){if(t&&t.owner==='me'&&S.user){t.updated=Date.now();Store.saveTape(tapeOut(t)).catch(saveFail)}}
 function persistProfile(){if(S.user)Store.saveProfile(profileOut()).catch(saveFail)}
@@ -221,7 +222,7 @@ function applyLoad(r){
   S.tapes.forEach(function(t){if(!t.genre){var f=t.songs.length&&SB(t.songs[0]);t.genre=f?f.g:'pop'}});
   S.hot=(r.hot||VASeed.HOT).slice();
   S.likes=r.likes||{};S.avatars=r.avatars||{};
-  var pr=r.profile;
+  var pr=r.profile;S.order=((pr&&pr.mixtapeOrder)||[]).slice();
   if(pr){
     S.liked={};(pr.likedSongs||[]).slice().reverse().forEach(function(o,i){S.liked[unsnap(o)]=i+1});
     S.likedTapes=(pr.likedMixtapes||[]).slice();S.pinned=(pr.pinnedMixtapes||[]).slice();
@@ -267,6 +268,8 @@ var ownerHtml=function(t,card){return nameLink(t.owner==='me'?S.user:DB(t.owner)
 var limitOf=function(t){return t.owner==='me'?(S.user&&S.user.premium?20:12):(isPrem(DB(t.owner)||{name:t.owner})?20:12)};
 var isGuest=function(){return S.user&&S.user.name.toLowerCase()==='guestdj'};
 var mineTapes=function(){return S.tapes.filter(function(t){return t.owner==='me'}).sort(function(a,b){return b.updated-a.updated})};
+/* My MixTapes on the Me page: last updated first until you drag one; from then on your own order, with MixTapes made since at the front */
+var orderedTapes=function(){return mineTapes().sort(function(a,b){return S.order.indexOf(a.id)-S.order.indexOf(b.id)})};
 /* Home's row: all your MixTapes, hearted or not, and the ones you've liked. Pinned first, in the order you pinned them, then last updated first */
 var onHome=function(t){return !!t&&(t.owner==='me'||S.likedTapes.indexOf(t.id)>=0)};
 var isPinned=function(t){return onHome(t)&&S.pinned.indexOf(t.id)>=0};
@@ -420,12 +423,12 @@ function albumLine(s){
 }
 function row(s,o){
   o=o||{};
-  var on=S.playing&&S.playing.songId===s.id;
+  var on=S.playing&&!S.playing.fresh&&S.playing.songId===s.id;
   var key=o.key||'x'; if(o.list) CTX[key]=o.list;
   var left=on?'<div class="eq'+(S.isPlaying?'':' paused')+'" role="img" aria-label="Now playing"><i></i><i></i><i></i></div>':(o.rank!=null?'<span class="rk">'+o.rank+'</span>':'');
   var sub=(o.sub||artistHtml(s))+(on?' · Now playing':o.note?' · '+o.note:'');
   var liked=!!S.liked[s.id];
-  return '<div class="row'+(on?' on':'')+'">'+
+  return '<div class="row'+(on?' on':'')+'"'+(o.tape?' data-drag="song:'+s.id+':'+o.tape+'"':'')+'>'+
    '<button class="rmain" data-a="play:'+s.id+':'+key+'" aria-label="Play '+esc(s.t)+' by '+esc(s.a)+'">'+
    (o.rank!=null?'<div class="l">'+left+'</div>':'')+
    '<div class="art" style="'+sart(s)+'">'+(o.rank==null&&on?'<div class="eqo">'+left+'</div>':'')+'</div>'+
@@ -812,11 +815,11 @@ function likeTile(t){
      ic('heart',11,{fill:'currentColor',sw:0}).replace('<svg','<svg style="vertical-align:-1px;margin-right:3px"')+n+' ·</span>'+ownerHtml(t,1)+'</div></button>';
 }
 function viewMe(){
-  var mt=mineTapes();
+  var mt=orderedTapes();
   var body;
   if(S.meTab==='tapes'){
     var mtCap=capped('mine',mt,8);
-    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
+    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-drag="tape:'+t.id+'" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
       '<div><button class="newt" data-a="newtape"><span>'+ic('plus',26)+'</span>New MixTape</button></div></div>'+mtCap.btn;
   }else if(S.meTab==='ltapes'){
     var lt=likedOthers(),ltCap=capped('ltapes',lt,12);
@@ -1192,6 +1195,13 @@ function viewSignin(){
 }
  
 /* ---------- sheets / overlays ---------- */
+/* Move up / Move down in a ⋯ menu: the same as dragging, for keyboards and screen readers. The menu stays open, so it can be pressed again */
+function moveRows(a,i,n,where){
+  if(i<0||n<2) return '';
+  return [['up','Move up',-1,i>0],['down','Move down',1,i<n-1]].map(function(m){
+    return '<button class="srow'+(m[3]?'':' dis')+'" data-a="'+a+':'+m[2]+'" aria-disabled="'+!m[3]+'" aria-label="'+m[1]+where+', now '+(i+1)+' of '+n+'"><span class="ico">'+ic(m[0],22)+'</span>'+m[1]+where+'<span class="rt">'+(i+1)+' of '+n+'</span></button>';
+  }).join('');
+}
 function sheetHtml(){
   var sh=S.sheet; if(!sh) return '';
   var wrap=function(inner){return '<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+inner+'</div>'};
@@ -1202,7 +1212,7 @@ function sheetHtml(){
      '<button class="srow" data-a="add:'+s.id+'"><span class="ico">'+ic('plus',22)+'</span>Add to MixTape</button>'+
      '<button class="srow" data-a="like:'+s.id+':keep"><span class="ico" style="color:'+(liked?'var(--hi)':'')+'">'+ic('heart',22,{fill:liked?'currentColor':'none'})+'</span>'+(liked?'Remove from liked music':'Add to liked music')+'</button>'+
      (onApple(s)?'<button class="srow" data-a="artist:'+s.id+'"><span class="ico">'+ic('user',22)+'</span>Go to artist</button><button class="srow" data-a="albumof:'+s.id+'"><span class="ico">'+ic('note',22)+'</span>Go to album</button>':'')+
-     (sh.tape?'<button class="srow danger" data-a="rmsong:'+s.id+':'+sh.tape+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Remove from this MixTape</button>':''));
+     (sh.tape?moveRows('movesong:'+s.id+':'+sh.tape,tapeBy(sh.tape).songs.indexOf(s.id),tapeBy(sh.tape).songs.length,'')+'<button class="srow danger" data-a="rmsong:'+s.id+':'+sh.tape+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Remove from this MixTape</button>':''));
   }
   if(sh.type==='add'){
     var s2=SB(sh.id), ts=mineTapes();
@@ -1238,6 +1248,7 @@ function sheetHtml(){
      (S.admin?'<button class="srow" data-a="cover:'+t.id+'"><span class="ico">'+ic('image',22)+'</span>'+(COVERS[t.id]?'Replace cover art':'Upload cover art')+'</button>'+
       (COVERS[t.id]?'<button class="srow" data-a="uncover:'+t.id+'"><span class="ico">'+ic('x',22)+'</span>Remove cover art</button>':''):'')+
      (own?'<button class="srow" data-a="askrename:'+t.id+'"><span class="ico">'+ic('pencil',22)+'</span>Edit name and description</button>':'')+
+     (own?moveRows('movetape:'+t.id,orderedTapes().indexOf(t),mineTapes().length,' in My MixTapes'):'')+
      (own?'<button class="srow danger" data-a="askdel:'+t.id+'"><span class="ico" style="color:inherit">'+ic('trash',22)+'</span>Delete MixTape</button>':''));
   }
   if(sh.type==='covers'){
@@ -1292,6 +1303,7 @@ function playerHtml(){
 /* ---------- render ---------- */
 var lastSig='',scrolls={};
 function render(opts){
+  if(Drag.busy()) return; // redrawing would drop what's being dragged; it redraws when it lands
   opts=opts||{};
   var top=S.stack[S.stack.length-1];
   var screen=$('#screen'), sig=(S.user?S.tab:'signin')+JSON.stringify(top||{});
@@ -1487,7 +1499,7 @@ var AU=new Audio();AU.preload='auto';
 var retried='';
 function startAudio(){
   var sg=curSong(); if(!sg) return;
-  S.prog=0;S.sim=false;
+  S.prog=0;S.sim=false;S.playing.fresh=false;
   if(!sg.prev&&String(sg.id).charAt(0)==='p'){AU.pause();AU.removeAttribute('src');S.sim=true;return}
   retried='';
   /* set src and play inside the tap, so phones allow it; a stale preview link is refreshed on error */
@@ -1528,6 +1540,15 @@ function newTape(name){
   var t={id:id,title:name,owner:'me',genre:'pop',songs:[],updated:Date.now()};
   S.tapes.push(t);S.likedTapes.unshift(id);return t;
 }
+/* new song order for your own MixTape; if it's playing, what comes next follows */
+function moveSong(t,sid,to){
+  if(!t||t.owner!=='me'||t.songs.indexOf(sid)<0) return;
+  t.songs=moved(t.songs,sid,to);
+  if(S.playing&&S.playing.ctxKey==='tp'+t.id&&t.songs.indexOf(S.playing.songId)>=0)S.playing.ctx=t.songs.slice();
+  persistTape(t);
+}
+function moveTape(id,to){S.order=moved(orderedTapes().map(function(t){return t.id}),id,to);persistProfile()}
+function moved(list,id,to){var l=list.filter(function(x){return x!==id});l.splice(Math.max(0,to),0,id);return l}
 function closeSheet(){S.sheet=null;S.pop=false}
 function go(v){S.stack.push(v);closeSheet()}
  
@@ -1563,11 +1584,12 @@ function act(a,p,el,e){
     case 'retry': (p[0]==='artist'?loadArtist:loadAlbum)(p[1]);break;
     case 'close': closeSheet();break;
     case 'play': play(p[0],p[1]);break;
-    case 'playtape': var t=tapeBy(p[0]);CTX['pt']=t.songs.slice();play(t.songs[0],'pt');break;
+    case 'playtape': var t=tapeBy(p[0]);CTX['tp'+t.id]=t.songs.slice();play(t.songs[0],'tp'+t.id);break;
     case 'toggle':
       if(!S.playing)break;
       S.isPlaying=!S.isPlaying;
-      if(!S.sim){ if(S.isPlaying){ if(!AU.src||AU.ended)startAudio(); else{var tp=AU.play();if(tp&&tp.catch)tp.catch(function(){})} } else AU.pause(); }
+      if(S.playing.fresh)startAudio();
+      else if(!S.sim){ if(S.isPlaying){ if(!AU.src||AU.ended)startAudio(); else{var tp=AU.play();if(tp&&tp.catch)tp.catch(function(){})} } else AU.pause(); }
       break;
     case 'next': step(1);break;
     case 'prev': step(-1);break;
@@ -1606,6 +1628,14 @@ function act(a,p,el,e){
     case 'rmsong':
       var rt=tapeBy(p[1]),rs=p[0],ri=rt.songs.indexOf(rs);rt.songs.splice(ri,1);closeSheet();persistTape(rt);
       toast('Removed from '+esc(rt.title),function(){rt.songs.splice(ri,0,rs);persistTape(rt)});break;
+    case 'movesong':
+      var msT=tapeBy(p[1]),msI=msT?msT.songs.indexOf(p[0]):-1,msN=msI+(+p[2]);
+      if(msI<0||msN<0||msN>=msT.songs.length)return;
+      moveSong(msT,p[0],msN);break;
+    case 'movetape':
+      var mvL=orderedTapes(),mvI=mvL.indexOf(tapeBy(p[0])),mvN=mvI+(+p[1]);
+      if(mvI<0||mvN<0||mvN>=mvL.length)return;
+      moveTape(p[0],mvN);break;
     case 'liketape':
       var lid=p[0],li=S.likedTapes.indexOf(lid);
       if(li>=0){S.likedTapes.splice(li,1);if(!onHome(tapeBy(lid)))S.pinned=S.pinned.filter(function(x){return x!==lid})}else{S.likedTapes.unshift(lid)}
@@ -1656,7 +1686,7 @@ function act(a,p,el,e){
       toast(rn!==rnOld?'Renamed to '+esc(rn):rd?'Description saved':'Description removed',function(){rnT.title=rnOld;rnT.desc=rdOld;persistTape(rnT)});break;
     case 'del':
       var delT=tapeBy(p[0]); if(delT&&delT.owner==='me'){Store.deleteTape(p[0]).catch(saveFail);if(S.admin&&COVERS[p[0]])Store.deleteCover(p[0]).catch(saveFail)}
-      S.tapes=S.tapes.filter(function(x){return x.id!==p[0]});S.likedTapes=S.likedTapes.filter(function(x){return x!==p[0]});S.pinned=S.pinned.filter(function(x){return x!==p[0]});
+      S.tapes=S.tapes.filter(function(x){return x.id!==p[0]});S.likedTapes=S.likedTapes.filter(function(x){return x!==p[0]});S.pinned=S.pinned.filter(function(x){return x!==p[0]});S.order=S.order.filter(function(x){return x!==p[0]});
       S.stack=S.stack.filter(function(v){return !(v.type==='tape'&&v.id===p[0])});persistProfile();closeSheet();toast('MixTape deleted');break;
     case 'sug': pickSuggestion(+p[0]);return;
     case 'sugclear': RECENT=[];try{localStorage.removeItem('va.recent')}catch(x){}suggUpdate();S.sg={items:[],active:-1,open:false};suggUpdate();return;
@@ -1683,7 +1713,7 @@ function act(a,p,el,e){
     case 'setav': S.avatar=+p[0];persistProfile();break;
     case 'setbn': S.banner=+p[0];persistProfile();break;
     case 'undo': if(S._undo){S._undo();S._undo=null;$('#toast').innerHTML=''}break;
-    case 'logout': Store.signOut().catch(function(){});S.user=null;S.admin=false;S.tapes=[];S.liked={};S.likedTapes=[];S.pinned=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying();break;
+    case 'logout': Store.signOut().catch(function(){});S.user=null;S.admin=false;S.tapes=[];S.liked={};S.likedTapes=[];S.pinned=[];S.order=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying();break;
     case 'guestreset': S.pop=false;Store.resetGuest().then(function(){return Store.load(S.user)}).then(function(d){applyLoad(d);S.stack=[];S.tab='home';render();toast('Back to the Guest DJ default.')}).catch(saveFail);break;
     case 'swipe': xSwipe();break;
   }
@@ -1707,13 +1737,124 @@ document.addEventListener('click',function(e){
 var lpT=null,lpX=0,lpY=0;
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('[data-lp]'); if(!el) return;
+  if(e.pointerType!=='mouse'&&el.dataset.drag) return; // a hold lifts it instead; Drag opens the menu if it's let go in place
   clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;
-  lpT=setTimeout(function(){el.dataset.lpFired='1';var p=el.dataset.lp.split(':');act(p[0],p.slice(1),el,e)},480);
+  lpT=setTimeout(function(){Drag.drop();el.dataset.lpFired='1';var p=el.dataset.lp.split(':');act(p[0],p.slice(1),el,e)},480);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lpT)})});
 /* a resting finger wobbles a little; only a real move cancels the press */
 document.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-lpX)>5||Math.abs(e.clientY-lpY)>5)clearTimeout(lpT)});
-document.addEventListener('contextmenu',function(e){var el=e.target.closest('[data-lp]');if(el){e.preventDefault()}});
+document.addEventListener('contextmenu',function(e){var el=e.target.closest('[data-lp]');if(el||Drag.touching()){e.preventDefault()}});
+
+/* ---------- drag to reorder: songs on your own MixTape and My MixTapes on the Me page ----------
+   Anything with data-drag="kind:id[:MixTape]" moves among its data-drag siblings, in a list or a grid.
+   Mouse: press and move. Touch and pen: hold until it lifts, then move; a swipe before that scrolls the page as usual.
+   The others slide with transforms only, and nothing is redrawn until it lands, so the order changes once, on the drop. */
+var Drag=(function(){
+  var HOLD=300,EDGE=56,d=null,eat=0,screen=$('#screen');
+  var still=window.matchMedia?matchMedia('(prefers-reduced-motion:reduce)'):{matches:false};
+  function busy(){return !!d&&d.up}
+  function touching(){return !!d&&!d.mouse}
+  function forget(){if(d&&!d.up){clearTimeout(d.t);d=null}}
+  function lift(){
+    if(!d||d.up) return;
+    clearTimeout(d.t);
+    var its=d.el.isConnected?Array.prototype.filter.call(d.el.parentNode.children,function(c){return c.dataset&&c.dataset.drag}):[];
+    if(its.length<2){ if(d.mouse||!d.el.dataset.lp)d=null; else d.solo=true; return }
+    d.its=its;d.from=d.to=its.indexOf(d.el);d.top=screen.scrollTop;d.up=true;
+    /* where each place is, as if the page never scrolled; they stay put while the items move between them */
+    d.at=its.map(function(c){var b=c.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height}});
+    d.list=d.at.every(function(b){return Math.abs(b.x-d.at[0].x)<2});
+    d.el.classList.add('lifted');$('#phone').classList.add('sorting');
+    if(!d.mouse&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}
+    place();d.raf=requestAnimationFrame(edge);
+  }
+  /* move the lifted one with the pointer and the rest into the gaps */
+  function place(){
+    var dx=d.list?0:d.px-d.x,dy=d.py-d.y+screen.scrollTop-d.top,me=d.at[d.from],best=1/0,to=d.to;
+    d.el.style.transform='translate('+dx+'px,'+dy+'px) scale(1.02)';
+    d.at.forEach(function(b,i){var q=Math.pow(b.x-me.x-dx,2)+Math.pow(b.y-me.y-dy,2);if(q<best){best=q;to=i}});
+    if(to===d.to) return;
+    d.to=to;
+    d.its.forEach(function(c,i){
+      if(i===d.from) return;
+      var j=i>d.from&&i<=to?i-1:i<d.from&&i>=to?i+1:i;
+      c.style.transform=j===i?'':'translate('+(d.at[j].x-d.at[i].x)+'px,'+(d.at[j].y-d.at[i].y)+'px)';
+    });
+  }
+  /* near the top or bottom of what can be seen, the page scrolls: faster the closer to the edge */
+  function edge(){
+    if(!d||!d.up||d.done) return;
+    var bar=screen.querySelector('.top.stick'),mini=$('#mini'),box=screen.getBoundingClientRect();
+    var a=bar?bar.getBoundingClientRect().bottom:box.top,z=(mini.offsetHeight?mini:$('#nav')).getBoundingClientRect().top;
+    var v=d.py<a+EDGE?(d.py-a-EDGE):d.py>z-EDGE?(d.py-z+EDGE):0,was=screen.scrollTop;
+    if(v&&(d.py-d.y)*v>0){screen.scrollTop=was+Math.max(-12,Math.min(12,v/5));if(screen.scrollTop!==was)place()}
+    d.raf=requestAnimationFrame(edge);
+  }
+  /* let go. keep: use the new order; otherwise everything goes back */
+  function drop(keep){
+    if(!d||d.done) return;
+    if(!d.up){forget();return}
+    var g=d,to=keep?g.to:g.from;g.done=true;cancelAnimationFrame(g.raf);
+    if(!keep&&g.to!==g.from) g.its.forEach(function(c){if(c!==g.el)c.style.transform=''});
+    g.el.classList.add('landing');
+    g.el.style.transform='translate('+(g.at[to].x-g.at[g.from].x)+'px,'+(g.at[to].y-g.at[g.from].y)+'px)';
+    if(to!==g.from) save(g.el.dataset.drag.split(':'),g.from,to);
+    setTimeout(function(){
+      $('#phone').classList.remove('sorting');
+      g.its.forEach(function(c){c.style.transform='';c.classList.remove('lifted','landing')});
+      d=null;render({keep:1});
+    },still.matches?0:170);
+  }
+  function save(k,from,to){
+    if(k[0]==='song'){
+      var t=tapeBy(k[2]); if(!t) return;
+      moveSong(t,k[1],to);
+      toast('Moved to number '+(to+1),function(){moveSong(t,k[1],from)});
+    }else{
+      var was=S.order.slice();
+      moveTape(k[1],to);
+      toast('MixTape moved',function(){S.order=was;persistProfile()});
+    }
+  }
+  document.addEventListener('pointerdown',function(e){
+    eat=0;
+    if(d){ if(!d.up)forget(); return } // a second finger calls it off
+    var el=e.target.closest&&e.target.closest('[data-drag]'),mouse=e.pointerType==='mouse';
+    /* holding a little long on the heart or ⋯ should still press it */
+    if(!el||!e.isPrimary||(mouse&&e.button!==0)||(!mouse&&e.target.closest('.ib'))) return;
+    d={el:el,id:e.pointerId,mouse:mouse,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,up:false};
+    if(!mouse) d.t=setTimeout(lift,HOLD);
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!d||d.done||e.pointerId!==d.id) return;
+    if(d.mouse&&!(e.buttons&1)){drop(false);return}
+    d.px=e.clientX;d.py=e.clientY;
+    var far=Math.abs(d.px-d.x)>5||Math.abs(d.py-d.y)>5;
+    if(!d.up){
+      if(!far) return;
+      if(!d.mouse){ if(d.solo||Math.abs(d.px-d.x)>8||Math.abs(d.py-d.y)>8)forget(); return }
+      lift(); if(!d) return;
+    }
+    if(far) d.moved=true;
+    e.preventDefault();place();
+  });
+  window.addEventListener('pointerup',function(e){
+    if(eat===1/0) eat=Date.now()+350;
+    if(!d||d.done||e.pointerId!==d.id) return;
+    var el=d.el,held=d.up||d.solo,moved=d.moved,menu=!d.mouse&&held&&!moved&&el.dataset.lp;
+    if(moved||menu) eat=Date.now()+350; // the click that follows isn't a tap
+    if(d.up) drop(!!moved); else forget();
+    if(menu){var p=el.dataset.lp.split(':');act(p[0],p.slice(1),el,e)}
+  });
+  window.addEventListener('pointercancel',function(e){if(d&&e.pointerId===d.id)drop(false)});
+  window.addEventListener('blur',function(){drop(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&busy()&&!d.done){e.stopPropagation();eat=1/0;drop(false)}},true); // still pressed: the click comes whenever it's let go
+  window.addEventListener('click',function(e){if(Date.now()<eat){eat=0;e.preventDefault();e.stopPropagation()}},true);
+  /* once it has lifted, the finger moves it and not the page. This has to be a touch listener: pointer events can't stop a scroll */
+  screen.addEventListener('touchmove',function(e){if(d&&d.up&&e.cancelable)e.preventDefault()},{passive:false});
+  return {busy:busy,touching:touching,drop:function(){drop(false)}};
+})();
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(S.sheet||S.pop)){closeSheet();render({keep:1})}});
  
 /* Enter in a text field outside a <form> presses the action button beside it (e.g. MixTape name -> Create). Search (#q) has its own handler. */
@@ -1836,7 +1977,8 @@ document.addEventListener('visibilitychange',function(){xGuard()});
 window.addEventListener('blur',function(){xGuard(true)});
 window.addEventListener('pagehide',function(){xGuard(true)});
  
-function seedPlaying(){var ids=SONGS.slice(0,6).map(function(x){return x.id});S.playing=ids.length?{songId:ids[1]||ids[0],ctx:ids,ctxKey:'seed'}:null}
+/* the player starts on Hot Tracks' #1, ready to play. fresh: not played yet, so its row isn't marked Now playing */
+function seedPlaying(){var ids=hotTracks().map(function(x){return x.id});S.prog=0;S.playing=ids.length?{songId:ids[0],ctx:ids,ctxKey:'seed',fresh:true}:null}
 function seedTapes(){seedPlaying()}
 var DATA_READY=VAApi.loadCharts().then(function(d){
   if(!d||!d.songs||!d.songs.length) throw new Error('empty');

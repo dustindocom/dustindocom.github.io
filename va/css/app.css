@@ -143,6 +143,13 @@ button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:
 .alink:active{color:var(--text)}
 @media (hover:hover){.alink:hover{text-decoration:underline;text-underline-offset:2px}}
 .row.on{isolation:isolate}
+/* drag to reorder: the lifted one follows the pointer, the others slide into place */
+[data-drag]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sorting,.sorting *{cursor:grabbing!important}
+.sorting [data-drag]{transition:transform .17s ease-out}
+.sorting .lifted{position:relative;z-index:4;isolation:isolate;transition:none;background:var(--bg);border-radius:14px;box-shadow:0 10px 28px -8px rgba(0,0,0,.45)}
+.sorting .tg.lifted{box-shadow:0 0 0 7px var(--bg),0 12px 30px 2px rgba(0,0,0,.45)}
+.sorting .lifted.landing{transition:transform .17s ease-out}
 .row.on:before{content:"";position:absolute;inset:0 8px;z-index:-1;border-radius:14px;background:color-mix(in srgb,var(--hi) 20%,var(--bg))}
 .row.on .ti{font-weight:700}
 .row.on .su{color:var(--text)}
@@ -424,7 +431,7 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 @keyframes sxDim{0%{opacity:1}8%{opacity:.1}82%{opacity:.1}100%{opacity:1}}
 @keyframes sxFeet{0%{opacity:0;transform:translateX(-50px)}18%{opacity:1;transform:translateX(0)}72%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(150px)}}
 @keyframes sxBlink{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.sorting [data-drag]{transition:none!important}}
 
 .phone{padding-top:env(safe-area-inset-top,0px)}
 #nav{padding-bottom:env(safe-area-inset-bottom,0px);height:calc(78px + env(safe-area-inset-bottom,0px))}
