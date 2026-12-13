@@ -157,6 +157,8 @@ button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:
 /* generic */
 .top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 8px;height:52px}
 .top .ttl{font-family:var(--f-head);font-weight:600;font-size:var(--t17)}
+.top.stick{position:sticky;top:0;z-index:5;background:var(--bg);transition:box-shadow .15s}
+#screen.scrolled .top.stick{box-shadow:0 1px 0 var(--line)}
 .pagehead{padding:10px 20px 6px}
 .pagehead h1{font-size:var(--t28);font-weight:700}
 .pagehead p{margin:4px 0 0;font-size:var(--t13);color:var(--muted)}
