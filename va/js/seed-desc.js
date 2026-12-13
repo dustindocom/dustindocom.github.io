@@ -395,5 +395,144 @@ mt198:"Two buckets, one chamois, cero estrés",
 mt199:"Coquito's in the fridge, the strong one's behind the milk",
 mt396:"We practiced that waltz for 3 months, déjennos vivir",
 mt397:"I say te amo, she says love you more. Works out",
-mt398:"Parked outside my own house porque esta canción no se corta"
+mt398:"Parked outside my own house porque esta canción no se corta",
+
+/* ---- DJs added in December 2026, from drafts/new-djs/ ---- */
+
+/* TromboneTerry */
+mt401:"Bring your own handkerchief. If you don't have one, a napkin waves just fine.",
+mt402:"Singers get the applause. We get the goosebumps.",
+mt403:"Catfish, white bread, hot sauce. Plates are ten dollars and worth twelve.",
+mt404:"Third chair trombone, section leader by senior year. My knees still lift when I hear a drumline.",
+mt405:"Four people left and one of them is the bartender. Best I ever played.",
+mt407:"Pastor said ten minutes. The organ player had other ideas.",
+mt408:"So I learned every last one of them.",
+mt409:"It's 71 degrees and I'm wearing the sweater anyway.",
+
+/* RollerRinkRon */
+mt411:"LIGHTS DOWN. HOLD HANDS. SINGLES PLEASE CLEAR THE FLOOR. SORRY KEVIN",
+mt412:"COUNTERCLOCKWISE PEOPLE. EVERY WEEK I SAY IT",
+mt413:"IF YOU HAVE TO ASK, YOU'RE NOT READY. SNACK BAR IS OPEN",
+mt414:"MEDIUM SODA. LETS NOT GET CRAZY",
+mt415:"SHE'S MISSING 11 MIRRORS AND STILL THE PRETTIEST THING IN THE BUILDING",
+mt416:"SIZE 9? ALL I GOT LEFT IS A 7 AND A 12",
+mt417:"YOUR MOM IS IN THE PARKING LOT. ONE MORE SONG THOUGH",
+mt418:"THE CHEESE GOT IN THE MIXER IN 97 AND NEVER LEFT",
+mt420:"THE LADIES RENT THE PLACE TUESDAYS. I STAY OUT OF THE WAY",
+
+/* ravemom.deb */
+mt421:"They still work a little. So do I!",
+mt422:"I told her I was at Cheryl's. Cheryl was also there.",
+mt423:"Both hands on the wheel, obviously. The kids do the hands part.",
+mt424:"One glass of wine and the good speakers. Neighbors have been warned.",
+mt425:"Fitted sheets still win. But it's close.",
+mt426:"Somebody's boyfriend is explaining the universe. Let him finish.",
+mt427:"I said honey, it never left. She said mom, please.",
+mt429:"174 bpm, 20 mph. Safety first, everybody.",
+mt430:"Met him in a puddle of lasers. Didn't last, great song though.",
+
+/* miss_opal */
+mt431:"Two-drink minimum. Nobody's ever had to be reminded.",
+mt432:"Joke's on him. I can walk.",
+mt433:"I let the last song finish. It's only manners.",
+mt434:"Lost a whole coat of eggshell in here one night.",
+mt436:"The fan's broke too. Beer's fine.",
+mt437:"Don't talk to me till side B.",
+mt438:"So move that table, baby.",
+mt440:"Santa can use the front door like everybody else.",
+mt441:"And some of them even know what to do with it.",
+
+/* simone.says */
+mt442:"nag champa. obviously.",
+mt444:"it had four parts.",
+mt445:"don't touch it. just admire.",
+mt446:"i signed up. then i left. then i came back.",
+mt449:"drafts folder is a novel at this point.",
+mt450:"bring a bottle or a story.",
+mt451:"breathe in. block him. breathe out.",
+mt452:"dear you. dear me. dear whoever finds this.",
+
+/* tess.in.boots */
+mt453:"muddy ones outside pls i just mopped",
+mt454:"my roommates have learned the choreo against their will 💃",
+mt455:"it wasn't even a good truck",
+mt456:"📵 in the best way",
+mt457:"i live in ohio but spiritually i'm on a horse in the ocean",
+mt459:"the rooster and i are not on speaking terms",
+mt463:"she's a virgo",
+
+/* Cabin_Cal */
+mt464:"Took eleven minutes. Personal best.",
+mt465:"I know what I'm about.",
+mt466:"One visitor since June. It was an elk.",
+mt467:"If somebody brings a banjo, you stay. That's the rule.",
+mt468:"Chipped in two spots. Won't be taking questions.",
+mt469:"So we paddle faster on the chorus.",
+mt470:"My grandfather wasn't lying. Same trail.",
+mt472:"Rated to 15 degrees. Reader, I married her.",
+mt473:"Four of us, one dog, vinyl seats. I still have the marks.",
+
+/* nightbus.ola */
+mt475:"top deck, feet on the ledge, whole city on a screen",
+mt476:"got let in anyway",
+mt477:"woke up in a place called mottingham. no one knows",
+mt478:"someone drew a face in the fog. he looks worried",
+mt479:"not me playing it out loud. (it was me)",
+mt481:"egg, chips, two sugars. best meal of my life every time",
+mt482:"passed a tissue down the stairs. it came back with a smiley on it",
+mt484:"smells like chilli sauce. sounds like heaven",
+mt485:"caught him doing the bassline",
+
+/* selecta.marcia */
+mt486:"Built the second one myself. She louder than the first.",
+mt487:"If mi hear one more request for a love song before midnight...",
+mt488:"One floor tile. That's all the room you need.",
+mt489:"Radio low, window open, nobody leaving hungry.",
+mt491:"My sister work the ward. This one for she and all of them.",
+mt492:"Doctor say take it easy. Doctor never hear Prince Buster.",
+mt495:"Cry if you want, just stay on beat.",
+mt496:"Mi just here to make sure they don't blow the amp.",
+
+/* biasgroup.bea */
+mt497:"one wink and my GPA never recovered",
+mt498:"ok ONE bathroom break but only during the dance break of the dance break",
+mt500:"HE HAD AN UMBRELLA THE WHOLE TIME",
+mt501:"they look disappointed tbh",
+mt502:"got the photocard. cried on the boba. 11/10",
+mt505:"im turning them one by one",
+mt506:"it's been 84 years",
+mt507:"I don't make the rules, korean dramas do",
+
+/* Grandma_Riff */
+mt508:"Dropped a stitch at the breakdown. Worth it, dears.",
+mt509:"What?",
+mt510:"Even the neck needs a Sunday.",
+mt511:"The other ladies asked for Neil Diamond. The other ladies were outvoted.",
+mt512:"He came to every show anyway. Held my purse in the pit.",
+mt513:"I bought them a bigger amp. Their mother isn't speaking to me.",
+mt515:"I made the sweater. The skull is meant to be smiling.",
+mt516:"By the end of side two it was nine feet.",
+mt518:"The weeds know what they did.",
+
+/* beat.tape.bilal */
+mt519:"pen on the table was the kick, ketchup cup was the snare",
+mt520:"you can hear the dishwasher on track 2. kept it in",
+mt521:"sp-404, two pads stuck, still the best coworker i've had",
+mt523:"nice.",
+mt524:"arizona and a bag of hot fries. balanced meal",
+mt525:"everybody said \"wait run it back\" and i almost cried",
+mt526:"if ur a lawyer this is a different bilal",
+mt528:"she filed me under \"misc\"",
+mt529:"thank you to whoever typed \"special thanks to god and mario\"",
+
+/* understudy.em */
+mt530:"I know every part. EVERY part. Just say the word, Deborah.",
+mt531:"\"We went another direction.\" The direction was Ashley.",
+mt532:"Nobody is going to have any energy to take down that barricade",
+mt533:"5, 6, 7, transit delay",
+mt536:"It's working so far though!! (opening night was yesterday)",
+mt537:"214 unread messages, all voice memos",
+mt538:"Just me and the one bulb. Hi, bulb.",
+mt539:"The wigs. Think about the wigs.",
+mt540:"Fourth mouse from the left. Three seasons. Ask me anything."
 };

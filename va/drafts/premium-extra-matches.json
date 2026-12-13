@@ -1,0 +1,1114 @@
+{
+ "eric b. & rakim|paid in full": {
+  "id": "1440841589",
+  "t": "Paid In Full",
+  "a": "Eric B. & Rakim",
+  "g": "hip",
+  "art": "Music115/v4/13/11/10/13111001-0c28-9fd7-9d50-194e72e23f53/00602547742254.rgb.jpg",
+  "src": "starter data"
+ },
+ "biz markie|just a friend": {
+  "id": "319618408",
+  "t": "Just a Friend",
+  "a": "Biz Markie",
+  "g": "hip",
+  "art": "Music/66/39/86/mzi.inqgrxul.jpg",
+  "src": "starter data"
+ },
+ "the pharcyde|passin' me by": {
+  "id": "1440946568",
+  "t": "Passin' Me By",
+  "a": "The Pharcyde",
+  "g": "hip",
+  "art": "Music125/v4/ac/78/b2/ac78b2be-b4de-7cd3-1861-1126d743e795/00888072035454.rgb.jpg",
+  "src": "starter data"
+ },
+ "souls of mischief|93 'til infinity": {
+  "id": "369570892",
+  "t": "93 'Til Infinity",
+  "a": "Souls of Mischief",
+  "g": "hip",
+  "art": "Music/22/6e/b6/mzi.xyhsjlep.jpg",
+  "src": "93 'til Infinity (1993)"
+ },
+ "kanye west|through the wire": {
+  "id": "1437467903",
+  "t": "Through the Wire",
+  "a": "Kanye West",
+  "g": "hip",
+  "art": "Music118/v4/15/05/09/15050911-a2f1-9ebc-0d16-6e8faad1cf80/00602567924326.rgb.jpg",
+  "src": "starter data"
+ },
+ "luniz|i got 5 on it": {
+  "id": "712330693",
+  "t": "I Got 5 On It (feat. Michael Marshall)",
+  "a": "Luniz",
+  "g": "hip",
+  "art": "Music124/v4/21/03/22/210322c7-493d-8193-1b2a-d742fe82d7ab/13UABIM51437.rgb.jpg",
+  "src": "Operation Stackola (1995)"
+ },
+ "skee-lo|i wish": {
+  "id": "426327011",
+  "t": "I Wish",
+  "a": "Skee-Lo",
+  "g": "hip",
+  "art": "Music124/v4/ce/06/a7/ce06a793-cf8f-4b39-d2d8-900d4dda4404/mzi.hrrxiuqq.jpg",
+  "src": "I Wish (1995)"
+ },
+ "montell jordan|this is how we do it": {
+  "id": "1442959466",
+  "t": "This Is How We Do It",
+  "a": "Montell Jordan",
+  "g": "hip",
+  "art": "Music221/v4/e7/94/47/e7944769-34bb-1ee3-e1d9-b819e3497caa/06UMGIM03760.rgb.jpg",
+  "src": "starter data"
+ },
+ "dr. dre|still d.r.e.": {
+  "id": "1444156738",
+  "t": "Still D.R.E. (feat. Snoop Dogg)",
+  "a": "Dr. Dre",
+  "g": "hip",
+  "art": "Music118/v4/27/6b/4c/276b4c69-99cb-6209-2fd8-3edd17ccfd06/00602517641228.rgb.jpg",
+  "src": "starter data"
+ },
+ "too $hort|blow the whistle": {
+  "id": "200880387",
+  "t": "Blow the Whistle",
+  "a": "Too $hort",
+  "g": "hip",
+  "art": "Music7/v4/e3/67/6b/e3676bef-022d-76be-f424-9b0bd6978222/dj.rkzuthlf.jpg",
+  "src": "Blow The Whistle (2006)"
+ },
+ "the roots|you got me": {
+  "id": "1443203413",
+  "t": "You Got Me",
+  "a": "The Roots",
+  "g": "hip",
+  "art": "Music118/v4/49/3d/8c/493d8c89-ea1d-15fa-03d6-4b5a4757c360/00602498890554.rgb.jpg",
+  "src": "starter data"
+ },
+ "50 cent|21 questions": {
+  "id": "1440907566",
+  "t": "21 Questions (feat. Nate Dogg)",
+  "a": "50 Cent",
+  "g": "hip",
+  "art": "Music112/v4/6e/56/af/6e56af83-bdff-56c2-7c6a-b30cd0d356ce/06UMGIM08757.rgb.jpg",
+  "src": "Get Rich or Die Tryin' (Bonus Track Version) (2003)"
+ },
+ "lil wayne|how to love": {
+  "id": "1440639889",
+  "t": "How to Love",
+  "a": "Lil Wayne",
+  "g": "hip",
+  "art": "Music126/v4/2d/e9/91/2de9919b-1860-02ee-7cb4-1e2c212a3f7e/11UMGIM26381.rgb.jpg",
+  "src": "Tha Carter IV (2011)"
+ },
+ "wale|lotus flower bomb": {
+  "id": "473448043",
+  "t": "Lotus Flower Bomb (feat. Miguel)",
+  "a": "Wale",
+  "g": "hip",
+  "art": "Music/86/37/d6/mzi.sfuxakvn.jpg",
+  "src": "Ambition (2011)"
+ },
+ "janet jackson|that's the way love goes": {
+  "id": "1388413850",
+  "t": "That's the Way Love Goes",
+  "a": "Janet Jackson",
+  "g": "pop",
+  "art": "Music114/v4/b6/3a/15/b63a15ba-dd50-62b0-4054-03a81241774a/00602567743217.rgb.jpg",
+  "src": "starter data"
+ },
+ "sade|by your side": {
+  "id": "193532153",
+  "t": "By Your Side",
+  "a": "Sade",
+  "g": "rnb",
+  "art": "Music124/v4/85/d9/05/85d9053a-565b-723d-0823-c0c2a0dbff87/mzi.ifrkjjuc.jpg",
+  "src": "Lovers Rock (2000)"
+ },
+ "mary j. blige|just fine": {
+  "id": "1440828585",
+  "t": "Just Fine",
+  "a": "Mary J. Blige",
+  "g": "rnb",
+  "art": "Music115/v4/00/75/0e/00750e92-5272-64a8-5332-8420ba09d7aa/15UMGIM00470.rgb.jpg",
+  "src": "Growing Pains (Deluxe) (2007)"
+ },
+ "sza|good days": {
+  "id": "1658650802",
+  "t": "Good Days",
+  "a": "SZA",
+  "g": "pop",
+  "art": "Music122/v4/62/93/13/6293132e-20ff-67ab-3d1f-96bb6797a6ba/196589564955.jpg",
+  "src": "starter data"
+ },
+ "blu cantrell|hit 'em up style (oops!)": {
+  "id": "255286939",
+  "t": "Hit 'Em Up Style (Oops!)",
+  "a": "Blu Cantrell",
+  "g": "rnb",
+  "art": "Features/df/85/bd/dj.nooprfne.jpg",
+  "src": "So Blu (2001)"
+ },
+ "jennifer lopez|jenny from the block": {
+  "id": "190849540",
+  "t": "Jenny from the Block (feat. Jadakiss & Styles P) [Track Masters Remix]",
+  "a": "Jennifer Lopez",
+  "g": "pop",
+  "art": "Music112/v4/f8/3f/79/f83f7981-bcee-e4db-0db6-aaf3d06e5669/696998623125.jpg",
+  "src": "This Is Me...Then (2002)"
+ },
+ "missy elliott|work it": {
+  "id": "1264527",
+  "t": "Work It",
+  "a": "Missy Elliott",
+  "g": "hip",
+  "art": "Features124/v4/67/63/8e/67638ee7-4bf1-5bcd-75af-0c7868c23478/dj.mzvpzeqc.jpg",
+  "src": "Under Construction (2002)"
+ },
+ "nelly|hot in herre": {
+  "id": "1443177134",
+  "t": "Hot In Herre",
+  "a": "Nelly",
+  "g": "hip",
+  "art": "Music221/v4/fa/3c/8e/fa3c8e23-7cb1-86ff-ae53-dd438051dbc9/10UMGIM26106.rgb.jpg",
+  "src": "starter data"
+ },
+ "sean paul|get busy": {
+  "id": "1652782418",
+  "t": "Get Busy",
+  "a": "Sean Paul",
+  "g": "afro",
+  "art": "Music122/v4/15/82/94/158294c4-e26c-ec66-6cd0-1f017db4359e/603497833917.jpg",
+  "src": "starter data"
+ },
+ "kelis|milkshake": {
+  "id": "275018555",
+  "t": "Milkshake",
+  "a": "Kelis",
+  "g": "hip",
+  "art": "Music115/v4/be/ea/23/beea23f2-2a6d-cc18-08d4-109c87498c4e/mzi.wwbuqecr.jpg",
+  "src": "The Hits (2003)"
+ },
+ "al green|let's stay together": {
+  "id": "976362823",
+  "t": "Let's Stay Together",
+  "a": "Al Green",
+  "g": "rnb",
+  "art": "Music112/v4/d8/ec/4f/d8ec4f92-0691-9151-1738-9fbe2e19a270/886445144888.jpg",
+  "src": "starter data"
+ },
+ "roberta flack|killing me softly with his song": {
+  "id": "355038523",
+  "t": "Killing Me Softly With His Song",
+  "a": "Roberta Flack",
+  "g": "pop",
+  "art": "Music/e4/71/97/mzi.mgwzviyu.jpg",
+  "src": "Killing Me Softly (1973)"
+ },
+ "heatwave|always and forever": {
+  "id": "1542826819",
+  "t": "Always and Forever",
+  "a": "Heatwave",
+  "g": "elec",
+  "art": "Music115/v4/2c/91/8e/2c918e6b-dcf0-38e2-2bac-59be71c53eb1/886448941682.jpg",
+  "src": "Too Hot to Handle (Expanded Edition) (1976)"
+ },
+ "chaka khan|through the fire": {
+  "id": "140250886",
+  "t": "Through the Fire",
+  "a": "Chaka Khan",
+  "g": "rnb",
+  "art": "Music125/v4/9d/c2/c4/9dc2c49d-82ba-a79c-7274-e1b7c537caad/mzi.pdtcyntm.jpg",
+  "src": "I Feel for You (1984)"
+ },
+ "anita baker|sweet love": {
+  "id": "1018520425",
+  "t": "Sweet Love",
+  "a": "Anita Baker",
+  "g": "rnb",
+  "art": "Music124/v4/64/ab/bc/64abbc66-b724-1ca1-68e5-afafbb2b9f2e/603497888283.jpg",
+  "src": "starter data"
+ },
+ "john michael montgomery|i swear": {
+  "id": "434129661",
+  "t": "I Swear",
+  "a": "John Michael Montgomery",
+  "g": "ctry",
+  "art": "Music114/v4/dc/1a/c4/dc1ac49d-baf8-dfcb-0c27-c09af345cd4b/mzi.pnancehb.jpg",
+  "src": "Love Songs (1994)"
+ },
+ "lonestar|amazed": {
+  "id": "258611339",
+  "t": "Amazed",
+  "a": "Lonestar",
+  "g": "ctry",
+  "art": "Features115/v4/b8/3c/4a/b83c4aa5-babe-05d3-174f-0949d4eb5c57/dj.owsvmppc.jpg",
+  "src": "Lonely Grill (1999)"
+ },
+ "alan jackson|remember when": {
+  "id": "400705981",
+  "t": "Remember When",
+  "a": "Alan Jackson",
+  "g": "ctry",
+  "art": "Music125/v4/5b/cf/2d/5bcf2df7-df88-aed2-aedc-8f199530a559/mzi.gdbvpcqr.jpg",
+  "src": "starter data"
+ },
+ "dan + shay|speechless": {
+  "id": "1383989668",
+  "t": "Speechless",
+  "a": "Dan + Shay",
+  "g": "ctry",
+  "art": "Music125/v4/63/43/35/634335a8-2026-9587-bd78-8e29e3f80416/093624906407.jpg",
+  "src": "starter data"
+ },
+ "dolly parton|coat of many colors": {
+  "id": "217532827",
+  "t": "Coat of Many Colors",
+  "a": "Dolly Parton",
+  "g": "ctry",
+  "art": "Music124/v4/9b/1d/11/9b1d1141-2332-5100-822a-0cd571ebffd6/dj.zuericqk.jpg",
+  "src": "starter data"
+ },
+ "john denver|annie's song": {
+  "id": "1453879850",
+  "t": "Annie's Song",
+  "a": "John Denver",
+  "g": "pop",
+  "art": "Music114/v4/21/47/82/21478215-c762-331f-7717-401732ff0c79/886447553251.jpg",
+  "src": "starter data"
+ },
+ "tyler childers|lady may": {
+  "id": "1241485192",
+  "t": "Lady May",
+  "a": "Tyler Childers",
+  "g": "ctry",
+  "art": "Music125/v4/21/4c/0e/214c0ec0-6b0e-dbe6-1705-388cb87b4381/886446539829.jpg",
+  "src": "Purgatory (2017)"
+ },
+ "ivy queen|quiero bailar": {
+  "id": "1293625635",
+  "t": "Quiero Bailar",
+  "a": "Ivy Queen",
+  "g": "lat",
+  "art": "Music118/v4/f1/82/6c/f1826c25-3e59-0c9f-5898-fedd837afd84/191773619879.jpg",
+  "src": "Diva - Platinum Edition (2004)"
+ },
+ "don omar|dale don dale": {
+  "id": "1467968831",
+  "t": "Dale Don Dale",
+  "a": "Don Omar",
+  "g": "lat",
+  "art": "Music112/v4/71/44/ab/7144ab43-17de-e8a2-fa09-21f333ec3485/06UMGIM15438.rgb.jpg",
+  "src": "The Last Don (2003)"
+ },
+ "plan b|candy": {
+  "id": "1811235117",
+  "t": "Candy",
+  "a": "Plan B",
+  "g": "lat",
+  "art": "Music211/v4/17/78/82/177882c5-8ac7-c64d-52ec-9c4afee2a313/886444388337_Cover.jpg",
+  "src": "Love And Sex (2013)"
+ },
+ "j balvin|ginza": {
+  "id": "1440835180",
+  "t": "Ginza",
+  "a": "J Balvin",
+  "g": "lat",
+  "art": "Music112/v4/b8/52/88/b85288bd-9be4-a69f-c3a9-8f333424d484/16UMGIM32608.rgb.jpg",
+  "src": "Energía (2016)"
+ },
+ "oscar d'león|llorarás": {
+  "id": "1444082181",
+  "t": "Llorarás",
+  "a": "Oscar D'León",
+  "g": "lat",
+  "art": "Music115/v4/bf/6d/87/bf6d875a-58b9-bd90-bc66-7d5bfd9b4090/00602567208693.rgb.jpg",
+  "src": "starter data"
+ },
+ "grupo niche|cali pachanguero": {
+  "id": "1750353645",
+  "t": "Cali Pachanguero",
+  "a": "Grupo Niche",
+  "g": "lat",
+  "art": "Music211/v4/28/1c/54/281c549e-b04b-cf96-1677-8cf6687c2dd6/842656024326.png",
+  "src": "starter data"
+ },
+ "selena|bidi bidi bom bom": {
+  "id": "1440827910",
+  "t": "Bidi Bidi Bom Bom",
+  "a": "Selena",
+  "g": "lat",
+  "art": "Music125/v4/e5/64/06/e56406be-4f9d-ea3e-7a41-be0fba42894a/15UMGIM04864.rgb.jpg",
+  "src": "starter data"
+ },
+ "los ángeles azules|cómo te voy a olvidar": {
+  "id": "1803244383",
+  "t": "Cómo Te Voy A Olvidar (feat. Vicentico)",
+  "a": "Los Ángeles Azules",
+  "g": "lat",
+  "art": "Music221/v4/54/1c/e0/541ce0cf-43f3-3d41-c276-7a8aec984eea/602508934964_Cover.jpg",
+  "src": "starter data"
+ },
+ "aventura|obsesión": {
+  "id": "211280101",
+  "t": "Obsesión",
+  "a": "Aventura",
+  "g": "lat",
+  "art": "Music125/v4/fd/1c/c4/fd1cc42a-c642-bb66-5b11-291a568c73d6/617101300023.jpg",
+  "src": "starter data"
+ },
+ "selena|baila esta cumbia": {
+  "id": "1543307807",
+  "t": "Baila Esta Cumbia",
+  "a": "Selena",
+  "g": "lat",
+  "art": "Music125/v4/ef/21/7f/ef217fad-1556-c8d4-4229-c1c1ca646968/20UM1IM05050.rgb.jpg",
+  "src": "starter data"
+ },
+ "proyecto uno|el tiburón": {
+  "id": "20845970",
+  "t": "El Tiburón",
+  "a": "Proyecto Uno",
+  "g": "lat",
+  "art": "Music114/v4/f6/42/24/f6422415-cb8d-21ef-d3b0-370e2eb701b2/s05.yksdfnsl.jpg",
+  "src": "starter data"
+ },
+ "caballo dorado|payaso de rodeo": {
+  "id": "256735230",
+  "t": "Payaso de Rodeo",
+  "a": "Caballo Dorado",
+  "g": "lat",
+  "art": "Music115/v4/f4/a8/62/f4a862e8-69e3-c2fd-4584-3e324818f871/mzi.zhhmbdgl.jpg",
+  "src": "Caballo Dorado: 12 Grandes Exitos, Vol. 2 (1997)"
+ },
+ "chichi peralta|procura": {
+  "id": "1389774337",
+  "t": "Procura",
+  "a": "Chichi Peralta",
+  "g": "lat",
+  "art": "Music211/v4/de/2f/89/de2f89fa-ceba-a2c4-8cc1-63d53a9c4443/713853288128.png",
+  "src": "Pa' Otro la 'o (1997)"
+ },
+ "los ángeles azules|17 años": {
+  "id": "1440927485",
+  "t": "17 Años",
+  "a": "Los Ángeles Azules",
+  "g": "lat",
+  "art": "Music118/v4/39/da/be/39dabe11-1599-5e8b-0e82-103768b80580/00801472063520.rgb.jpg",
+  "src": "starter data"
+ },
+ "lucho gatica|el reloj": {
+  "id": "1426512105",
+  "t": "El Reloj",
+  "a": "Lucho Gatica",
+  "g": "lat",
+  "art": "Music113/v4/b5/ab/32/b5ab321c-2b52-4cc7-ca35-8b54a63a8492/7071245561062.jpg",
+  "src": "Palabras de Mujer (1957 - 1960) (1957)"
+ },
+ "eydie gormé & los panchos|piel canela": {
+  "id": "1598392936",
+  "t": "Piel Canela (feat. Eydie Gorme) [Remastered 2021]",
+  "a": "Los Panchos",
+  "g": "lat",
+  "art": "Music116/v4/a1/30/97/a13097e0-3737-6a51-54b5-c8a0b5a5d3df/196292994285.jpg",
+  "src": "23 Éxitos Remasterizados (1964)"
+ },
+ "eydie gormé & los panchos|historia de un amor": {
+  "id": "958082637",
+  "t": "Historia de un Amor (feat. Eydie Gorme)",
+  "a": "Los Panchos",
+  "g": "lat",
+  "art": "Music115/v4/30/9d/b9/309db9c7-7a56-a7c8-3e68-3b1aff1b99ae/889176185465.jpg",
+  "src": "Amor... (1962)"
+ },
+ "luz casal|piensa en mí": {
+  "id": "697280901",
+  "t": "Piensa en Mí",
+  "a": "Luz Casal",
+  "g": "pop",
+  "art": "Music124/v4/49/d4/47/49d447c8-7521-59d5-1e2c-3bd69b6f84da/077779850754.jpg",
+  "src": "A Contraluz (1991)"
+ },
+ "ramón ayala|tragos amargos": {
+  "id": "1018083342",
+  "t": "Tragos Amargos",
+  "a": "Ramón Ayala y Sus Bravos del Norte",
+  "g": "lat",
+  "art": "Music118/v4/71/cc/45/71cc4500-52a8-2c52-faee-2232ebde64f2/0719937189022.png",
+  "src": "starter data"
+ },
+ "vicente fernández|por tu maldito amor": {
+  "id": "289636500",
+  "t": "Por Tu Maldito Amor",
+  "a": "Vicente Fernández",
+  "g": "lat",
+  "art": "Features114/v4/71/70/66/7170663c-fbe9-ecd3-fe0e-61e8cd3e9cec/dj.xccbvvbs.jpg",
+  "src": "Por Tu Maldito Amor (1989)"
+ },
+ "pepe aguilar|por mujeres como tú": {
+  "id": "1495509518",
+  "t": "Por Mujeres Como Tú",
+  "a": "Pepe Aguilar",
+  "g": "lat",
+  "art": "Music124/v4/25/a6/07/25a6077e-e1b4-7f5b-cc82-15d928a85075/19CRGIM15018.rgb.jpg",
+  "src": "Por Mujeres Como Tú (1998)"
+ },
+ "paquita la del barrio|rata de dos patas": {
+  "id": "1495513643",
+  "t": "Rata De Dos Patas",
+  "a": "Paquita la del Barrio",
+  "g": "lat",
+  "art": "Music114/v4/16/3b/29/163b29e6-893f-48ad-e4b6-5fe2ae2250bf/19CRGIM18366.rgb.jpg",
+  "src": "starter data"
+ },
+ "joan sebastian|secreto de amor": {
+  "id": "1495513122",
+  "t": "Secreto de Amor",
+  "a": "Joan Sebastian",
+  "g": "lat",
+  "art": "Music124/v4/88/59/ec/8859ec9e-8b6c-44da-c5ba-474bca2ab91b/19CRGIM12401.rgb.jpg",
+  "src": "Secreto de Amor (2000)"
+ },
+ "los lobos|la bamba": {
+  "id": "1388350880",
+  "t": "La Bamba",
+  "a": "Los Lobos",
+  "g": "pop",
+  "art": "Music124/v4/28/b3/e6/28b3e6aa-f19c-2f5e-2171-cfaae3adb286/842474173541.jpg",
+  "src": "La Bamba (1987)"
+ },
+ "maná|oye mi amor": {
+  "id": "571814073",
+  "t": "Oye Mi Amor",
+  "a": "Maná",
+  "g": "rock",
+  "art": "Music124/v4/69/78/99/6978998b-f8ae-d092-db16-32ee9ea5dd66/825646537099.jpg",
+  "src": "starter data"
+ },
+ "carlos vives|la gota fría": {
+  "id": "1543991935",
+  "t": "La Gota Fría",
+  "a": "Carlos Vives",
+  "g": "lat",
+  "art": "Music124/v4/73/af/a3/73afa343-f187-efa2-07be-12a9d53dbdc5/195497756858.jpg",
+  "src": "starter data"
+ },
+ "manu chao|me gustas tú": {
+  "id": "726124491",
+  "t": "Me Gustas Tú",
+  "a": "Manu Chao",
+  "g": "lat",
+  "art": "Music122/v4/7d/e2/d5/7de2d508-8bb1-4fc6-90aa-f63484c5d6a3/5060281616944_cover.jpg",
+  "src": "Próxima Estación: Esperanza (2001)"
+ },
+ "juanes|la camisa negra": {
+  "id": "1440652265",
+  "t": "La Camisa Negra",
+  "a": "Juanes",
+  "g": "lat",
+  "art": "Music126/v4/21/1d/ad/211dad4f-69f6-9ac3-4c3b-3116dd3de4d4/06UMGIM24053.rgb.jpg",
+  "src": "starter data"
+ },
+ "bad bunny & bomba estéreo|ojitos lindos": {
+  "id": "1622045962",
+  "t": "Ojitos Lindos",
+  "a": "Bad Bunny & Bomba Estéreo",
+  "g": "lat",
+  "art": "Music112/v4/3e/04/eb/3e04ebf6-370f-f59d-ec84-2c2643db92f1/196626945068.jpg",
+  "src": "starter data"
+ },
+ "calle 13|atrévete-te-te": {
+  "id": "159602268",
+  "t": "Atrévete-Te-Te",
+  "a": "Calle 13",
+  "g": "lat",
+  "art": "Music/5f/c6/1c/mzi.bakgwfkb.jpg",
+  "src": "Calle 13 (2005)"
+ },
+ "zion & lennox|otra vez": {
+  "id": "1148109206",
+  "t": "Otra Vez (feat. J Balvin)",
+  "a": "Zion & Lennox",
+  "g": "lat",
+  "art": "Music115/v4/b9/9a/80/b99a8019-9c4e-12cf-f462-0a50e8edd361/190296997617.jpg",
+  "src": "Motivan2 (2016)"
+ },
+ "karol g & shakira|tqg": {
+  "id": "1670245868",
+  "t": "TQG",
+  "a": "KAROL G & Shakira",
+  "g": "lat",
+  "art": "Music116/v4/9b/01/44/9b0144e6-21ae-b53f-2b25-ef6c594b18a3/22UM1IM38716.rgb.jpg",
+  "src": "starter data"
+ },
+ "darlene love|christmas (baby please come home)": {
+  "id": "336037344",
+  "t": "Christmas (Baby Please Come Home)",
+  "a": "Darlene Love",
+  "g": "pop",
+  "art": "Music125/v4/2e/92/5f/2e925fa4-6a4e-a15e-7cfc-bb3f13f053e1/mzi.ermvbetx.jpg",
+  "src": "starter data"
+ },
+ "the ronettes|sleigh ride": {
+  "id": "336037282",
+  "t": "Sleigh Ride",
+  "a": "The Ronettes",
+  "g": "pop",
+  "art": "Music125/v4/2e/92/5f/2e925fa4-6a4e-a15e-7cfc-bb3f13f053e1/mzi.ermvbetx.jpg",
+  "src": "starter data"
+ },
+ "james brown|santa claus go straight to the ghetto": {
+  "id": "1469585955",
+  "t": "Santa Claus Go Straight to the Ghetto",
+  "a": "James Brown",
+  "g": "rnb",
+  "art": "Music126/v4/f8/64/86/f86486af-0307-ceb7-1071-06dca0bfec47/13UAEIM14935.rgb.jpg",
+  "src": "A Soulful Christmas (1968)"
+ },
+ "the emotions|what do the lonely do at christmas": {
+  "id": "1533735636",
+  "t": "What Do The Lonely Do At Christmas?",
+  "a": "The Emotions",
+  "g": "rnb",
+  "art": "Music124/v4/e0/e0/5a/e0e05ae6-673c-eb59-4e58-7cd868e76894/20CRGIM24061.rgb.jpg",
+  "src": "Sunshine! (1977)"
+ },
+ "run-dmc|christmas in hollis": {
+  "id": "1487550056",
+  "t": "Christmas In Hollis",
+  "a": "Run-DMC",
+  "g": "rock",
+  "art": "Music124/v4/69/c2/5f/69c25f60-b3ea-e75a-7e37-04a7a34772ed/06UMGIM58619.rgb.jpg",
+  "src": "starter data"
+ },
+ "whitney houston|do you hear what i hear?": {
+  "id": "352113870",
+  "t": "Do You Hear What I Hear?",
+  "a": "Whitney Houston",
+  "g": "rnb",
+  "art": "Music125/v4/03/50/76/035076da-d210-c4e4-9385-d10ab37c7bc1/dj.frcjtlhl.jpg",
+  "src": "Exhale - EP (1987)"
+ },
+ "destiny's child|8 days of christmas": {
+  "id": "192877465",
+  "t": "8 Days of Christmas",
+  "a": "Destiny's Child",
+  "g": "rnb",
+  "art": "Music115/v4/82/c7/c2/82c7c28b-2755-1ec7-ffe6-a878b331dd8c/mzi.pxpsgflw.jpg",
+  "src": "8 Days Of Christmas (2001)"
+ },
+ "the marvelettes|please mr. postman": {
+  "id": "1444133527",
+  "t": "Please Mr. Postman",
+  "a": "The Marvelettes",
+  "g": "rnb",
+  "art": "Music128/v4/67/7a/2f/677a2fac-83a8-227c-ab89-da51f9ca491f/00602537454006.rgb.jpg",
+  "src": "Please Mr. Postman (1961)"
+ },
+ "ben e. king|stand by me": {
+  "id": "738196409",
+  "t": "Stand By Me",
+  "a": "Ben E. King",
+  "g": "pop",
+  "art": "Music125/v4/46/75/80/467580f9-1f8d-5c80-ac48-34e0f1a56816/081227297060.jpg",
+  "src": "starter data"
+ },
+ "mary wells|my guy": {
+  "id": "1442912087",
+  "t": "My Guy",
+  "a": "Mary Wells",
+  "g": "rnb",
+  "art": "Music125/v4/cb/05/15/cb0515b8-0f1c-3973-13d8-faa5191b7024/00602537840236.rgb.jpg",
+  "src": "starter data"
+ },
+ "the supremes|you can't hurry love": {
+  "id": "1443094110",
+  "t": "You Can't Hurry Love",
+  "a": "The Supremes",
+  "g": "rnb",
+  "art": "Music124/v4/88/de/ba/88debaf6-014b-1c25-197f-f87e9427fa32/14UMGIM62471.rgb.jpg",
+  "src": "The Supremes A' Go-Go (1966)"
+ },
+ "the isley brothers|this old heart of mine (is weak for you)": {
+  "id": "1444118296",
+  "t": "This Old Heart of Mine (Is Weak for You)",
+  "a": "The Isley Brothers",
+  "g": "rnb",
+  "art": "Music118/v4/58/7b/cf/587bcfba-e553-c3c1-0dc0-b4aa32209664/00075021015593.rgb.jpg",
+  "src": "This Old Heart of Mine (1966)"
+ },
+ "jimmy ruffin|what becomes of the brokenhearted": {
+  "id": "1443825634",
+  "t": "What Becomes of the Brokenhearted",
+  "a": "Jimmy Ruffin",
+  "g": "rnb",
+  "art": "Music114/v4/01/5b/14/015b1405-cb86-e23a-9e57-4ea4c0f18841/00075021015920.rgb.jpg",
+  "src": "Jimmy Ruffin Sings Top Ten (1966)"
+ },
+ "marvin gaye|i heard it through the grapevine": {
+  "id": "1426017462",
+  "t": "I Heard It Through the Grapevine",
+  "a": "Marvin Gaye",
+  "g": "rnb",
+  "art": "Music112/v4/ad/af/d8/adafd8e3-a9d0-3e7d-beb3-4965db160183/06UMGIM01811.rgb.jpg",
+  "src": "starter data"
+ },
+ "dj shadow|midnight in a perfect world": {
+  "id": "1660486423",
+  "t": "Midnight In a Perfect World",
+  "a": "DJ Shadow",
+  "g": "elec",
+  "art": "Music122/v4/0d/14/6d/0d146d5c-44c5-22e2-c596-2242180f4774/5400863103361_cover.jpg",
+  "src": "starter data"
+ },
+ "röyksopp|eple": {
+  "id": "214143283",
+  "t": "Eple",
+  "a": "Röyksopp",
+  "g": "rock",
+  "art": "Music115/v4/7a/32/97/7a329763-9b43-b779-7ca1-001a44533616/mzi.nqlnuemy.tif",
+  "src": "Off the Wall - Ten Years of Wall of Sound, Vol. 1 (2001)"
+ },
+ "burial|archangel": {
+  "id": "893175788",
+  "t": "Archangel",
+  "a": "Burial",
+  "g": "elec",
+  "art": "Music116/v4/9d/0f/1c/9d0f1c2b-2fae-d8ac-3920-ce9ec5bc85b5/7982.jpg",
+  "src": "starter data"
+ },
+ "caribou|can't do without you": {
+  "id": "1839122273",
+  "t": "Can't Do Without You",
+  "a": "Caribou",
+  "g": "elec",
+  "art": "Music221/v4/e7/0d/e2/e70de2bb-85bd-c6b8-3eee-2e2836778f4a/56931.jpg",
+  "src": "starter data"
+ },
+ "gary numan|cars": {
+  "id": "251652727",
+  "t": "Cars",
+  "a": "Gary Numan",
+  "g": "elec",
+  "art": "Music221/v4/6d/48/fd/6d48fdae-76f8-cb9b-62c6-51606741c7d5/607618001063.png",
+  "src": "The Pleasure Principle (Bonus Tracks) (1979)"
+ },
+ "the buggles|video killed the radio star": {
+  "id": "1444090128",
+  "t": "Video Killed the Radio Star",
+  "a": "The Buggles",
+  "g": "rock",
+  "art": "Music115/v4/16/21/ea/1621eaf0-f7c8-c9e9-5eaf-e11a7ec87610/06UMGIM01037.rgb.jpg",
+  "src": "The Age of Plastic (1979)"
+ },
+ "orchestral manoeuvres in the dark|enola gay": {
+  "id": "714776989",
+  "t": "Enola Gay",
+  "a": "Orchestral Manoeuvres In the Dark",
+  "g": "pop",
+  "art": "Music116/v4/fd/f2/ef/fdf2efcc-7919-b81f-c689-3fb298bbd495/13UABIM50598.rgb.jpg",
+  "src": "Organisation (1980)"
+ },
+ "a flock of seagulls|i ran (so far away)": {
+  "id": "1874711522",
+  "t": "I Ran (So Far Away)",
+  "a": "A Flock of Seagulls",
+  "g": "pop",
+  "art": "Music221/v4/e6/1d/ca/e61dca88-9559-caf6-67a8-9d32e167886d/0859381158868.jpg",
+  "src": "A Flock of Seagulls (1982)"
+ },
+ "alphaville|forever young": {
+  "id": "73255043",
+  "t": "Forever Young",
+  "a": "Alphaville",
+  "g": "pop",
+  "art": "Music/y2005/m06/d22/h05/s05.qwwmqauc.jpg",
+  "src": "First Harvest 1984-1992 (1984)"
+ },
+ "kavinsky|nightcall": {
+  "id": "1442447970",
+  "t": "Nightcall",
+  "a": "Kavinsky",
+  "g": "elec",
+  "art": "Music125/v4/c1/2d/fe/c12dfe8f-cdf6-e179-d69a-8ec35f760266/00602537248681.rgb.jpg",
+  "src": "starter data"
+ },
+ "technotronic|pump up the jam": {
+  "id": "1440800296",
+  "t": "Pump Up the Jam",
+  "a": "Technotronic",
+  "g": "elec",
+  "art": "Music115/v4/e7/44/13/e74413fd-065a-fb7a-e3b1-f0e273fc2e12/00602527036281.rgb.jpg",
+  "src": "starter data"
+ },
+ "c+c music factory|gonna make you sweat (everybody dance now)": {
+  "id": "193044536",
+  "t": "Gonna Make You Sweat (Everybody Dance Now) [feat. Freedom Williams]",
+  "a": "C+C Music Factory",
+  "g": "elec",
+  "art": "Music115/v4/2c/b0/8f/2cb08f9a-5d78-1742-125f-99db30768100/mzi.qzhckwut.jpg",
+  "src": "starter data"
+ },
+ "faithless|insomnia": {
+  "id": "557828921",
+  "t": "Insomnia",
+  "a": "Faithless",
+  "g": "elec",
+  "art": "Music115/v4/e7/d6/2d/e7d62d5f-190c-e644-c628-117e14e6db5a/888880789198.jpg",
+  "src": "Reverence (Bonus Track Version) (1996)"
+ },
+ "robert miles|children": {
+  "id": "304839638",
+  "t": "Children (Full Length)",
+  "a": "Robert Miles",
+  "g": "elec",
+  "art": "Music124/v4/38/42/63/3842637b-c554-df9c-f338-b6594e9f3ab7/828768796559.jpg",
+  "src": "Dance Vault Mixes: Robert Miles - Children - EP (1995)"
+ },
+ "explosions in the sky|your hand in mine": {
+  "id": "318951791",
+  "t": "Your Hand In Mine",
+  "a": "Explosions In the Sky",
+  "g": "rock",
+  "art": "Music125/v4/82/ea/6c/82ea6c96-4f61-9b4a-9fad-ce4bbef9f6ed/mzi.fntrndfr.tif",
+  "src": "The Earth Is Not a Cold Dead Place (2003)"
+ },
+ "ludovico einaudi|nuvole bianche": {
+  "id": "1440718584",
+  "t": "Nuvole Bianche",
+  "a": "Ludovico Einaudi",
+  "g": "elec",
+  "art": "Music115/v4/04/00/67/040067ef-a876-c3c5-a4f9-547a8ad1dfd3/17UMGIM88404.rgb.jpg",
+  "src": "starter data"
+ },
+ "max richter|on the nature of daylight": {
+  "id": "1368090483",
+  "t": "On The Nature Of Daylight",
+  "a": "Max Richter, Louisa Fuller, Natalia Bonner, John Metcalfe, Philip Sheppard & Chris Worsey",
+  "g": "elec",
+  "art": "Music115/v4/58/ec/d7/58ecd75d-8df8-c05f-5e1a-b144292c6493/17UM1IM64259.rgb.jpg",
+  "src": "The Blue Notebooks (15 Years) (2004)"
+ },
+ "nujabes|aruarian dance": {
+  "id": "1721843001",
+  "t": "Aruarian Dance",
+  "a": "Nujabes",
+  "g": "elec",
+  "art": "Music116/v4/be/59/2b/be592b54-496f-bd59-9e46-49fa2f45a717/VICL-61411.jpg",
+  "src": "starter data"
+ },
+ "deep purple|highway star": {
+  "id": "1099334871",
+  "t": "Highway Star",
+  "a": "Deep Purple",
+  "g": "rock",
+  "art": "Music125/v4/09/70/d0/0970d0fa-a46d-049b-125c-d131171fce1c/603497877393.jpg",
+  "src": "Machine Head (1972)"
+ },
+ "war|low rider": {
+  "id": "1202371162",
+  "t": "Low Rider",
+  "a": "War",
+  "g": "rock",
+  "art": "Music115/v4/a4/e7/a6/a4e7a6d8-dd73-5d78-48ed-ab4d2ceeedae/602527594880.jpg",
+  "src": "starter data"
+ },
+ "ac/dc|highway to hell": {
+  "id": "574044008",
+  "t": "Highway to Hell",
+  "a": "AC/DC",
+  "g": "rock",
+  "art": "Music126/v4/b9/c8/ef/b9c8ef42-bbc9-64df-11f8-717571f6730f/886443673458.jpg",
+  "src": "starter data"
+ },
+ "van halen|panama": {
+  "id": "976832496",
+  "t": "Panama",
+  "a": "Van Halen",
+  "g": "rock",
+  "art": "Music125/v4/79/98/f7/7998f761-20e0-aa8e-4fb2-190062af1638/603497894161.jpg",
+  "src": "starter data"
+ },
+ "journey|open arms": {
+  "id": "159174191",
+  "t": "Open Arms",
+  "a": "Journey",
+  "g": "rock",
+  "art": "Music124/v4/40/33/f6/4033f6c3-52ae-4d19-ee95-0219f14aa1f7/mzi.zxhlprnq.jpg",
+  "src": "Time3 (1981)"
+ },
+ "bonnie tyler|total eclipse of the heart": {
+  "id": "1504111288",
+  "t": "Total Eclipse of the Heart",
+  "a": "Bonnie Tyler",
+  "g": "pop",
+  "art": "Music125/v4/20/74/b8/2074b81d-d546-b0c2-d85b-dda3a5e17661/886448236856.jpg",
+  "src": "starter data"
+ },
+ "foreigner|i want to know what love is": {
+  "id": "1760797737",
+  "t": "I Want to Know What Love Is",
+  "a": "Foreigner",
+  "g": "rock",
+  "art": "Music211/v4/b3/a8/af/b3a8af4e-9a6f-549c-3db1-41c4f7cfbee6/603497821181.jpg",
+  "src": "starter data"
+ },
+ "mötley crüe|home sweet home": {
+  "id": "1606706533",
+  "t": "Home Sweet Home",
+  "a": "Mötley Crüe",
+  "g": "rock",
+  "art": "Music126/v4/7d/22/97/7d229722-d4ea-9802-120a-5ee2cbf91dc6/4050538785579.jpg",
+  "src": "The Dirt Soundtrack (1985)"
+ },
+ "def leppard|love bites": {
+  "id": "1440904256",
+  "t": "Love Bites",
+  "a": "Def Leppard",
+  "g": "rock",
+  "art": "Music115/v4/0f/76/fa/0f76fa8d-8341-c0af-84d8-543b9193c728/17UM1IM41552.rgb.jpg",
+  "src": "Hysteria (1987)"
+ },
+ "warrant|heaven": {
+  "id": "193965020",
+  "t": "Heaven",
+  "a": "Warrant",
+  "g": "rock",
+  "art": "Music211/v4/88/62/81/88628157-c962-5c5b-4dfe-c27b60dd9940/074644438321.jpg",
+  "src": "Dirty Rotten Filthy Stinking Rich (1989)"
+ },
+ "temple of the dog|hunger strike": {
+  "id": "1440657642",
+  "t": "Hunger Strike",
+  "a": "Temple of the Dog",
+  "g": "rock",
+  "art": "Music125/v4/67/7d/7b/677d7b51-e664-d4ac-84f4-bc18920d95a0/00075021535022.rgb.jpg",
+  "src": "Temple of the Dog (1991)"
+ },
+ "radiohead|creep": {
+  "id": "1097862231",
+  "t": "Creep",
+  "a": "Radiohead",
+  "g": "rock",
+  "art": "Music211/v4/78/a4/ec/78a4ec7b-c6d6-c9c8-441b-660486e56a89/634904077969.png",
+  "src": "starter data"
+ },
+ "the cranberries|zombie": {
+  "id": "1828830887",
+  "t": "Zombie (2025 Remastered)",
+  "a": "The Cranberries",
+  "g": "rock",
+  "art": "Music221/v4/a3/77/a3/a377a309-8e52-f787-2250-2b34d320bf7b/25UMGIM64146.rgb.jpg",
+  "src": "starter data"
+ },
+ "weezer|buddy holly": {
+  "id": "1440798133",
+  "t": "Buddy Holly",
+  "a": "Weezer",
+  "g": "rock",
+  "art": "Music221/v4/c7/4f/eb/c74feb4e-fa62-4086-2793-b987eac9777d/09UMGIM41719.rgb.jpg",
+  "src": "starter data"
+ },
+ "hole|violet": {
+  "id": "325695068",
+  "t": "Violet",
+  "a": "Hole",
+  "g": "rock",
+  "art": "Music125/v4/1d/6b/47/1d6b47c5-a1c8-123b-df0d-ab9ef94b6342/mzi.ujfqffpz.jpg",
+  "src": "Jennifer's Body (Music from the Motion Picture) [Deluxe Version] (1994)"
+ },
+ "the beatles|here comes the sun": {
+  "id": "1441164589",
+  "t": "Here Comes the Sun",
+  "a": "The Beatles",
+  "g": "rock",
+  "art": "Music112/v4/df/db/61/dfdb615d-47f8-06e9-9533-b96daccc029f/18UMGIM31076.rgb.jpg",
+  "src": "starter data"
+ },
+ "regina spektor|fidelity": {
+  "id": "157819403",
+  "t": "Fidelity",
+  "a": "Regina Spektor",
+  "g": "rock",
+  "art": "Music124/v4/44/ac/48/44ac4860-1ab0-bf96-4961-8dfc98a29ff7/mzi.orlwsyyp.jpg",
+  "src": "Begin to Hope (2006)"
+ },
+ "the paper kites|bloom": {
+  "id": "609187708",
+  "t": "Bloom (Bonus Track)",
+  "a": "The Paper Kites",
+  "g": "pop",
+  "art": "Music221/v4/0b/a9/d7/0ba9d7c7-2e68-dc9b-cde4-d142e8ce86b1/067003806756.png",
+  "src": "starter data"
+ },
+ "sufjan stevens|mystery of love": {
+  "id": "1318981699",
+  "t": "Mystery of Love (From “Call Me By Your Name”)",
+  "a": "Sufjan Stevens",
+  "g": "pop",
+  "art": "Music128/v4/06/92/3c/06923c8d-1524-b097-1779-b7aebbd6aec2/CMBYN_Mystery_of_Love_Digital_Cover.jpg",
+  "src": "starter data"
+ },
+ "joan baez|diamonds & rust": {
+  "id": "1469550556",
+  "t": "Diamonds And Rust",
+  "a": "Joan Baez",
+  "g": "ctry",
+  "art": "Music115/v4/53/13/26/5313260d-e4f7-8381-c394-66abdb34de5b/06UMGIM00667.rgb.jpg",
+  "src": "Diamonds & Rust (1975)"
+ },
+ "tori amos|silent all these years": {
+  "id": "961925155",
+  "t": "Silent All These Years (Remastered)",
+  "a": "Tori Amos",
+  "g": "pop",
+  "art": "Music114/v4/eb/21/72/eb217284-b1ec-7f11-16a9-ea9997c397cc/603497892945.jpg",
+  "src": "Little Earthquakes (Deluxe Edition) (1991)"
+ },
+ "elliott smith|between the bars": {
+  "id": "313302072",
+  "t": "Between the Bars",
+  "a": "Elliott Smith",
+  "g": "rock",
+  "art": "Music124/v4/ff/ea/28/ffea28a4-988a-f02e-7e1a-8566db3cab02/mzi.uoqucyoy.jpg",
+  "src": "starter data"
+ },
+ "nina simone|i put a spell on you": {
+  "id": "1445667962",
+  "t": "I Put a Spell On You",
+  "a": "Nina Simone",
+  "g": "jazz",
+  "art": "Music126/v4/18/db/05/18db0507-f276-d93d-a4a7-e856a3f1590a/13UAAIM08283.rgb.jpg",
+  "src": "starter data"
+ },
+ "donovan|season of the witch": {
+  "id": "197974180",
+  "t": "Season of the Witch",
+  "a": "Donovan",
+  "g": "pop",
+  "art": "Music115/v4/01/53/80/01538047-21c8-de11-1905-bcbcb42a9a82/mzi.kgvyvvxj.jpg",
+  "src": "Sunshine Superman (1966)"
+ },
+ "jefferson airplane|white rabbit": {
+  "id": "281811771",
+  "t": "White Rabbit",
+  "a": "Jefferson Airplane",
+  "g": "rock",
+  "art": "Music125/v4/5c/bd/17/5cbd17d6-ceea-e185-e889-ee494cc650da/828765035125.jpg",
+  "src": "starter data"
+ },
+ "santana|black magic woman": {
+  "id": "265816708",
+  "t": "Black Magic Woman",
+  "a": "Santana",
+  "g": "rock",
+  "art": "Music112/v4/5d/cc/48/5dcc4850-35e3-239a-3fde-dbade47cddfe/886970629324.jpg",
+  "src": "Ultimate Santana (1970)"
+ },
+ "yeah yeah yeahs|heads will roll": {
+  "id": "1440771850",
+  "t": "Heads Will Roll",
+  "a": "Yeah Yeah Yeahs",
+  "g": "rock",
+  "art": "Music122/v4/97/1f/5c/971f5c92-2def-b4cb-a76e-bc582a396ce3/09UMGIM02469.rgb.jpg",
+  "src": "starter data"
+ },
+ "taylor swift|willow": {
+  "id": "1544276228",
+  "t": "willow",
+  "a": "Taylor Swift",
+  "g": "rock",
+  "art": "Music115/v4/82/33/6e/82336ed3-3d1b-e920-b0a7-61775acd0f33/20UM1IM14847.rgb.jpg",
+  "src": "evermore (2020)"
+ },
+ "andy williams|moon river": {
+  "id": "185640791",
+  "t": "Moon River",
+  "a": "Andy Williams",
+  "g": "pop",
+  "art": "Music/d7/7b/65/mzi.otlvnmdx.jpg",
+  "src": "starter data"
+ },
+ "the righteous brothers|unchained melody": {
+  "id": "1440492772",
+  "t": "Unchained Melody",
+  "a": "The Righteous Brothers",
+  "g": "pop",
+  "art": "Music115/v4/e2/b0/27/e2b027f5-014a-c1a0-e565-669fd6e354f5/00042284724821.rgb.jpg",
+  "src": "starter data"
+ },
+ "sixpence none the richer|kiss me": {
+  "id": "1163449957",
+  "t": "Kiss Me",
+  "a": "Sixpence None the Richer",
+  "g": "rock",
+  "art": "Music221/v4/0f/6b/92/0f6b92f7-52e1-67e4-6a7b-7196ef793cdc/080688551261.png",
+  "src": "Sixpence None the Richer (1997)"
+ },
+ "christina perri|a thousand years": {
+  "id": "467980724",
+  "t": "A Thousand Years",
+  "a": "Christina Perri",
+  "g": "pop",
+  "art": "Music115/v4/f5/2e/83/f52e8357-9cf4-e644-c365-3c21839f85ac/mzi.staekbjw.jpg",
+  "src": "Breaking Dawn soundtrack (2011)"
+ },
+ "the animals|the house of the rising sun": {
+  "id": "1440743961",
+  "t": "House of the Rising Sun",
+  "a": "The Animals",
+  "g": "rock",
+  "art": "Music211/v4/83/3d/40/833d4083-c018-f1bf-5b30-707aa7c2557c/06PNDIM00281.rgb.jpg",
+  "src": "starter data"
+ },
+ "blue öyster cult|(don't fear) the reaper": {
+  "id": "217556132",
+  "t": "(Don't Fear) The Reaper",
+  "a": "Blue Öyster Cult",
+  "g": "rock",
+  "art": "Music125/v4/53/68/f3/5368f34c-7e41-3e4c-d2c5-0f0447c23f07/dj.diysopyd.jpg",
+  "src": "Agents of Fortune (1976)"
+ },
+ "nick cave & the bad seeds|red right hand": {
+  "id": "1435811833",
+  "t": "Red Right Hand (2011 Remaster)",
+  "a": "Nick Cave & The Bad Seeds",
+  "g": "rock",
+  "art": "Music118/v4/7b/c4/a9/7bc4a9bb-7061-1b0c-6da7-2f75185b0285/5099909572058.jpg",
+  "src": "Let Love In (2011 Remaster) (1994)"
+ },
+ "joe arroyo|rebelión": {
+  "id": "455561899",
+  "t": "Rebelión (feat. La Verdad)",
+  "a": "Joe Arroyo",
+  "g": "lat",
+  "art": "Music124/v4/51/fe/49/51fe4973-85fd-e8fd-e580-b76b31b81859/mzm.wsptprxt.jpg",
+  "src": "La Leyenda - 40 Hits (1986)"
+ },
+ "bad bunny & chencho corleone|me porto bonito": {
+  "id": "1622045634",
+  "t": "Me Porto Bonito",
+  "a": "Bad Bunny & Chencho Corleone",
+  "g": "lat",
+  "art": "Music112/v4/3e/04/eb/3e04ebf6-370f-f59d-ec84-2c2643db92f1/196626945068.jpg",
+  "src": "library"
+ },
+ "nicky jam|hasta el amanecer": {
+  "id": "1189391898",
+  "t": "Hasta el Amanecer",
+  "a": "Nicky Jam",
+  "g": "lat",
+  "art": "Music124/v4/15/fb/cd/15fbcd9b-f5f1-c96b-3231-a4d12bffb4ee/886446312910.jpg",
+  "src": "library"
+ },
+ "anitta|envolver": {
+  "id": "1593185593",
+  "t": "Envolver",
+  "a": "Anitta",
+  "g": "lat",
+  "art": "Music126/v4/c5/ba/2b/c5ba2b96-ff06-5f58-35ad-1c070973cee7/190296362989.jpg",
+  "src": "library"
+ }
+}

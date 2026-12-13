@@ -59,6 +59,13 @@ h2{font-size:var(--t18);font-weight:600}
 .sec{padding-top:20px}
 .sh{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 10px;gap:12px}
 .sh .cap{font-size:var(--t12);color:var(--muted)}
+/* a long DJ name pushes the pin hint onto its own line */
+.homeh{flex-wrap:wrap;align-items:center;gap:2px 12px}
+.homeh h2{max-width:100%}
+.shr{display:flex;align-items:baseline;gap:6px}
+/* only where a mouse wheel can scroll the row */
+.wheelcap{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:520px){.wheelcap{display:inline}}
 .muted{color:var(--muted)}
 .btn0{background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
@@ -201,6 +208,8 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 .mhead p{margin:4px 0 0;font-size:var(--t13);color:var(--muted)}
 .seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;height:38px;border-radius:9px;border:0;background:none;font-size:var(--t14);font-weight:500;color:var(--muted)}
+.seg.two button{flex:1 1 auto;height:48px;font-size:var(--t13);line-height:1.3;padding:0 4px;white-space:nowrap}
+.seg.two span{display:block;font-size:var(--t12);font-weight:500;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 /* Search: the picked genres */
 .digsel{margin:12px 20px 4px}
@@ -429,6 +438,8 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 /* side-scrolling rows: room so focus rings aren't clipped by the row's overflow, and keep focused items off the edges/nav */
 .fgrid,.hrow,.djs{padding-top:4px;padding-bottom:4px;margin-top:-4px;margin-bottom:-4px}
 .hs{scroll-padding-inline:20px}
+/* --fade is set in app.js: how much of the right edge fades out, 0 once the row is at its end */
+.fgrid,.hrow{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fade,0px)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--fade,0px)),transparent);scroll-padding-inline-end:64px}
 #screen{scroll-padding-bottom:160px}
 #screen.nonav{scroll-padding-bottom:0}
 

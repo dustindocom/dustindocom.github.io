@@ -42,7 +42,20 @@ var DJS=[
 {id:"amara.af",name:"amara.af",style:"Afrobeats / Reggae",av:["graphite","record"]},
 {id:"deshawndidit",name:"DeShawnDidIt",style:"Hip-Hop",av:["sage","dots"]},
 {id:"kenji.k",name:"kenji.k",style:"Pop / Electronic",av:["clay","rings"]},
-{id:"mo_rivera",name:"Mo_Rivera",style:"Latin / R&B",av:["rose","split"]}
+{id:"mo_rivera",name:"Mo_Rivera",style:"Latin / R&B",av:["rose","split"]},
+{id:"tromboneterry",name:"TromboneTerry",style:"Jazz / Funk / Blues",av:["clay","record"],premium:true},
+{id:"rollerrinkron",name:"RollerRinkRon",style:"Disco / R&B",av:["mauve","rings"],premium:true},
+{id:"ravemom.deb",name:"ravemom.deb",style:"Electronic",av:["teal","record"],premium:true},
+{id:"miss_opal",name:"miss_opal",style:"Jazz / Funk / Blues",av:["rose","dots"]},
+{id:"simone.says",name:"simone.says",style:"R&B / Soul",av:["sand","record"]},
+{id:"tess.in.boots",name:"tess.in.boots",style:"Country / Pop",av:["ochre","stripes"]},
+{id:"cabin_cal",name:"Cabin_Cal",style:"Country / Folk",av:["sage","record"]},
+{id:"nightbus.ola",name:"nightbus.ola",style:"Electronic",av:["slate","split"]},
+{id:"selecta.marcia",name:"selecta.marcia",style:"Afrobeats / Reggae",av:["teal","rings"]},
+{id:"biasgroup.bea",name:"biasgroup.bea",style:"K-Pop",av:["sand","split"]},
+{id:"grandma_riff",name:"Grandma_Riff",style:"Rock / Metal",av:["graphite","stripes"]},
+{id:"beat.tape.bilal",name:"beat.tape.bilal",style:"Hip-Hop",av:["slate","dots"]},
+{id:"understudy.em",name:"understudy.em",style:"Pop / Musicals",av:["ochre","dots"]}
 ];
 /* DJs on the Rise (Home), Hot MixTapes (Home), and the tapes a brand-new local user starts out liking */
 var RISE=["nightshiftnia","crateking_ray","auntiekeisha","mateo.fm","kofi.waves","velvetvee","hank_fiddle","juniper.skye"];
