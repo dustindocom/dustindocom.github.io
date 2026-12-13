@@ -37,7 +37,7 @@ Static site for GitHub Pages. No build step.
 ## Search autofill
 Settings → Search controls it, saved per device:
 - **Off**, **Suggestions** (a dropdown of matching artists and songs as you type), or **Suggestions + inline** (the dropdown plus your text completing in place; Tab or the right arrow accepts, Esc cancels). Phones default to Suggestions, desktops to Suggestions + inline.
-- **Remember searches** keeps your last 8 searches and shows them when the box is empty. **Clear recent searches** wipes them.
+- Your last 8 searches are kept and shown when the box is empty. **Clear Recent Searches** wipes them.
 - Keyboard: Up/Down move through suggestions, Enter picks one or searches what you typed.
 - Developer knobs live in `js/app.js`: `MINC` (characters before suggestions start, default 2) and the 160 ms delay in `suggestSoon`.
 

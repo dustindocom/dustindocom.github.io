@@ -72,6 +72,7 @@ h2{font-size:var(--t18);font-weight:600}
 
 /* header */
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0}
+.logob svg{display:block}
 .avbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .av{border-radius:50%;border:1px solid var(--line)}
 
@@ -171,6 +172,8 @@ button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:
 .top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 8px;height:52px}
 .top .ttl{font-family:var(--f-head);font-weight:600;font-size:var(--t17)}
 .top.stick{position:sticky;top:0;z-index:5;background:var(--bg);transition:box-shadow .15s}
+/* iPhones only send taps on plain elements that have a pointer cursor */
+.top.stick{cursor:pointer}
 #screen.scrolled .top.stick{box-shadow:0 1px 0 var(--line)}
 .pagehead{padding:10px 20px 6px}
 .pagehead h1{font-size:var(--t28);font-weight:700}
@@ -218,6 +221,9 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 
 /* me */
 .banner{height:128px;position:relative}
+/* the logo on Me's banner, in the same spot as on the other pages: white on a dark banner, black on a light one, with a soft shadow of the opposite shade */
+.blogo{--accent:#fff;position:absolute;left:20px;top:6px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35))}
+.blogo.dark{--accent:#000;filter:drop-shadow(0 1px 4px rgba(255,255,255,.35))}
 .bavatar{position:absolute;left:20px;bottom:-34px;width:76px;height:76px;border-radius:50%;border:3px solid var(--bg)}
 .gear{position:absolute;right:8px;top:8px;width:57px;height:57px;border-radius:50%;background:#F4F1EA;color:#15171B;border:0;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
 .mhead{padding:44px 20px 0}
