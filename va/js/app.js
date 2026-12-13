@@ -404,6 +404,20 @@ var artistHtml=function(s,btn){
   if(!onApple(s)) return esc(s.a);
   return btn?'<button class="btn0 alink ell" data-a="artist:'+s.id+'" title="Go to artist">'+esc(s.a)+'</button>':'<span class="alink" data-a="artist:'+s.id+'">'+esc(s.a)+'</span>';
 };
+/* the album a song is from. Starter and chart songs don't carry it, so ask Apple once and show it when it comes back */
+var albumAsked={};
+function albumLine(s){
+  if(!onApple(s)) return '';
+  if(!s.an){
+    if(!albumAsked[s.id]){albumAsked[s.id]=1;VAApi.lookup(s.id).then(function(r){
+      if(!r||!r.an) return;
+      s.an=r.an;if(!s.al)s.al=r.al;
+      if(S.sheet&&S.sheet.type==='player'&&curSong()===s)render({keep:1});
+    }).catch(function(){albumAsked[s.id]=0})}
+    return '<div class="alb">&nbsp;</div>';
+  }
+  return '<div class="alb ell"><button class="btn0 alink ell" data-a="albumof:'+s.id+'" title="Go to album">'+esc(s.an)+'</button></div>';
+}
 function row(s,o){
   o=o||{};
   var on=S.playing&&S.playing.songId===s.id;
@@ -1251,7 +1265,7 @@ function playerHtml(){
   var liked=!!S.liked[s.id], el=S.prog*30;
   return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button><div class="ttl" style="font-size:var(--t13);font-weight:600;color:var(--muted)">Now playing</div><button class="ib" data-a="more:'+s.id+':" aria-label="More options">'+DOTS+'</button></div>'+
    '<div class="big" style="'+sartBig(s)+'"></div>'+
-   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell">'+esc(s.t)+'</h1><div class="ar ell">'+artistHtml(s,1)+'</div></div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
+   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell">'+esc(s.t)+'</h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
    '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
