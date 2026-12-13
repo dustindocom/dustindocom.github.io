@@ -1,0 +1,201 @@
+# Songs added to premium DJs' starter MixTapes so 8 of each DJ's 10 hold more than 12 (premium DJs can have 20).
+# Read by scripts/tapes/extend-tapes.mjs. A MixTape id, then its songs: original release year | artist - title
+
+== mt202
+1987 | Eric B. & Rakim - Paid In Full
+1989 | Biz Markie - Just a Friend
+1992 | The Pharcyde - Passin' Me By
+1993 | Souls of Mischief - 93 'Til Infinity
+2003 | Kanye West - Through the Wire
+
+== mt203
+1995 | Luniz - I Got 5 On It
+1995 | Skee-Lo - I Wish
+1995 | Montell Jordan - This Is How We Do It
+1999 | Dr. Dre - Still D.R.E.
+2006 | Too $hort - Blow the Whistle
+
+== mt205
+1999 | The Roots - You Got Me
+2003 | 50 Cent - 21 Questions
+2011 | Lil Wayne - How to Love
+2011 | Wale - Lotus Flower Bomb
+
+== mt208
+1993 | Janet Jackson - That's the Way Love Goes
+2000 | Sade - By Your Side
+2007 | Mary J. Blige - Just Fine
+2020 | SZA - Good Days
+
+== mt209
+2001 | Blu Cantrell - Hit 'Em Up Style (Oops!)
+2002 | Jennifer Lopez - Jenny from the Block
+2002 | Missy Elliott - Work It
+2002 | Nelly - Hot In Herre
+2002 | Sean Paul - Get Busy
+2003 | Kelis - Milkshake
+
+== mt210
+1971 | Al Green - Let's Stay Together
+1973 | Roberta Flack - Killing Me Softly With His Song
+1977 | Heatwave - Always and Forever
+1984 | Chaka Khan - Through the Fire
+1986 | Anita Baker - Sweet Love
+
+== mt213
+1993 | John Michael Montgomery - I Swear
+1999 | Lonestar - Amazed
+2003 | Alan Jackson - Remember When
+2018 | Dan + Shay - Speechless
+
+== mt215
+1971 | Dolly Parton - Coat of Many Colors
+1974 | John Denver - Annie's Song
+2017 | Tyler Childers - Lady May
+
+== mt016
+2003 | Ivy Queen - Quiero Bailar
+2003 | Don Omar - Dale Don Dale
+2014 | Plan B - Candy
+2015 | J Balvin - Ginza
+2022 | Bad Bunny & Chencho Corleone - Me Porto Bonito
+
+== mt017
+1975 | Oscar D'León - Llorarás
+1984 | Grupo Niche - Cali Pachanguero
+1986 | Joe Arroyo - Rebelión
+1994 | Selena - Bidi Bidi Bom Bom
+1996 | Los Ángeles Azules - Cómo Te Voy a Olvidar
+2002 | Aventura - Obsesión
+
+== mt216
+1990 | Selena - Baila Esta Cumbia
+1993 | Proyecto Uno - El Tiburón
+1994 | Caballo Dorado - Payaso de Rodeo
+1997 | Chichi Peralta - Procura
+1999 | Los Ángeles Azules - 17 Años
+2002 | Aventura - Obsesión
+
+== mt217
+1957 | Lucho Gatica - El Reloj
+1964 | Eydie Gormé & Los Panchos - Piel Canela
+1964 | Eydie Gormé & Los Panchos - Historia de un Amor
+1991 | Luz Casal - Piensa en Mí
+
+== mt218
+1979 | Ramón Ayala - Tragos Amargos
+1989 | Vicente Fernández - Por Tu Maldito Amor
+1998 | Pepe Aguilar - Por Mujeres Como Tú
+2000 | Paquita la del Barrio - Rata de Dos Patas
+2000 | Joan Sebastian - Secreto de Amor
+
+== mt219
+1987 | Los Lobos - La Bamba
+1992 | Maná - Oye Mi Amor
+1993 | Carlos Vives - La Gota Fría
+2001 | Manu Chao - Me Gustas Tú
+2004 | Juanes - La Camisa Negra
+2022 | Bad Bunny & Bomba Estéreo - Ojitos Lindos
+
+== mt220
+2005 | Calle 13 - Atrévete-Te-Te
+2015 | J Balvin - Ginza
+2016 | Zion & Lennox - Otra Vez
+2016 | Nicky Jam - Hasta el Amanecer
+2021 | Anitta - Envolver
+2023 | KAROL G & Shakira - TQG
+
+== mt223
+1963 | Darlene Love - Christmas (Baby Please Come Home)
+1963 | The Ronettes - Sleigh Ride
+1968 | James Brown - Santa Claus Go Straight to the Ghetto
+1973 | The Emotions - What Do the Lonely Do at Christmas
+1987 | Run-DMC - Christmas In Hollis
+1987 | Whitney Houston - Do You Hear What I Hear?
+2001 | Destiny's Child - 8 Days of Christmas
+
+== mt225
+1961 | The Marvelettes - Please Mr. Postman
+1961 | Ben E. King - Stand By Me
+1964 | Mary Wells - My Guy
+1966 | The Supremes - You Can't Hurry Love
+1966 | The Isley Brothers - This Old Heart of Mine (Is Weak for You)
+1966 | Jimmy Ruffin - What Becomes of the Brokenhearted
+1968 | Marvin Gaye - I Heard It Through the Grapevine
+
+== mt226
+1996 | DJ Shadow - Midnight In a Perfect World
+2001 | Röyksopp - Eple
+2007 | Burial - Archangel
+2014 | Caribou - Can't Do Without You
+
+== mt227
+1979 | Gary Numan - Cars
+1979 | The Buggles - Video Killed the Radio Star
+1980 | Orchestral Manoeuvres in the Dark - Enola Gay
+1982 | A Flock of Seagulls - I Ran (So Far Away)
+1984 | Alphaville - Forever Young
+2010 | Kavinsky - Nightcall
+
+== mt229
+1989 | Technotronic - Pump Up the Jam
+1990 | C+C Music Factory - Gonna Make You Sweat (Everybody Dance Now)
+1995 | Faithless - Insomnia
+1995 | Robert Miles - Children
+
+== mt230
+2003 | Explosions In the Sky - Your Hand In Mine
+2004 | Ludovico Einaudi - Nuvole Bianche
+2004 | Max Richter - On the Nature of Daylight
+2004 | Nujabes - Aruarian Dance
+
+== mt233
+1972 | Deep Purple - Highway Star
+1975 | War - Low Rider
+1979 | AC/DC - Highway to Hell
+1984 | Van Halen - Panama
+
+== mt234
+1981 | Journey - Open Arms
+1983 | Bonnie Tyler - Total Eclipse of the Heart
+1984 | Foreigner - I Want to Know What Love Is
+1985 | Mötley Crüe - Home Sweet Home
+1987 | Def Leppard - Love Bites
+1989 | Warrant - Heaven
+
+== mt235
+1991 | Temple of the Dog - Hunger Strike
+1992 | Radiohead - Creep
+1994 | The Cranberries - Zombie
+1994 | Weezer - Buddy Holly
+1994 | Hole - Violet
+
+== mt236
+1969 | The Beatles - Here Comes the Sun
+2006 | Regina Spektor - Fidelity
+2010 | The Paper Kites - Bloom
+2017 | Sufjan Stevens - Mystery of Love
+
+== mt237
+1975 | Joan Baez - Diamonds & Rust
+1992 | Tori Amos - Silent All These Years
+1997 | Elliott Smith - Between the Bars
+
+== mt238
+1965 | Nina Simone - I Put a Spell on You
+1966 | Donovan - Season of the Witch
+1967 | Jefferson Airplane - White Rabbit
+1970 | Santana - Black Magic Woman
+2009 | Yeah Yeah Yeahs - Heads Will Roll
+2020 | Taylor Swift - willow
+
+== mt239
+1962 | Andy Williams - Moon River
+1965 | The Righteous Brothers - Unchained Melody
+1997 | Sixpence None the Richer - Kiss Me
+2011 | Christina Perri - A Thousand Years
+
+== mt240
+1964 | The Animals - The House of the Rising Sun
+1976 | Blue Öyster Cult - (Don't Fear) The Reaper
+1994 | Nick Cave & The Bad Seeds - Red Right Hand

@@ -7,7 +7,7 @@ function log(m,cls){
   var d=document.createElement('div');if(cls)d.className=cls;d.textContent=m;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;
 }
 if(S.mode!=='firebase'){$('#nocfg').hidden=false;$('#box').hidden=true;return}
-var busy=function(on){['#go','#check','#seed','#unseed','#move','#clean'].forEach(function(s){$(s).disabled=on})};
+var busy=function(on){['#go','#check','#seed','#unseed','#move','#clean','#addsongs'].forEach(function(s){$(s).disabled=on})};
 var run=function(fn){busy(true);return Promise.resolve().then(fn).catch(function(e){log('Failed: '+(e&&e.code?e.code+' · ':'')+(e&&e.message||e),'bad')}).then(function(){busy(false)})};
 var snap=function(s){return {trackId:s.id,title:s.t,artist:s.a,artworkUrl:s.art||'',genre:s.g||'pop'}};
 
@@ -65,7 +65,7 @@ function oldStarter(){
   var uid=X.auth.currentUser.uid,dj={};VASeed.DJS.forEach(function(d){dj[d.id]=1});
   return Promise.all([readAll('usernames'),readAll('profiles'),readAll('playlists')]).then(function(r){
     var names=r[0],profs=r[1],lists=r[2];
-    return {
+    return {names:names,
       djs:VASeed.DJS.filter(function(d){return names[d.id]&&names[d.id].ownerUid===uid}).map(function(d){
         var u=names[d.id],p=profs[d.id]||{};
         return {id:d.id,hasProfile:!!profs[d.id],data:{name:u.name,premium:!!u.premium,style:p.style||d.style,avatar:p.avatar||d.av.join(':'),banner:p.banner||0,createdAt:u.createdAt||Date.now(),updatedAt:p.updatedAt||Date.now()}};
@@ -109,6 +109,48 @@ $('#clean').onclick=function(){run(function(){
     return inTurns(c.tapes,function(t){return F.deleteDoc(F.doc(db,'playlists',t.id))})
       .then(function(){return inTurns(c.djs,function(d){return (d.hasProfile?F.deleteDoc(F.doc(db,'profiles',d.id)):Promise.resolve()).then(function(){return F.deleteDoc(F.doc(db,'usernames',d.id))})})})
       .then(function(){log('Deleted the old copies of '+c.djs.length+' DJs and '+c.tapes.length+' MixTapes. usernames, profiles and playlists now hold only people.','ok')});
+  });
+})};
+
+/* after songs or DJs are added to the starter files: put them in the database too. First the songs. Only the song list changes, and only on MixTapes that
+   still hold nothing but songs from the file; names, descriptions, likes, covers and the Home lists stay. Copies not moved yet get them as well.
+   Then DJs the database doesn't have, each with all their MixTapes. The DJ is written last, so a run that stops halfway can be repeated, and
+   a MixTape you deleted from a DJ who is already there never comes back */
+$('#addsongs').onclick=function(){run(function(){
+  var F=X.F,db=X.db,by={};VASeed.SONGS.forEach(function(s){by[s.id]=s});
+  return Promise.all([readAll('starterMixtapes').catch(function(){return {}}),oldStarter(),readAll('starterDjs').catch(function(){return {}})]).then(function(r){
+    var old={},todo=[],kept=[],found=0,there={},now=Date.now();r[1].djs.forEach(function(d){there[d.id]=1});r[1].tapes.forEach(function(t){old[t.id]=t.data});
+    VASeed.SPEC.forEach(function(sp){
+      var id='premade-'+sp[0],want=sp[5].map(String),hit=false;
+      [['starterMixtapes',r[0][id]],['playlists',old[id]]].forEach(function(c){
+        if(!c[1]) return;
+        hit=true;
+        var has=(c[1].songs||[]).map(function(s){return String(s.trackId)});
+        if(!has.every(function(x){return want.indexOf(x)>=0})){if(want.length>has.length)kept.push(c[1].name)}
+        else if(want.length>has.length) todo.push({c:c[0],id:id,n:want.length-has.length,songs:want.map(function(x){return snap(by[x])})});
+      });
+      if(hit) found++;
+    });
+    if(!found){log('No starter MixTapes in the database. Press "Load starter data" first.','warn');return}
+    if(kept.length) log('Left alone, because their songs were changed in the database: '+kept.filter(function(x,i){return kept.indexOf(x)===i}).join(', '),'warn');
+    var missing=VASeed.DJS.filter(function(d){return !r[2][d.id]&&!there[d.id]}),taken=missing.filter(function(d){return r[1].names[d.id]});
+    var djs=missing.filter(function(d){return taken.indexOf(d)<0}),isNew={};djs.forEach(function(d){isNew[d.id]=1});
+    var tapes=VASeed.SPEC.map(function(sp,i){return {sp:sp,at:now-i}}).filter(function(t){return isNew[t.sp[2]]});
+    if(taken.length) log('Skipped, because someone signed up with the name: '+taken.map(function(d){return d.name}).join(', '),'warn');
+    if(!todo.length&&!djs.length){log('Nothing to add: every starter DJ and song is in the database.','ok');return}
+    return inTurns(todo,function(t){return F.setDoc(F.doc(db,t.c,t.id),{songs:t.songs},{merge:true})}).then(function(){
+      if(!todo.length) return;
+      var one={};todo.forEach(function(t){one[t.id]=t.n});var ids=Object.keys(one);
+      log('Added '+ids.reduce(function(a,id){return a+one[id]},0)+' songs to '+ids.length+' starter MixTapes.','ok');
+    }).then(function(){
+      if(!djs.length) return;
+      log('Adding '+djs.length+' DJs and '+tapes.length+' MixTapes\u2026');
+      return inTurns(tapes,function(t){
+        return F.setDoc(F.doc(db,'starterMixtapes','premade-'+t.sp[0]),{name:t.sp[1],description:'',ownerName:t.sp[2],tags:t.sp[3].slice(),createdAt:t.at,updatedAt:t.at,songs:t.sp[5].map(function(id){return snap(by[id])})});
+      }).then(function(){return inTurns(djs,function(d){
+        return F.setDoc(F.doc(db,'starterDjs',d.id),{name:d.name,premium:!!d.premium,style:d.style,avatar:d.av[0]+':'+d.av[1],banner:0,createdAt:now,updatedAt:now});
+      })}).then(function(){log('Added '+djs.length+' DJs and '+tapes.length+' MixTapes: '+djs.map(function(d){return d.name}).join(', '),'ok')});
+    });
   });
 })};
 
