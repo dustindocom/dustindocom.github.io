@@ -276,6 +276,7 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 .player .big{width:min(100%,300px,38vh);aspect-ratio:1;border-radius:20px;margin:6px auto 0;box-shadow:0 24px 50px -24px rgba(0,0,0,.65)}
 .player h1{font-size:var(--t24);font-weight:700;margin-top:26px}
 .player .ar{font-size:var(--t16);color:var(--muted);margin-top:2px}
+.player .alb{font-size:var(--t14);color:var(--muted);margin-top:1px}
 .scrub{position:relative;height:28px;margin-top:20px;cursor:pointer}
 .scrub:before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
 .scrub i{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--hi)}
