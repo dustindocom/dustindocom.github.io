@@ -143,6 +143,9 @@ button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:
 .alink:active{color:var(--text)}
 @media (hover:hover){.alink:hover{text-decoration:underline;text-underline-offset:2px}}
 .row.on{isolation:isolate}
+/* lists grow long as more loads, so the browser skips rows that are off screen. Not ones that can be dragged: it would clip their shadow */
+.row:not([data-drag]){content-visibility:auto;contain-intrinsic-height:60px}
+.row .rmain:focus-visible{outline-offset:-2px} /* inside the row, or it would be cut off */
 /* drag to reorder: the lifted one follows the pointer, the others slide into place */
 [data-drag]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sorting,.sorting *{cursor:grabbing!important}
@@ -279,6 +282,19 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #layer.still>*{animation:none}
+
+/* opening splash */
+.splash{height:100%;display:flex;align-items:center;justify-content:center}
+.spl{width:min(74%,300px)}
+.spl svg{display:block;width:100%;height:auto}
+.spl .wave{width:20%;margin:26px auto 0}
+/* the loading waveform: on the splash, at the end of long lists, and while Apple Music answers */
+.wave{display:block;overflow:visible;fill:none;stroke:var(--accent);stroke-width:.8;stroke-linejoin:miter;stroke-miterlimit:30}
+
+.morew{padding:20px 0 16px;overflow-anchor:none}
+.morew .wave,.waitw .wave{width:60px;height:32px;margin:0 auto}
+.waitw{padding:44px 0}
+.waitw.slim{padding:14px 0 0}
 
 /* full player */
 .player{position:absolute;inset:0;background:var(--bg);animation:up .24s ease-out;display:flex;flex-direction:column;padding:0 28px 28px;overflow-y:auto}
