@@ -437,8 +437,9 @@ function header(){
   return '<header class="hdr"><div>'+LOGO(82,56)+'</div>'+
    '<button class="avbtn btn0" data-a="account" aria-label="Account menu for '+esc(dn(S.user.name))+'" aria-haspopup="menu" aria-expanded="'+S.pop+'"><div class="av" style="'+meAv()+';width:40px;height:40px"></div></button></header>';
 }
+/* stays at the top while the page scrolls, so Back is always in reach */
 function topbar(title,right){
-  return '<div class="top"><button class="ib" style="color:var(--text)" data-a="back" aria-label="Back">'+ic('back',24)+'</button><div class="ttl">'+esc(title||'')+'</div><div style="min-width:44px;display:flex;justify-content:flex-end">'+(right||'')+'</div></div>';
+  return '<div class="top stick"><button class="ib" style="color:var(--text)" data-a="back" aria-label="Back">'+ic('back',24)+'</button><div class="ttl">'+esc(title||'')+'</div><div style="min-width:44px;display:flex;justify-content:flex-end">'+(right||'')+'</div></div>';
 }
  
 /* ---------- views ---------- */
@@ -1296,6 +1297,7 @@ function render(opts){
   screen.className=(nonav?'nonav':'');
   if(html!==null) screen.innerHTML=html;
   screen.scrollTop=(sig===lastSig||opts.keep)?(scrolls[sig]||0):(scrolls[sig]||0);
+  screen.classList.toggle('scrolled',screen.scrollTop>4);
   lastSig=sig;
   $('#nav').style.display=nonav?'none':'flex';
   $('#nav').classList.toggle('xnav',!!isX);
@@ -1388,7 +1390,8 @@ var Rows=(function(){
   });
   /* when a row is scrolled by wheel/trackpad, move its Tab stop to an item that is on screen */
   document.addEventListener('scroll',function(e){
-    var r=e.target; if(!r.classList||!r.classList.contains('hs')) return;
+    var r=e.target; if(r.id==='screen'){r.classList.toggle('scrolled',r.scrollTop>4);return}
+    if(!r.classList||!r.classList.contains('hs')) return;
     fade(r);
     clearTimeout(r._rt); r._rt=setTimeout(function(){
       var its=items(r),c=its.filter(function(x){return x.tabIndex===0})[0];
