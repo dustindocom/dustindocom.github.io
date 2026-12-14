@@ -492,7 +492,7 @@ function row(s,o){
   if(tn) sub='<span class="ell">'+sub+'</span>'+tn.html;
   var liked=!!S.liked[s.id];
   return '<div class="row'+(on?' on':'')+(o.hit?' hit':'')+'"'+(o.tape?' data-drag="song:'+s.id+':'+o.tape+'"':'')+'>'+
-   '<button class="rmain" data-a="play:'+s.id+':'+key+'" aria-label="Play '+esc(s.t)+' by '+esc(s.a)+(tn?', in '+tn.label:'')+'">'+
+   '<button class="rmain" data-a="playrow:'+s.id+':'+key+'" aria-label="'+(on&&S.isPlaying?'Pause ':'Play ')+esc(s.t)+' by '+esc(s.a)+(tn?', in '+tn.label:'')+'">'+
    (o.rank!=null?'<div class="l">'+left+'</div>':'')+
    '<div class="art" title="'+esc(s.t)+'" style="'+sart(s)+'">'+(o.rank==null&&on?'<div class="eqo">'+left+'</div>':'')+'</div>'+
    '<div class="tx"><div class="ti ell" title="'+esc(s.t)+'">'+(s.e?'<span aria-label="Explicit" title="Explicit" style="display:inline-block;font-size:10px;font-weight:700;line-height:15px;padding:0 4px;margin-right:6px;border-radius:3px;background:var(--muted);color:var(--bg,#0D0F12);vertical-align:1px">E</span>':'')+esc(s.t)+'</div><div class="su '+(tn?'sut':'ell')+'">'+sub+'</div></div></button>'+
@@ -738,9 +738,11 @@ function suggestSoon(typedInput){
   if(!q){S.sg={items:RECENT.map(function(r){return {type:'recent',text:r}}),active:-1,open:true};suggUpdate();return}
   if(q.length<MINC){suggClose();return}
   clearTimeout(sgT);
+  /* the dropdown opens over the results, so it stays shut when the library already has good ones. Down arrow still opens it */
+  var shut=crateFind(q).top.length>0;if(shut) suggClose();
   var key=q.toLowerCase(), show=function(items){
     if(S.crateQ.trim()!==q) return;
-    var m=mergeRecent(q,items);S.sg={items:m,active:-1,open:true};suggUpdate();
+    var m=mergeRecent(q,items);S.sg={items:m,active:-1,open:!shut};suggUpdate();
     if(typedInput) inlineComplete(raw,m);
   };
   if(sgCache[key]){show(sgCache[key]);return}
@@ -790,9 +792,11 @@ function sIdx(x){
   c={t:t,a:a,tw:t.split(' '),aw:a.split(' '),xw:ex.split(' '),tc:t.replace(/ /g,''),ac:a.replace(/ /g,''),bt:baseTitle(x.t),pa:primaryArtist(x.a)};c.bc=c.bt.replace(/ /g,'');c.pc=c.pa.replace(/ /g,'');SX.set(x,c);return c;
 }
 function hasWord(ws,tk,pre){for(var i=0;i<ws.length;i++){if(ws[i]===tk||(pre&&ws[i].indexOf(tk)===0))return true}return false}
-/* -1 = not a match. Every word typed must land in the title, the artist or the song's genre/tags (little words like "the" may miss). */
-function sScore(x,toks,qn,qc){
-  var I=sIdx(x),s=0,inTA=0;
+/* -1 = not a match. Every word typed must land in the title, the artist or the song's genre/tags (little words like "the" may miss).
+   pos is Apple's place for a song the library doesn't have. There is an unknown song called nearly anything, "Blinding" included, so a title
+   that is just what's typed so far only counts in full near the top of Apple's list; further down it's worth no more than the start of a title */
+function sScore(x,toks,qn,qc,pos){
+  var I=sIdx(x),s=0,inTA=0,far=function(full,k){return pos==null?full:25+(full-25)*Math.exp(-pos/k)};
   for(var i=0;i<toks.length;i++){
     var tk=toks[i];
     if(hasWord(I.tw,tk))s+=10,inTA++;
@@ -805,13 +809,13 @@ function sScore(x,toks,qn,qc){
   }
   /* the whole query is the title, the artist, or both: the best of these counts once (a band named after its hit does not double up) */
   var ph=0,qp=" "+qn+" ";
-  if(I.bt===qn||(qc.length>=4&&I.bc===qc))ph=60;else if(I.bt&&I.bt.indexOf(qn)===0)ph=25;else if((" "+I.t+" ").indexOf(qp)>=0)ph=15;
+  if(I.bt===qn||(qc.length>=4&&I.bc===qc))ph=far(60,4);else if(I.bt&&I.bt.indexOf(qn)===0)ph=25;else if((" "+I.t+" ").indexOf(qp)>=0)ph=15;
   if(I.a===qn||I.pa===qn||(qc.length>=4&&I.pc===qc))ph=Math.max(ph,60); // "acdc" finds AC/DC
   if(I.bt&&I.pa&&qn!==I.bt&&qp.indexOf(" "+I.bt+" ")>=0&&qp.indexOf(" "+I.pa+" ")>=0)ph=Math.max(ph,120); // "title artist" or "artist title"
   else [I.pa,I.pa.replace(/^the /,"")].forEach(function(pa){ // artist plus part of the title: "queen bohemian", "weeknd blinding"
     if(!pa||qn===pa||qp.indexOf(" "+pa+" ")<0)return;
     var rest=qp.replace(" "+pa+" "," ").trim();
-    if(rest&&(" "+I.bt).indexOf(" "+rest)>=0)ph=Math.max(ph,90);
+    if(rest&&(" "+I.bt).indexOf(" "+rest)>=0)ph=Math.max(ph,far(90,15));
   });
   s+=ph;
   if(!inTA)s-=10; // matched only on genre/tags
@@ -819,28 +823,37 @@ function sScore(x,toks,qn,qc){
   if(FAKEART.test(I.a)&&!FAKEART.test(qn))s-=40;
   return s;
 }
-var SCACHE={k:'',list:[]};
-function crateSearchList(q){
-  var qn=nrm(q),k=qn+'|'+SONGS.length+'|'+(S.cs.q===q&&S.cs.remote?S.cs.remote.length:-1);
-  if(SCACHE.k===k) return SCACHE.list;
+var TOPN=8,SCACHE={k:'',top:[],rest:[]};
+/* what a typed search shows. top: the library's best matches, worked out without Apple's songs, so they stay put when those arrive.
+   rest: everything else, the library's and Apple's together */
+function crateFind(q){
+  var qn=nrm(q),remote=S.cs.q===q?S.cs.remote:null,k=JSON.stringify([qn,SONGS.length,remote?remote.length:-1,S.digG,S.digS]);
+  if(SCACHE.k===k) return SCACHE;
+  var fit=function(b){return digMatch(b.x)},lib=crateRank(qn).filter(fit),words=qn.split(' ').filter(function(w){return !STOPW[w]}).length||1,kept={};
+  var top=lib.filter(function(b){return b.m>=5*words}).slice(0,TOPN); // every word starts a word of the title or artist
+  top.forEach(function(b){kept[dupKey(b.x)]=1});
+  var rest=(remote?crateRank(qn,remote).filter(fit):lib).filter(function(b){return !kept[dupKey(b.x)]}).slice(0,300-top.length),song=function(b){return b.x};
+  return SCACHE={k:k,top:top.map(song),rest:rest.map(song)};
+}
+/* the library's matches, and Apple's if given, best first. m is how well the words match, s adds how well known the song is */
+function crateRank(qn,remote){
   var toks=qn?qn.split(' '):[],qc=qn.replace(/ /g,''),best={};
   if(!toks.length) return [];
-  var add=function(x,s,pop){var d=dupKey(x),b=best[d];if(!b||s>b.s||(s===b.s&&x.o!=null&&b.x.o==null))best[d]={x:x,s:s,pop:pop}};
+  var add=function(x,m,pop){var d=dupKey(x),b=best[d],s=m+pop;if(!b||s>b.s||(s===b.s&&x.o!=null&&b.x.o==null))best[d]={x:x,s:s,m:m,pop:pop}};
   SONGS.forEach(function(x){
     var s=sScore(x,toks,qn,qc);if(s<0)return;
-    var p=8+Math.log(1+(x.ls||0))/Math.LN10*3+(CHARTS.hot&&CHARTS.hot[x.id]?5:0);add(x,s+p,p);
+    var p=8+Math.log(1+(x.ls||0))/Math.LN10*3+(CHARTS.hot&&CHARTS.hot[x.id]?5:0);add(x,s,p);
   });
-  if(S.cs.q===q&&S.cs.remote) S.cs.remote.forEach(function(x){
-    var c=CAT[x.id]&&CAT[x.id].o!=null?CAT[x.id]:x,s=sScore(c,toks,qn,qc);
+  if(remote) remote.forEach(function(x){
+    var c=CAT[x.id]&&CAT[x.id].o!=null?CAT[x.id]:x,s=sScore(c,toks,qn,qc,c.o!=null?null:x.pos);
     if(s<0)s=0; // Apple matched it on something we can't see (album, lyrics): keep it, ranked low
-    var p=c.o!=null?8+Math.log(1+(c.ls||0))/Math.LN10*3:18*Math.exp(-x.pos/25);add(c,s+p,p);
+    var p=c.o!=null?8+Math.log(1+(c.ls||0))/Math.LN10*3:18*Math.exp(-x.pos/25);add(c,s,p);
   });
   /* originals first: among songs with the same title, the best-known take (most listeners, or Apple's first) outranks covers */
   var bs=Object.keys(best).map(function(d){return best[d]}),top={};
   bs.forEach(function(b){var t=sIdx(b.x).bt;if(!VARIANT.test(sIdx(b.x).t)&&(!top[t]||b.pop>top[t].pop))top[t]=b});
   Object.keys(top).forEach(function(t){top[t].s+=15});
-  var list=bs.sort(function(a,b){return b.s-a.s}).slice(0,300).map(function(b){return b.x});
-  SCACHE={k:k,list:list};return list;
+  return bs.sort(function(a,b){return b.s-a.s});
 }
 function crateResults(){
   var q=S.crateQ.trim();
@@ -849,13 +862,17 @@ function crateResults(){
     return digPanel()+'<div class="sh" style="padding-top:12px;align-items:center"><h2 style="font-size:var(--t15)">'+(S.digG.length?dl.length.toLocaleString()+(dl.length===1?' song':' songs'):'Trending now')+'</h2>'+(S.digG.length?'<div class="cap">Trending first</div>':'')+'</div>'+
       (dl.length?autoRows(dl,'cr0',DIGSTEP):'<div class="empty"><b>No songs here yet</b>Try another subgenre.</div>');
   }
-  var all=crateSearchList(q),list=all.filter(digMatch),live=S.cs.q===q;
+  var f=crateFind(q),top=f.top,rest=f.rest,n=top.length+rest.length,live=S.cs.q===q;
   var note=live&&S.cs.loading?waiting('Searching Apple Music for more','slim'):
     (live&&S.cs.fail?'<div class="help" style="padding:10px 20px 0">Live search is unavailable right now. Showing songs from the library.</div>':'');
-  note=digPanel()+note;
-  if(!list.length) return (live&&S.cs.loading)?waiting('Searching Apple Music'):
-    note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'"'+(S.digG.length?' in '+esc(S.digG.map(function(g){return G[g]}).join(' or '))+'.<div style="margin-top:14px"><button class="pill" data-a="dg:all">Search every genre</button></div>':'. Try an artist or a different spelling.')+'</div>';
-  return note+'<div class="sh" style="padding-top:12px"><h2 style="font-size:var(--t15)">'+list.length+(all.length>=300?'+':'')+' result'+(list.length===1?'':'s')+'</h2><div class="cap">Best matches first</div></div>'+autoRows(list,'cr1',100);
+  if(!n) return (live&&S.cs.loading)?waiting('Searching Apple Music'):
+    digPanel()+note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'"'+(S.digG.length?' in '+esc(S.digG.map(function(g){return G[g]}).join(' or '))+'.<div style="margin-top:14px"><button class="pill" data-a="dg:all">Search every genre</button></div>':'. Try an artist or a different spelling.')+'</div>';
+  var head=function(h,cap){return '<div class="sh" style="padding-top:12px"><h2 style="font-size:var(--t15)">'+h+'</h2>'+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>'};
+  var num=n+(n>=300?'+':'')+' result'+(n===1?'':'s');
+  if(!top.length) return digPanel()+note+head(num,'Best matches first')+autoRows(rest,'cr1',100);
+  /* anything that comes and goes while Apple answers sits under the top results, so they never move. Playback runs through both lists */
+  return digPanel()+head('Top results')+autoRows(top,'cr1',TOPN,top.concat(rest))+
+    (rest.length||note?head('More results',note&&S.cs.loading?'':num)+note+autoRows(rest,'cr1',100,top.concat(rest)):'');
 }
 /* songs from Apple join CAT; ones the library already has keep the library's copy. Returns the copies in use */
 function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;c.al=x.al;c.an=x.an;return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=x})}
@@ -877,8 +894,8 @@ function crateSearchSoon(ms){
   },ms);
 }
 /* Rows for a song list without numbers (Search, Liked songs): no number column, so the playing bars sit on the artwork. More rows load by themselves at the bottom; playback runs through the whole list. */
-function autoRows(list,key,step){
-  var ids=list.map(function(s){return s.id});
+function autoRows(list,key,step,all){
+  var ids=(all||list).map(function(s){return s.id});
   return More.list(list,S.more[key]||step,step,function(s){return row(s,{key:key,list:ids})},function(n){S.more[key]=n});
 }
 /* the same for a grid of MixTapes */
@@ -1902,6 +1919,8 @@ var Rows=(function(){
 })();
  
 /* ---------- actions ---------- */
+/* a MixTape's title in a toast, opening it; with a song, it's the one outlined there. A link rather than a button, so a long title can wrap */
+function toastTape(t,sid){return '<a href="'+esc(tapeLink(t.id))+'" data-a="toasttape:'+t.id+(sid!=null?':'+sid:'')+'">'+esc(t.title)+'</a>'}
 function toast(msg,undo){
   var t=$('#toast'); t.innerHTML='<div class="toast"><span>'+msg+'</span>'+(undo?'<button data-a="undo">Undo</button>':'')+'</div>';
   S._undo=undo||null; clearTimeout(toast.t);
@@ -1921,7 +1940,7 @@ function startAudio(){
 function refreshPreview(sg){
   VAApi.lookup(sg.id).then(function(r){
     if(curSong()!==sg) return;
-    if(r&&r.prev){sg.prev=r.prev;AU.src=r.prev;var pr=AU.play();if(pr&&pr.catch)pr.catch(function(){S.isPlaying=false;render({keep:1})})}
+    if(r&&r.prev){sg.prev=r.prev;AU.src=r.prev;if(!S.isPlaying)return;var pr=AU.play();if(pr&&pr.catch)pr.catch(function(){S.isPlaying=false;render({keep:1})})}
     else{S.sim=true;AU.pause()}
   }).catch(function(){S.sim=true;render({keep:1})});
 }
@@ -1991,6 +2010,9 @@ function act(a,p,el,e){
       if(iw.length>1){var nv={type:'song',id:p[0]};if(tapeTag(SB(p[0])).more)nv.from=hereTape();hydrate([p[0]]);go(nv);break}
       p=[iw[0].id,p[0]];
     /* falls through */
+    case 'toasttape':
+      if(a==='toasttape'){e.preventDefault();$('#toast').innerHTML='';S._undo=null}
+    /* falls through */
     case 'tape': var ht=tapeBy(p[0]);if(ht)hydrate(ht.songs);go(p[1]?{type:'tape',id:p[0],hit:p[1]}:{type:'tape',id:p[0]});S.toHit=!!p[1];break;
     case 'dj': go({type:'dj',id:p[0]});break;
     case 'artist': go({type:'artist',id:p[0]});loadArtist(p[0]);break;
@@ -2015,6 +2037,10 @@ function act(a,p,el,e){
     case 'retry': (p[0]==='artist'?loadArtist:loadAlbum)(p[1]);break;
     case 'close': closeSheet();break;
     case 'play': play(p[0],p[1]);break;
+    case 'playrow': // a song in a list: tap to play, tap again to pause or resume. Tapped in another list, what comes next is from that one
+      if(!S.playing||S.playing.fresh||S.playing.songId!==p[0]){play(p[0],p[1]);break}
+      var pl=CTX[p[1]];if(pl&&pl.indexOf(p[0])>=0){S.playing.ctx=pl.slice();S.playing.ctxKey=p[1]}
+      act('toggle',[],el,e);return;
     case 'playtape': var t=tapeBy(p[0]);CTX['tp'+t.id]=t.songs.slice();play(t.songs[0],'tp'+t.id);break;
     case 'toggle':
       if(!S.playing)break;
@@ -2037,7 +2063,7 @@ function act(a,p,el,e){
     case 'addto':
       var tt=tapeBy(p[0]),sid=p[1];
       if(tt.songs.indexOf(sid)>=0){toast('Already on '+esc(tt.title));break}
-      if(addSong(tt.id,sid)){persistTape(tt);closeSheet();toast('Added to '+esc(tt.title),function(){tt.songs=tt.songs.filter(function(x){return x!==sid});persistTape(tt)});}
+      if(addSong(tt.id,sid)){persistTape(tt);closeSheet();toast('Added to '+toastTape(tt,sid),function(){tt.songs=tt.songs.filter(function(x){return x!==sid});persistTape(tt)});}
       break;
     case 'addliked':
       var alT=tapeBy(p[0]); if(!alT||alT.owner!=='me')return;
@@ -2052,8 +2078,8 @@ function act(a,p,el,e){
       if(!nm){toast('Name your MixTape first');return}
       var nt=newTape(nm),sid2=p[0]!==''?p[0]:null;
       closeSheet();
-      if(sid2!=null){addSong(nt.id,sid2);persistTape(nt);persistProfile();toast('Added to '+esc(nt.title),function(){nt.songs=[];persistTape(nt)})}
-      else{persistTape(nt);persistProfile();toast('Created '+esc(nt.title))}
+      if(sid2!=null){addSong(nt.id,sid2);persistTape(nt);persistProfile();toast('Added to '+toastTape(nt,sid2),function(){nt.songs=[];persistTape(nt)})}
+      else{persistTape(nt);persistProfile();toast('Created '+toastTape(nt))}
       break;
     case 'newtape': S.sheet={type:'newtape'};break;
     case 'rmsong':
