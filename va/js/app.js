@@ -714,6 +714,7 @@ function suggHtml(){
 function suggUpdate(){
   var n=$('#sugg'),q=$('#q'); if(!n) return;
   var h=suggHtml(); n.innerHTML=h; n.hidden=!h;
+  $('#cres').classList.toggle('under',!!h);
   if(q){q.setAttribute('aria-expanded',h?'true':'false');if(S.sg.active>=0)q.setAttribute('aria-activedescendant','sg'+S.sg.active);else q.removeAttribute('aria-activedescendant')}
 }
 function suggClose(){S.sg={items:[],active:-1,open:false};suggUpdate()}
@@ -739,7 +740,7 @@ function suggestSoon(typedInput){
   if(q.length<MINC){suggClose();return}
   clearTimeout(sgT);
   /* the dropdown opens over the results, so it stays shut when the library already has good ones. Down arrow still opens it */
-  var shut=crateFind(q).top.length>0;if(shut) suggClose();
+  var found=crateFind(q),shut=!!found.artist||found.top.length>0;if(shut) suggClose();
   var key=q.toLowerCase(), show=function(items){
     if(S.crateQ.trim()!==q) return;
     var m=mergeRecent(q,items);S.sg={items:m,active:-1,open:!shut};suggUpdate();
@@ -823,8 +824,35 @@ function sScore(x,toks,qn,qc,pos){
   if(FAKEART.test(I.a)&&!FAKEART.test(qn))s-=40;
   return s;
 }
-var TOPN=8,SCACHE={k:'',top:[],rest:[]};
-/* what a typed search shows. top: the library's best matches, worked out without Apple's songs, so they stay put when those arrive.
+/* every artist in the library, by the name on their songs: n songs, ls listeners in all, x their best-known song */
+var LIBART={v:-1,list:[]};
+function libArtists(){
+  if(LIBART.v===SONGS.length) return LIBART.list;
+  var by={};
+  SONGS.forEach(function(x){
+    var k=sIdx(x).a,a=by[k],ls=x.ls||0;if(!k) return;
+    if(!a) a=by[k]={k:k,s:k.replace(/^the /,''),x:x,ls:0,n:0};
+    a.ls+=ls;a.n++;if(ls>(a.x.ls||0))a.x=x;
+  });
+  /* "Lady Gaga & Bruno Mars" on a single song is two artists; Earth, Wind & Fire have several */
+  LIBART={v:SONGS.length,list:Object.keys(by).map(function(k){return by[k]}).filter(function(a){return (a.n>1||!/[,&]/.test(a.x.a))&&!FAKEART.test(a.k)})};
+  return LIBART.list;
+}
+/* the artist a search is after, if it's one people know: some have no listener count, so 5 songs in the library will do too. Their full
+   name is enough. With part of it, they also need more listeners than the best-known song whose title starts that way: "hello" is Adele's song, not Helloween */
+function crateArtist(qn){
+  var qc=qn.replace(/ /g,''),full=null,part=null,rival=0; if(qc.length<2) return null;
+  libArtists().forEach(function(a){
+    var c=a.s.replace(/ /g,'');
+    if(a.k===qn||a.s===qn||c===qc){if((a.ls>=1e5||a.n>=5)&&(!full||a.ls>full.ls))full=a}
+    else if(qc.length>2&&((' '+a.k).indexOf(' '+qn)>=0||(qc.length>3&&c.indexOf(qc)===0))&&(a.ls>=5e5||a.n>=5)&&(!part||a.ls>part.ls))part=a;
+  });
+  if(full||!part) return full;
+  SONGS.forEach(function(x){if((x.ls||0)>rival&&sIdx(x).t.indexOf(qn)===0)rival=x.ls});
+  return part.ls>=rival?part:null;
+}
+var TOPN=8,SCACHE={k:'',artist:null,top:[],rest:[]};
+/* what a typed search shows. artist: see crateArtist. top: the library's best matches, worked out without Apple's songs, so they stay put when those arrive.
    rest: everything else, the library's and Apple's together */
 function crateFind(q){
   var qn=nrm(q),remote=S.cs.q===q?S.cs.remote:null,k=JSON.stringify([qn,SONGS.length,remote?remote.length:-1,S.digG,S.digS]);
@@ -833,7 +861,9 @@ function crateFind(q){
   var top=lib.filter(function(b){return b.m>=5*words}).slice(0,TOPN); // every word starts a word of the title or artist
   top.forEach(function(b){kept[dupKey(b.x)]=1});
   var rest=(remote?crateRank(qn,remote).filter(fit):lib).filter(function(b){return !kept[dupKey(b.x)]}).slice(0,300-top.length),song=function(b){return b.x};
-  return SCACHE={k:k,top:top.map(song),rest:rest.map(song)};
+  var ar=crateArtist(qn);
+  if(ar&&S.digG.length&&!SONGS.some(function(x){return sIdx(x).a===ar.k&&digMatch(x)})) ar=null; // nothing of theirs in the picked genres
+  return SCACHE={k:k,artist:ar&&ar.x,top:top.map(song),rest:rest.map(song)};
 }
 /* the library's matches, and Apple's if given, best first. m is how well the words match, s adds how well known the song is */
 function crateRank(qn,remote){
@@ -869,10 +899,16 @@ function crateResults(){
     digPanel()+note+'<div class="empty"><b>No songs found</b>Nothing matches "'+esc(S.crateQ)+'"'+(S.digG.length?' in '+esc(S.digG.map(function(g){return G[g]}).join(' or '))+'.<div style="margin-top:14px"><button class="pill" data-a="dg:all">Search every genre</button></div>':'. Try an artist or a different spelling.')+'</div>';
   var head=function(h,cap){return '<div class="sh" style="padding-top:12px"><h2 style="font-size:var(--t15)">'+h+'</h2>'+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>'};
   var num=n+(n>=300?'+':'')+' result'+(n===1?'':'s');
-  if(!top.length) return digPanel()+note+head(num,'Best matches first')+autoRows(rest,'cr1',100);
+  var ar=f.artist?head('Artist')+artistRow(f.artist):'';
+  if(!top.length) return digPanel()+ar+note+head(num,'Best matches first')+autoRows(rest,'cr1',100);
   /* anything that comes and goes while Apple answers sits under the top results, so they never move. Playback runs through both lists */
-  return digPanel()+head('Top results')+autoRows(top,'cr1',TOPN,top.concat(rest))+
+  return digPanel()+ar+head('Top results')+autoRows(top,'cr1',TOPN,top.concat(rest))+
     (rest.length||note?head('More results',note&&S.cs.loading?'':num)+note+autoRows(rest,'cr1',100,top.concat(rest)):'');
+}
+/* an artist above the songs, opening their page; s is one of their songs, for the picture and to look them up by */
+function artistRow(s){
+  return '<div class="row arow"><button class="rmain" data-a="artist:'+s.id+'" aria-label="'+esc(s.a)+', artist page"><div class="art" style="'+sart(s)+'"></div>'+
+    '<div class="tx"><div class="ti ell" title="'+esc(s.a)+'">'+esc(s.a)+'</div><div class="su ell">Top tracks and albums</div></div><span class="go">'+ic('back',18)+'</span></button></div>';
 }
 /* songs from Apple join CAT; ones the library already has keep the library's copy. Returns the copies in use */
 function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;c.al=x.al;c.an=x.an;return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=x})}
@@ -2333,6 +2369,17 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('focusin',function(e){if(e.target.id==='q')suggestSoon(false)});
 document.addEventListener('focusout',function(e){if(e.target.id==='q')setTimeout(function(){if(document.activeElement!==$('#q'))suggClose()},140)});
 document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('#sugg'))e.preventDefault()});
+/* with the dropdown open, the first tap on the songs only closes it, so clicking off it doesn't start one. Noted on the press, as the
+   box losing focus can close the dropdown before the click comes. Genres, tabs and the player still work right away */
+var offSugg=false;
+document.addEventListener('pointerdown',function(e){offSugg=!!(e.target.closest&&e.target.closest('#cres.under'))},true);
+document.addEventListener('click',function(e){
+  if(!offSugg||!e.detail) return; // no detail: pressed with the keyboard
+  offSugg=false;
+  if(!e.target.closest('#cres')) return;
+  e.preventDefault();e.stopPropagation();
+  clearTimeout(sgT);suggClose();$('#q').blur();
+},true);
 document.addEventListener('keydown',function(e){
   if(!e.target||e.target.id!=='q') return;
   var q=e.target,sg=S.sg,n=sg.items.length;
