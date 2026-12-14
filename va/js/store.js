@@ -17,6 +17,12 @@ function checkName(name){
   if(name.length<3||name.length>20||!NAME_RE.test(name)||!/[a-z0-9]$/i.test(name)) throw err('bad-name','Use 3 to 20 letters or numbers. You can add _ - . between them, no spaces.');
 }
 
+/* My MixTapes order: the ones changed since the last drag first, latest change at the top, then the dragged order (ord, saved at time at) */
+function orderTapes(list,ord,at){
+  var place=function(t){return (t.updated||0)>(at||0)?-1:ord.indexOf(t.id)};
+  return list.slice().sort(function(a,b){return place(a)-place(b)||(b.updated||0)-(a.updated||0)});
+}
+
 /* ---------------- local demo backend ---------------- */
 var Local=(function(){
   var cur=null;
@@ -68,13 +74,13 @@ var Fire=(function(){
      only an admin (signed in on admin.html, then "Edit the Guest DJ default") writes those ('edit').
      Everyone else gets a private copy ('sandbox'): their changes stay in this browser and never reach the database. Likes and pins are kept
      as what the visitor added and dropped, not as a full list, so the rest keeps following HOST. */
-  var HOST='djdustin', GKEY='va.guest.sandbox', guest=null, given={likes:[],pins:[]};
+  var HOST='djdustin', GKEY='va.guest.sandbox', guest=null, given={likes:[],pins:[],at:{}};
   function hostDefault(tapes,p){
     p=p||{};
-    var ord=p.mixtapeOrder||[];
-    var own=tapes.filter(function(t){return t.owner===HOST}).sort(function(a,b){return b.updated-a.updated})
-      .sort(function(a,b){return ord.indexOf(a.id)-ord.indexOf(b.id)}).map(function(t){return t.id}); // HOST's My MixTapes order
-    return {likes:own.concat((p.likedMixtapes||[]).filter(function(id){return own.indexOf(id)<0})),pins:(p.pinnedMixtapes||[]).slice()};
+    var at=Object.assign({},p.likedMixtapesAt); // for Home's order: when HOST liked each one, or last changed their own
+    var own=orderTapes(tapes.filter(function(t){return t.owner===HOST}),p.mixtapeOrder||[],p.mixtapeOrderAt) // HOST's My MixTapes order
+      .map(function(t){at[t.id]=t.updated;return t.id});
+    return {at:at,likes:own.concat((p.likedMixtapes||[]).filter(function(id){return own.indexOf(id)<0})),pins:(p.pinnedMixtapes||[]).slice()};
   }
   var without=function(l,out){return l.filter(function(id){return out.indexOf(id)<0})};
   function changes(list,base,was){
@@ -120,8 +126,10 @@ var Fire=(function(){
       if(!old){ // a name that already has a profile keeps its own look and order
         if(p.avatar) d.avatar=p.avatar;
         if(p.banner!=null) d.banner=p.banner;
-        d.mixtapeOrder=(p.mixtapeOrder||[]).map(re);
+        d.mixtapeOrder=(p.mixtapeOrder||[]).map(re);d.mixtapeOrderAt=p.mixtapeOrderAt||0;
       }
+      var at=p.likedMixtapesAt||{};d.likedMixtapesAt={};
+      ch.likes.add.forEach(function(id){if(at[id])d.likedMixtapesAt[re(id)]=at[id]});
       b.set(ref('profiles',lo),d,{merge:true});
       return b.commit(); // all of it or none, so a failure never leaves half behind
     }).then(function(){ls.del(GKEY);return ids});
@@ -251,9 +259,9 @@ var Fire=(function(){
               if(t&&!tapes.some(function(x){return x.id===id}))tapes.push({id:id,title:t.name,owner:lo,songs:t.songs||[],cover:t.cover||[],updated:t.updatedAt||0,desc:t.description||''});
             });
             /* newest like first, newest pin last, as everywhere else */
-            var ch=sboxChanges(sb);
+            var ch=sboxChanges(sb),at=(sb.profile||{}).likedMixtapesAt||{};
             profile=Object.assign(profile,sb.profile,{
-              likedMixtapes:ch.likes.add.concat(without(given.likes,ch.likes.add.concat(ch.likes.drop))),
+              likedMixtapes:ch.likes.add.concat(without(given.likes,ch.likes.add.concat(ch.likes.drop))).sort(function(a,b){return (at[b]||0)-(at[a]||0)}),
               pinnedMixtapes:without(given.pins,ch.pins.add.concat(ch.pins.drop)).concat(ch.pins.add)});
           }
           var feat=r[1].exists()?r[1].data():{};
@@ -264,7 +272,7 @@ var Fire=(function(){
               return djView(n,z[0].exists()?z[0].data():null,z[1].exists()?z[1].data():null);
             });
           })).then(function(djs){
-            return {tapes:tapes,mine:null,profile:profile,given:guest?given.likes:[],hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id}).concat(Object.keys(sdj).filter(function(n){return sdj[n].premium}))};
+            return {tapes:tapes,mine:null,profile:profile,given:guest?given.likes:[],givenAt:guest?given.at:{},hot:feat.hotMixtapes||[],djs:djs,likes:likes,avatars:avatars,premium:r[4].docs.map(function(d){return d.id}).concat(Object.keys(sdj).filter(function(n){return sdj[n].premium}))};
           });
         });
       });
@@ -283,6 +291,7 @@ var Fire=(function(){
         p=Object.assign({},p);
         var likes=p.likedMixtapes||[],pins=p.pinnedMixtapes||[];
         delete p.likedMixtapes;delete p.pinnedMixtapes; // these come from HOST
+        if(guest==='edit') delete p.likedMixtapesAt;
       }
       if(guest==='sandbox'){
         var sb=sbox(),was=sboxChanges(sb);
@@ -302,5 +311,6 @@ var Fire=(function(){
 
 w.VAStore=FB_ON?Fire:Local;
 w.VAStore.RESERVED=RESERVED;
+w.VAStore.orderTapes=orderTapes;
 w.VAStore.emailFor=emailFor;
 })(window);

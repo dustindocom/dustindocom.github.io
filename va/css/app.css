@@ -146,6 +146,29 @@ h2{font-size:var(--t18);font-weight:600}
 button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:left}
 .alink:active{color:var(--text)}
 @media (hover:hover){.alink:hover{text-decoration:underline;text-underline-offset:2px}}
+/* the MixTapes a song is in, after the artist. A long name is cut off before it; the padding makes it easier to tap */
+.row .sut{display:flex;align-items:center;gap:2px}
+.row .sut>.ell{padding-bottom:6px;margin-bottom:-6px}
+.intp{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 8px;margin:-7px 0;color:var(--hi);font-weight:600;cursor:pointer}
+.intp[data-sh]{gap:3px;padding:7px 4px 7px 5px}
+.player .intp{margin:3px 0 0 -8px;font-size:var(--t14)}
+@media (hover:hover){.intp:hover{text-decoration:underline;text-underline-offset:2px}}
+/* a song's own page: artwork on the left, then the MixTapes it's in, each with a strip of its other songs' artwork */
+.shead{display:flex;align-items:center;gap:16px;padding:4px 20px 0}
+.shead .art{width:124px;height:124px;border-radius:16px;flex:none;box-shadow:0 16px 34px -18px rgba(0,0,0,.6)}
+.shead .tx{flex:1;min-width:0}
+.shead h1{font-size:var(--t20,20px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.shead .ar{font-size:var(--t15);color:var(--muted);margin-top:4px}
+.shead .alb{font-size:var(--t13);color:var(--muted);margin-top:1px}
+.itp{display:block;width:100%;background:none;border:0;padding:12px 20px;text-align:left;color:inherit}
+.itp .n{font-size:var(--t15);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.itp .b{font-size:var(--t12);color:var(--muted);margin-top:1px}
+.itp .strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.itp .strip .art{position:relative;aspect-ratio:1;border-radius:9px}
+.itp .strip i{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--hi);display:flex;align-items:center;justify-content:center}
+@media (hover:hover){.itp:hover .n{text-decoration:underline;text-underline-offset:2px}}
+/* the song you came from, on the MixTape it led to */
+.row.hit:after{content:"";position:absolute;inset:1px 8px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--hi);pointer-events:none}
 .row.on{isolation:isolate}
 /* lists grow long as more loads, so the browser skips rows that are off screen. Not ones that can be dragged: it would clip their shadow */
 .row:not([data-drag]){content-visibility:auto;contain-intrinsic-height:60px}
