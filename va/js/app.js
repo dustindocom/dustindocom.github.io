@@ -250,6 +250,7 @@ function applyLoad(r){
     S.avatar=0;S.banner=0;
     seedMine.forEach(persistTape);persistProfile();
   }else{S.liked={};S.likedTapes=[];S.pinned=[];S.avatar=0;S.banner=0}
+  originals();
   hydrate();
 }
 /* songs read from the database (and the starter tapes) only carry names and artwork; fetch preview links in batches so tapping play works at once.
@@ -266,7 +267,7 @@ function hydrate(only){
   if(!ids.length) return;
   ids.forEach(function(id){CAT[id].asked=1});
   VAApi.lookupMany(ids).then(function(list){
-    list.forEach(function(x){var c=CAT[x.id];if(c){c.prev=x.prev;c.url=x.url;if(x.art)c.art=x.art;if(!c.y)c.y=x.y}});
+    list.forEach(function(x){var c=CAT[x.id];if(c){c.prev=x.prev;c.url=x.url;if(x.art&&!c.art)c.art=x.art;if(!c.y)c.y=x.y}});
     if(S.user)render({keep:1});
   });
 }
@@ -910,8 +911,19 @@ function artistRow(s){
   return '<div class="row arow"><button class="rmain" data-a="artist:'+s.id+'" aria-label="'+esc(s.a)+', artist page"><div class="art" style="'+sart(s)+'"></div>'+
     '<div class="tx"><div class="ti ell" title="'+esc(s.a)+'">'+esc(s.a)+'</div><div class="su ell">Top tracks and albums</div></div><span class="go">'+ic('back',18)+'</span></button></div>';
 }
+/* The library gives songs the artwork of the album they first came out on (oa, set by build-charts.mjs). The same song under another Apple id,
+   from a MixTape or a search, gets it too, with that album's id and name */
+var ORIG={v:'',by:{}};
+function original(x){
+  var v=SONGS.length+'|'+!!CHARTS.full;
+  if(ORIG.v!==v){ORIG={v:v,by:{}};SONGS.forEach(function(s){if(s.oa)ORIG.by[songKey(s)]=s})}
+  var s=!x.oa&&x.o==null&&ORIG.by[songKey(x)];
+  if(s){x.art=s.art;x.al=s.al;x.an=s.an;x.oa=1}
+  return x;
+}
+function originals(){Object.keys(CAT).forEach(function(id){original(CAT[id])})}
 /* songs from Apple join CAT; ones the library already has keep the library's copy. Returns the copies in use */
-function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;c.al=x.al;c.an=x.an;return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=x})}
+function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;if(!c.oa){c.al=x.al;c.an=x.an}return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=original(x)})}
 var searchT=null;
 function crateUpdate(){var n=$('#cres');if(n){n.innerHTML=crateResults();waves()}}
 function crateSearchSoon(ms){
@@ -2520,7 +2532,7 @@ function loadLibrary(){
         x.tone=TONE_G[x.g]||'graphite';CAT[x.id]=x;return x;
       });
       SONGS.forEach(function(x){if(!seen[x.id])all.push(x)}); // charts.json songs whose genre file failed
-      SONGS=all;
+      SONGS=all;originals();
     }
     var top=S.stack[S.stack.length-1];
     if(S.user&&(top?top.type==='tag'||top.type==='popular':S.tab==='charts'||S.tab==='crate'))render({keep:true});

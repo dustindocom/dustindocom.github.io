@@ -9,13 +9,15 @@
 //      Billboard year-end Hot 100 songs (read from Wikipedia) are also added directly.
 //   4. with LASTFM_KEY: tags songs with a style and mood (see vocab.mjs), and records listeners and plays per listener
 //   5. counts karaoke and tribute versions of the biggest songs (a sign people love to sing them)
-//   6. scores the perennial lists: All-time, Evergreens, On repeat, Singalongs
+//   6. gives songs the artwork of the album they first came out on, not a hits set, reissue or later soundtrack
+//   7. scores the perennial lists: All-time, Evergreens, On repeat, Singalongs
 // data/crawl.json remembers every request already made, so a run never repeats one until it is due again.
 // When Apple has both a clean and an explicit version of a song, only the clean one is kept. Explicit songs carry e:1.
 //
 // Song fields: id t a art prev url | g genre, gn Apple genre name, st styles, md moods | y dec era | e explicit
 //   ls Last.fm listeners, rp plays per listener, pc Last.fm total plays, pd plays per day since the last check, kv karaoke/tribute versions, vn versions by the artist,
 //   cd days on the hot chart, ce times it came back to the chart, ev evergreen score, r rank within its search
+//   oa 1 when art is the original album's and not that of the release id belongs to; al and an are then that album's id and name
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { STYLES, mapTags, appVocab } from './vocab.mjs';
@@ -35,6 +37,8 @@ const SIMILAR_PER_RUN = 15; // Last.fm similar-artist lookups per run
 const DISCOVER_REFRESH_DAYS = 7; // Last.fm and ListenBrainz top lists
 const MAX_FOUND = 8000; // discovered artists kept in crawl.json
 const KV_BUDGET = +process.env.KV_BUDGET || 40; // karaoke searches per run
+const ART_CHECK = +process.env.ART_CHECK || 3000; // songs per run whose album's date is checked, 150 to a request
+const ART_BUDGET = +process.env.ART_BUDGET || 300; // songs per run searched for their original album
 const TRACK_BUDGET = +process.env.TRACK_BUDGET || 3000; // Last.fm song lookups per run
 const ARTIST_TAG_BUDGET = 1000;
 const LFM_TAGS_PER_RUN = 4;
@@ -146,8 +150,9 @@ function groupByKey(results) {
 }
 
 /* ---------- the library ---------- */
+const ORIGINAL = ['art', 'al', 'an', 'oa'];
 const CARRY = ['y', 'dec', 'era', 'gn', 'st', 'md', 'ls', 'rp', 'pc', 'pd', 'kv', 'vn', 'cd', 'ce'];
-class Library {
+export class Library {
   constructor(songs = []) {
     this.byId = new Map(); this.byKey = new Map(); this.alias = new Map(); this.added = 0;
     for (const s of songs) this.put(s, true);
@@ -165,11 +170,12 @@ class Library {
       return s;
     }
     let keep = old;
-    if (old.id === s.id) Object.assign(old, { prev: s.prev, url: s.url, art: s.art || old.art }); // fresh links
+    if (old.id === s.id) Object.assign(old, { prev: s.prev, url: s.url, art: (!old.oa && s.art) || old.art }); // fresh links
     else if (old.e && !s.e) { // a clean version turned up: it replaces the explicit one
       keep = { ...s };
       this.byId.delete(old.id); this.byId.set(keep.id, keep); this.byKey.set(k, keep); this.alias.set(old.id, keep.id);
       for (const f of CARRY) if (keep[f] == null && old[f] != null) keep[f] = old[f];
+      if (old.oa) for (const f of ORIGINAL) keep[f] = old[f];
     }
     const other = keep === old ? s : old;
     if (other.y && (!keep.y || other.y < keep.y)) Object.assign(keep, { y: other.y, dec: decOf(other.y), era: eraOf(other.y) });
@@ -214,6 +220,77 @@ function logChart(lib, hot, crawl) {
     const h = crawl.hist[lib.key(s)];
     if (h) { s.cd = h[0]; if (h[3]) s.ce = h[3]; else delete s.ce; }
   }
+}
+
+/* ---------- original artwork ---------- */
+/* Apple lists a song once for every album it's on, and often a hits set or a film's soundtrack comes first. The song's own date is no help:
+   Apple repeats the original's on later albums (Billie Jean is 1982 on a 2026 soundtrack). The album's date is right, so the earliest album wins.
+   That also keeps songs that really did come out on a soundtrack or a hits set (Lose Yourself, September). */
+const REISSUE = /remaster|deluxe|anniversary|expanded|edition|bonus|reissue|version\)/i;
+const SOUNDTRACK = /soundtrack|motion picture|music from|the album$/i;
+const RERECORDED = /taylor.s version|re-?record/i; // a new recording has its own cover
+const OUTTAKE = /[(\[-][^)\]]*\b(takes? \d|early take|outtake|alternate|rehearsal|session|rough|a cappella)\b/i; // on box sets dated like the album itself
+const DAY = 864e5;
+const dayOf = (r) => Math.floor(Date.parse(r?.releaseDate || '') / DAY);
+// albums: the collections a song is on, in Apple's order. Returns the one it first came out on.
+export function pickOriginal(albums) {
+  const at = (c) => {
+    const n = c.collectionName || '';
+    let d = dayOf(c);
+    if (/ - (Single|EP)$/.test(n)) d += 540; // the album a single led up to, if one came within a year and a half
+    else if (REISSUE.test(n)) d += 365; // these keep the original's date, but can have bonus tracks from elsewhere
+    else if (COMPILATION.test(n)) d += 730;
+    return d;
+  };
+  return albums.filter((c) => !Number.isNaN(dayOf(c)) && !JUNK_ALBUM.test(c.collectionName || '')
+    && (!/^various artists$/i.test(c.artistName || '') || SOUNDTRACK.test(c.collectionName || '')))
+    .sort((a, b) => at(a) - at(b))[0] || null;
+}
+async function lookupAll(ids) {
+  const by = new Map();
+  for (let i = 0; i < ids.length; i += 150) {
+    const d = await itunes(`lookup?country=${COUNTRY}&id=${ids.slice(i, i + 150).join(',')}`);
+    for (const r of d.results || []) by.set(String(r.wrapperType === 'track' ? r.trackId : r.collectionId), r);
+  }
+  return by;
+}
+// crawl.oa[id]: the day a song was settled, or 0 while it waits for a search. Best-known songs first.
+export async function originalArt(lib, crawl, check = ART_CHECK, budget = ART_BUDGET) {
+  const known = (a, b) => (b.ls || 0) - (a.ls || 0);
+  const fresh = [...lib.byId.values()].filter((s) => crawl.oa[s.id] == null && /^\d+$/.test(s.id)).sort(known).slice(0, check);
+  const tracks = await lookupAll(fresh.map((s) => s.id));
+  const albums = await lookupAll([...new Set([...tracks.values()].map((r) => r.collectionId).filter(Boolean))]);
+  for (const s of fresh) {
+    const r = tracks.get(s.id), c = r && albums.get(String(r.collectionId));
+    const other = !c || JUNK_TRACK.test(s.t) || RERECORDED.test(s.t); // gone from the store, or a version with a cover of its own
+    const ok = other || (dayOf(c) - dayOf(r) < 300 && !(s.y && yearOf(c) - s.y > 1) && !REISSUE.test(c.collectionName) && !COMPILATION.test(c.collectionName));
+    crawl.oa[s.id] = ok ? TODAY : 0;
+  }
+  const due = [...lib.byId.values()].filter((s) => crawl.oa[s.id] === 0).sort(known).slice(0, budget);
+  let changed = 0;
+  for (let i = 0; i < due.length; i += 10) { // ten searches, then their albums in one request
+    const found = [];
+    for (const s of due.slice(i, i + 10)) {
+      const k = lib.key(s);
+      let on = [];
+      for (const a of new Set([s.a, primaryArtist(s.a)])) { // all the names first: the first of Earth, Wind & Fire is no artist
+        const d = await itunes(`search?media=music&entity=song&country=${COUNTRY}&limit=100&term=${encodeURIComponent(baseTitle(s.t) + ' ' + a)}`);
+        on = (d.results || []).filter((r) => clean(r) && !RERECORDED.test(r.trackName) && !OUTTAKE.test(r.trackName) && keyOf(r.artistName, r.trackName) === k);
+        if (on.length) break;
+      }
+      found.push([s, [...new Set(on.map((r) => String(r.collectionId)))]]);
+    }
+    const by = await lookupAll([...new Set(found.flatMap(([, ids]) => ids))]);
+    for (const [s, ids] of found) {
+      const best = pickOriginal(ids.map((id) => by.get(id)).filter(Boolean));
+      crawl.oa[s.id] = TODAY;
+      if (!best || !best.artworkUrl100) continue;
+      Object.assign(s, { art: bigArt(best.artworkUrl100), al: best.collectionId, an: best.collectionName, oa: 1 });
+      changed++;
+    }
+  }
+  const left = [...lib.byId.values()].filter((s) => !crawl.oa[s.id]).length;
+  console.log(`original artwork: ${fresh.length} checked, ${due.length} searched, ${changed} set, ${left} to go`);
 }
 
 /* Songs from older runs that have no release year yet get one from a cheap batch lookup. */
@@ -643,7 +720,7 @@ async function readLibrary(prev) {
 
 export async function build() {
   const prev = await readJSON('charts.json', {});
-  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {} },
+  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {}, oa: {} },
     await readJSON('crawl.json', {}));
   const lib = new Library(await readLibrary(prev));
   console.log(`library: ${lib.byId.size} songs from the last run`);
@@ -681,6 +758,7 @@ export async function build() {
     await tagSongs(lib, hot, crawl);
   } else console.warn('LASTFM_KEY not set: no styles, moods, listeners or Last.fm tag charts this run.');
   await countKaraoke(lib, crawl, KV_BUDGET);
+  await originalArt(lib, crawl).catch((e) => console.warn('Original artwork stopped:', e.message));
 
   for (const [k, day] of Object.entries(crawl.miss)) if (TODAY - day >= RECRAWL_DAYS) delete crawl.miss[k];
   for (const [k, day] of Object.entries(crawl.kvd)) if (TODAY - day >= RECRAWL_DAYS * 2) delete crawl.kvd[k];
