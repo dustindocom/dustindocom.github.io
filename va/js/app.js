@@ -953,13 +953,85 @@ function openLink(){
   var t=tapeBy(LINK); if(t) hydrate(t.songs);
   S.tab='home';S.stack=[{type:'tape',id:LINK}];LINK=null;
 }
-/* the address follows the MixTape on screen, so copying it or reloading works too. Not for one that's only on this device */
-function syncUrl(){
-  if(S.booting||LINK) return;
-  var top=S.user&&S.stack[S.stack.length-1],on=top&&top.type==='tape'&&tapeBy(top.id)&&!Store.needsName(top.id);
-  var q=on?'?tape='+encodeURIComponent(top.id):'';
-  if(location.search!==q) try{history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}
-}
+/* the phone's or browser's own Back (button or swipe) steps through the app. Every level it can step back from is one entry in the browser's
+   history: Home, then another tab, then each page opened on it, then whatever is open on top (the full player, a menu or a sheet).
+   After every redraw sync() makes the history match what's on screen: it adds entries when you go deeper, and goes back when something in
+   the app took you up, like the back arrow, closing the player or a tab. So the two can't disagree, and no button needs to know about it.
+   Each entry holds its tab and pages, with the songs they need, which is enough for Forward and for a reload to open them again.
+   The address follows the MixTape on screen, so copying it or reloading works too. Not for one that's only on this device */
+var Nav=(function(){
+  var at=0,going=0; // at: the level the last sync left us on; going: our own step back, waiting for the browser to finish it
+  try{history.scrollRestoration='manual'}catch(e){}
+  var state=function(){return (history.state&&history.state.va)||null};
+  /* the Guest DJ notice only closes with Confirm, so it isn't something to step back from */
+  var onTop=function(){return !!(S.pop||(S.sheet&&S.sheet.type!=='guest'))};
+  /* a song or artist page keeps its song's details: after a reload the library isn't there yet when the page is drawn */
+  var ofSong=function(v){return v.type==='song'||v.type==='artist'};
+  var packed=function(v){return ofSong(v)&&SB(v.id)?Object.assign({},v,{s:snap(v.id)}):v};
+  function levels(){
+    var l=[{tab:'home',stack:[]}];
+    if(!S.user) return l;
+    if(S.tab!=='home') l.push({tab:S.tab,stack:[]});
+    S.stack.forEach(function(v,i){l.push({tab:S.tab,stack:S.stack.slice(0,i+1)})});
+    if(onTop()) l.push({tab:S.tab,stack:S.stack.slice(),top:1});
+    return l.map(function(x,i){x.d=i;x.stack=x.stack.map(packed);return x});
+  }
+  function url(x){
+    var v=x.stack[x.stack.length-1],on=v&&v.type==='tape'&&tapeBy(v.id)&&!Store.needsName(v.id);
+    return location.pathname+(on?'?tape='+encodeURIComponent(v.id):'')+location.hash;
+  }
+  function sync(){
+    if(S.booting||LINK||going) return;
+    try{
+      var l=levels(),to=l.length-1,st=state(),d=st?st.d:0;
+      if(d>to){
+        var id=going=Date.now();at=to;history.go(to-d);
+        setTimeout(function(){if(going===id){going=0;sync()}},1500); // the browser never answered: carry on from where it is
+        return;
+      }
+      if(JSON.stringify(st)!==JSON.stringify(l[d])||location.pathname+location.search+location.hash!==url(l[d])) history.replaceState({va:l[d]},'',url(l[d]));
+      while(d<to){d++;history.pushState({va:l[d]},'',url(l[d]))}
+      at=to;
+    }catch(e){} // no history here (some in-app browsers): the back arrow still works
+  }
+  /* pages from an entry, for Forward and reloads. A page whose song or MixTape isn't known any more is left out */
+  function pages(list){
+    return (list||[]).map(function(v){
+      v=Object.assign({},v);
+      if(v.s&&!SB(v.id)) unsnap(v.s);
+      delete v.s;return v;
+    }).filter(function(v){return v.type==='tape'?tapeBy(v.id):ofSong(v)?SB(v.id):true});
+  }
+  function loadTop(){
+    var v=S.stack[S.stack.length-1]; if(!v) return;
+    if(v.type==='tape') hydrate(tapeBy(v.id).songs);
+    if(v.type==='song') hydrate([v.id]);
+    if(v.type==='artist') loadArtist(v.id);
+    if(v.type==='album') loadAlbum(v.id);
+  }
+  window.addEventListener('popstate',function(){
+    if(going){going=0;sync();return}
+    if(S.booting||!S.user) return;
+    var st=state();
+    if(!st||(S.sheet&&S.sheet.type==='guest')){sync();return}
+    Drag.drop();
+    var wasX=S.tab==='x'&&!S.stack.length,n=(st.stack||[]).length;
+    /* going back, the pages here are the truth: a MixTape on them may have been saved under a new id since */
+    var back=st.d<at&&st.tab===S.tab&&n<=S.stack.length;
+    closeSheet();
+    S.stack=back?S.stack.slice(0,n):pages(st.stack);
+    S.tab=st.tab;
+    var isX=S.tab==='x'&&!S.stack.length;
+    if(isX&&!wasX) xEnter(); else if(wasX&&!isX) xLeave();
+    at=st.d;loadTop();render({keep:1});
+  });
+  /* after a reload: back to where you were. False when this is a new visit */
+  function restore(){
+    var st=state(); if(!st) return false;
+    S.tab=SHOW_X||st.tab!=='x'?st.tab:'home';S.stack=pages(st.stack);loadTop();return true;
+  }
+  return {sync:sync,restore:restore};
+})();
 function shareText(t){return '"'+t.title+'", a MixTape by '+dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)+' on VA by DD'}
 /* the rows of the share sheet. Apps with no web link for sharing (Instagram, TikTok, Discord…) are reached through More apps or Copy link */
 function shareRows(t){
@@ -1651,7 +1723,7 @@ function render(opts){
     '<button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="20" height="20"')+'</button><div class="track"><i data-prog style="width:'+(S.prog*100)+'%"></i></div></div>':'';
   var drawn=renderLayer();
   if(Rows)Rows.restore(sig,keepFocus);
-  waves();scrollTitles();syncUrl();
+  waves();scrollTitles();Nav.sync();
   var nn=$('#newname'); if(nn&&drawn) setTimeout(function(){nn.focus();if(nn.value)nn.select()},60);
   wireSignin();
 }
@@ -2392,7 +2464,7 @@ Store.resume().then(function(u){
   Splash.step(.25); // who's signed in
   if(!u) return;
   S.user=u;
-  return Store.load(u).then(function(d){Splash.step(.2);return DATA_READY.then(function(){applyLoad(d);openLink()})});
+  return Store.load(u).then(function(d){Splash.step(.2);return DATA_READY.then(function(){applyLoad(d);if(Nav.restore())LINK=null;else openLink()})});
 }).catch(function(){S.user=null}).then(Splash.finish).then(function(){S.booting=false;render()});
 })();
  
