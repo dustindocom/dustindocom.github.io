@@ -151,7 +151,7 @@ function likeSong(id){var top=likedIds()[0];S.liked[id]=top?S.liked[top]+1:1}
 function tapeOut(t){return {id:t.id,name:t.title,description:t.desc||'',createdAt:t.created||t.updated||Date.now(),songs:t.songs.map(snap).filter(Boolean),cover:onTape(t,t.cover)}}
 function profileOut(){var a=AVPRESETS[S.avatar];return {avatar:a[0]+':'+a[1],banner:S.banner,likedSongs:likedIds().map(snap).filter(Boolean),likedMixtapes:S.likedTapes.slice(),likedMixtapesAt:Object.assign({},S.likedAt),pinnedMixtapes:S.pinned.slice(),mixtapeOrder:S.order.slice(),mixtapeOrderAt:S.orderAt}}
 function saveFail(e){console.warn(e);toast('Could not save. Check your connection and try again.')}
-function persistTape(t){if(t&&t.owner==='me'&&S.user){t.updated=Date.now();Store.saveTape(tapeOut(t)).catch(saveFail)}}
+function persistTape(t){syncPlaying(t);if(t&&t.owner==='me'&&S.user){t.updated=Date.now();Store.saveTape(tapeOut(t)).catch(saveFail)}}
 function persistProfile(){if(S.user)Store.saveProfile(profileOut()).catch(saveFail)}
 function friendly(e){
   var c=(e&&e.code)||'',m=(e&&e.message)||'';
@@ -1732,11 +1732,17 @@ function popHtml(){
    '<button class="srow" role="menuitem" data-a="settings" style="min-height:46px"><span class="ico">'+ic('gear',20)+'</span>Settings</button>'+
    '<button class="srow" role="menuitem" data-a="logout" style="min-height:46px"><span class="ico">'+ic('logout',20)+'</span>Log out</button></div>';
 }
+/* the top of the full player: the list the song is playing from, and a tap opens it. A song on its own is just Now playing */
+function fromHtml(){
+  var f=playFrom(); if(!f) return '<div class="ttl pfrom"><div class="k">Now playing</div></div>';
+  var kind='Playing from'+(f.l?' '+f.l:'');
+  return '<button class="btn0 pfrom" data-a="from" title="'+esc(f.n)+'" aria-label="'+esc(kind+' '+f.n+(f.at?', song '+f.at:''))+'. Open it"><div class="k">'+kind+'</div><div class="n"><span class="ell">'+esc(f.n)+'</span>'+(f.at?'<span class="at">'+f.at+'</span>':'')+'</div></button>';
+}
 function playerHtml(){
   if(!S.sheet||S.sheet.type!=='player') return '';
   var s=curSong(); if(!s) return '';
   var liked=!!S.liked[s.id], el=S.prog*30, tn=tapeTag(s,0,1);
-  return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button><div class="ttl" style="font-size:var(--t13);font-weight:600;color:var(--muted)">Now playing</div><button class="ib" data-a="more:'+s.id+':" aria-label="More options">'+DOTS+'</button></div>'+
+  return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button>'+fromHtml()+'<button class="ib" data-a="more:'+s.id+':" aria-label="More options">'+DOTS+'</button></div>'+
    '<div class="big" title="'+esc(s.t)+'" style="'+sartBig(s)+'"></div>'+
    '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+(tn?tn.html:'')+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
@@ -1771,7 +1777,7 @@ function render(opts){
   screen.className=(nonav?'nonav':'');
   if(html!==null) screen.innerHTML=html;
   screen.scrollTop=(sig===lastSig||opts.keep)?(scrolls[sig]||0):(scrolls[sig]||0);
-  if(S.toHit){S.toHit=false;var hr=screen.querySelector('.row.hit');if(hr)hr.scrollIntoView({block:'nearest'})}
+  if(S.toHit){S.toHit=false;var hr=screen.querySelector('.row.hit')||screen.querySelector('.row.on');if(hr)hr.scrollIntoView({block:'nearest'})}
   screen.classList.toggle('scrolled',screen.scrollTop>4);
   lastSig=sig;
   $('#nav').style.display=nonav?'none':'flex';
@@ -2000,15 +2006,56 @@ function progUpdate(){
 }
 AU.addEventListener('timeupdate',function(){if(S.sim||!S.isPlaying)return;var d=(AU.duration&&isFinite(AU.duration))?AU.duration:30;S.prog=Math.min(1,AU.currentTime/d);progUpdate()});
 AU.addEventListener('ended',function(){step(1);render({keep:1})});
+/* what a list is called and how to get back to it, noted when a song in it is tapped: its page is the one on screen then.
+   l: the kind of list, n: its name, a and p: the action that opens it, or set: what to put back (tab, filters, search) */
+function listFrom(key){
+  var top=S.stack[S.stack.length-1]||{},k=key.slice(0,2),c;
+  var keep=function(tab,names){var o={tab:tab};names.forEach(function(n){o[n]=S[n]});return JSON.parse(JSON.stringify(o))};
+  if(key==='seed'||key==='ht') return {n:'Hot Tracks',a:'hottracks',p:[]};
+  if(key==='mm'||key==='mx') return {n:'Most Mixed',a:'mixed',p:[]};
+  if(key==='liked') return {n:'Liked music',set:{tab:'me',meTab:'liked'}};
+  if(key==='ch') return {l:'Charts',set:keep('charts',['chartL','chartE','chartD','chartG','chartS','chartN']),
+    n:[LISTS[S.chartL].label,S.chartD.length?DECS.filter(function(x){return S.chartD.indexOf(x)>=0}).map(function(x){return DECL[x]}).join(' + '):S.chartE==='all'?'':ERAL[S.chartE],
+      S.chartG==='all'?'':G[S.chartG],S.chartS.map(function(x){return tagLabel('st',x)}).join(', ')].filter(Boolean).join(' · ')};
+  if(key==='cr0'||key==='cr1') return {l:'Search',set:keep('crate',['crateQ','digG','digS']),
+    n:key==='cr1'?'“'+S.crateQ.trim()+'”':S.digG.length?S.digG.map(function(g){return G[g]}).join(' + '):'Trending now'};
+  if(k==='tg'&&top.type==='tag') return {l:top.kind==='g'?'genre':top.kind==='st'?'style':'mood',n:tagLabel(top.kind,top.key),a:'tagview',p:[top.kind,top.key]};
+  if(k==='ar'&&top.type==='artist'&&(c=ARTISTS[top.id])&&c.data) return {l:'artist',n:c.data.name,a:'artist',p:[top.id]};
+  if(k==='al'&&top.type==='album'&&(c=ALBUMS[top.id])&&c.data) return {l:'album',n:c.data.t,a:'album',p:[top.id],num:1};
+  return null;
+}
+/* the list playing now, or null when there's only the one song. MixTapes are looked up each time, so a new name or song count shows.
+   Only MixTapes and albums say which song this is (3 of 12): a count on the long lists makes the library feel limited */
+function playFrom(){
+  var p=S.playing,f,i,n; if(!p||p.ctx.length<2) return null;
+  if(/^tp/.test(p.ctxKey)){
+    var t=tapeBy(p.ctxKey.slice(2)); if(!t) return null;
+    f={l:'MixTape',n:t.title,a:'tape',p:[t.id]};i=t.songs.indexOf(p.songId);n=t.songs.length;
+  }else{
+    if(!p.from) return null;
+    f=Object.assign({},p.from);i=f.num?p.ctx.indexOf(p.songId):-1;n=p.ctx.length;
+  }
+  if(i>=0) f.at=(i+1)+' of '+n;
+  return f;
+}
+/* your MixTape changed while it's playing: what comes next follows. A playing song that was taken off keeps its place until it's over */
+function syncPlaying(t){
+  var p=S.playing; if(!t||!p||p.ctxKey!=='tp'+t.id) return;
+  var l=t.songs.slice();
+  if(l.indexOf(p.songId)<0) l.splice(Math.max(0,p.ctx.indexOf(p.songId)),0,p.songId);
+  p.ctx=l;
+}
 function play(songId,key){
   var list=CTX[key]||[songId]; if(list.indexOf(songId)<0) list=[songId];
-  S.playing={songId:songId,ctx:list.slice(),ctxKey:key};S.isPlaying=true;startAudio();
+  S.playing={songId:songId,ctx:list.slice(),ctxKey:key,from:listFrom(key)};S.isPlaying=true;startAudio();
 }
 function step(d){
   if(!S.playing) return;
   var c=S.playing.ctx, i=c.indexOf(S.playing.songId); if(i<0)i=0;
   var n=(i+d+c.length)%c.length;
-  S.playing.songId=c[n];S.isPlaying=true;startAudio();
+  S.playing.songId=c[n];
+  if(/^tp/.test(S.playing.ctxKey)) syncPlaying(tapeBy(S.playing.ctxKey.slice(2)));
+  S.isPlaying=true;startAudio();
 }
 function addSong(tid,sid){
   var t=tapeBy(tid); if(!t||t.songs.indexOf(sid)>=0||t.songs.length>=limitOf(t)) return false;
@@ -2023,7 +2070,6 @@ function newTape(name){
 function moveSong(t,sid,to){
   if(!t||t.owner!=='me'||t.songs.indexOf(sid)<0) return;
   t.songs=moved(t.songs,sid,to);
-  if(S.playing&&S.playing.ctxKey==='tp'+t.id&&t.songs.indexOf(S.playing.songId)>=0)S.playing.ctx=t.songs.slice();
   persistTape(t);
 }
 function moveTape(id,to){S.order=moved(orderedTapes().map(function(t){return t.id}),id,to);S.orderAt=Date.now();persistProfile()}
@@ -2061,7 +2107,7 @@ function act(a,p,el,e){
     case 'toasttape':
       if(a==='toasttape'){e.preventDefault();$('#toast').innerHTML='';S._undo=null}
     /* falls through */
-    case 'tape': var ht=tapeBy(p[0]);if(ht)hydrate(ht.songs);go(p[1]?{type:'tape',id:p[0],hit:p[1]}:{type:'tape',id:p[0]});S.toHit=!!p[1];break;
+    case 'tape': var ht=tapeBy(p[0]);if(ht)hydrate(ht.songs);go(p[1]?{type:'tape',id:p[0],hit:p[1]}:{type:'tape',id:p[0]});if(p[1])S.toHit=true;break;
     case 'dj': go({type:'dj',id:p[0]});break;
     case 'artist': go({type:'artist',id:p[0]});loadArtist(p[0]);break;
     case 'album': go({type:'album',id:p[0]});loadAlbum(p[0]);break;
@@ -2087,7 +2133,7 @@ function act(a,p,el,e){
     case 'play': play(p[0],p[1]);break;
     case 'playrow': // a song in a list: tap to play, tap again to pause or resume. Tapped in another list, what comes next is from that one
       if(!S.playing||S.playing.fresh||S.playing.songId!==p[0]){play(p[0],p[1]);break}
-      var pl=CTX[p[1]];if(pl&&pl.indexOf(p[0])>=0){S.playing.ctx=pl.slice();S.playing.ctxKey=p[1]}
+      var pl=CTX[p[1]];if(pl&&pl.indexOf(p[0])>=0){S.playing.ctx=pl.slice();S.playing.ctxKey=p[1];S.playing.from=listFrom(p[1])}
       act('toggle',[],el,e);return;
     case 'playtape': var t=tapeBy(p[0]);CTX['tp'+t.id]=t.songs.slice();play(t.songs[0],'tp'+t.id);break;
     case 'toggle':
@@ -2099,6 +2145,16 @@ function act(a,p,el,e){
     case 'next': step(1);break;
     case 'prev': step(-1);break;
     case 'player': S.sheet={type:'player'};break;
+    case 'from': // the list the playing song is from, with that song in view
+      var fr=playFrom(),ft=S.stack[S.stack.length-1]||{}; if(!fr)return;
+      S.toHit=true;
+      if(fr.a){
+        if(fr.a===(ft.type==='tag'?'tagview':ft.type)&&(ft.type==='tag'?ft.kind===fr.p[0]&&ft.key===fr.p[1]:ft.type==='mixed'||ft.id===fr.p[0])){closeSheet();break} // already on it
+        act(fr.a,fr.p,el,e);return;
+      }
+      Object.assign(S,JSON.parse(JSON.stringify(fr.set)));S.stack=[];closeSheet();
+      if(S.tab==='crate'&&S.cs.q!==S.crateQ.trim())crateSearchSoon(0);
+      break;
     case 'seek': var r=el.getBoundingClientRect();S.prog=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(!S.sim&&AU.duration&&isFinite(AU.duration))AU.currentTime=S.prog*AU.duration;break;
     case 'like':
       var id=p[0]; if(S.liked[id]){delete S.liked[id]}else{likeSong(id)}
@@ -2505,7 +2561,7 @@ window.addEventListener('blur',function(){xGuard(true)});
 window.addEventListener('pagehide',function(){xGuard(true)});
  
 /* the player starts on Hot Tracks' #1, ready to play. fresh: not played yet, so its row isn't marked Now playing */
-function seedPlaying(){var ids=hotTracks().map(function(x){return x.id});S.prog=0;S.playing=ids.length?{songId:ids[0],ctx:ids,ctxKey:'seed',fresh:true}:null}
+function seedPlaying(){var ids=hotTracks().map(function(x){return x.id});S.prog=0;S.playing=ids.length?{songId:ids[0],ctx:ids,ctxKey:'seed',from:listFrom('seed'),fresh:true}:null}
 function seedTapes(){seedPlaying()}
 var DATA_READY=VAApi.loadCharts().then(function(d){
   if(!d||!d.songs||!d.songs.length) throw new Error('empty');
