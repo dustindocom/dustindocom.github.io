@@ -41,11 +41,9 @@ if (process.argv[2] === 'save') {
   console.log(`${songs.length} songs the library doesn't have`);
   await originalArt(lib, cache, songs.length, 0); save();
   const waiting = () => songs.filter((s) => cache.oa[s.id] === 0).length;
-  for (let fails = 0; waiting() && fails < 10;) {
-    try { await originalArt(lib, cache, 0, 20); } catch (e) { // Apple asks for a break now and then
-      fails++; console.warn(e.message);
-      await new Promise((r) => setTimeout(r, 60000));
-    }
+  for (let last = Infinity; waiting() && waiting() < last;) { // stops when a round gets nowhere: Apple refuses, or it's been running too long
+    last = waiting();
+    await originalArt(lib, cache, 0, 20).catch((e) => console.warn(e.message));
     save();
   }
   console.log(waiting() ? `${waiting()} left, run it again` : `done: ${Object.keys(cache.art).length} songs to change`);

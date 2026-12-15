@@ -39,7 +39,7 @@ function preferClean(rs){
 }
 w.VAApi={
   genreKey:genreKey,
-  /* The catalog lives on the repo's `charts` branch (the bot commits it there every 6 hours), read straight from GitHub.
+  /* The catalog lives on the repo's `charts` branch (the bot commits it there a few times a day), read straight from GitHub.
      Falls back to a local data/charts.json (node va/scripts/get-data.mjs) for working offline. */
   CHARTS_URL:'https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/charts.json',
   /* charts.json is small (hot chart, hot by genre, top of each list). The full library sits beside it, one file per genre

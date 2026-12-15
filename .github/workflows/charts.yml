@@ -1,9 +1,10 @@
-# Rebuilds the music catalog every 6 hours.
+# Rebuilds the music catalog. Scheduled every 3 hours, but GitHub starts runs late and skips some when it is busy.
+# To start one right away: Actions, Refresh charts, Run workflow.
 # The data is committed to the `charts` branch (never to main). The app reads it from there through
 # raw.githubusercontent.com, so a refresh is live within about 5 minutes with no deploy step.
 name: Refresh charts
 on:
-  schedule: [{ cron: '17 */6 * * *' }]
+  schedule: [{ cron: '17 */3 * * *' }]
   workflow_dispatch:
 permissions:
   contents: write
