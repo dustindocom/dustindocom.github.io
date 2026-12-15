@@ -125,13 +125,9 @@ var CTX={};
 var DESC_MAX=150; // also enforced by firestore.rules
 var uid=0;
  
-/* ---------- storage + preferences ---------- */
+/* ---------- storage ---------- */
 var Store=window.VAStore;
-var PREFS={sugg:null};
-try{var _pv=JSON.parse(localStorage.getItem('va.prefs')||'{}');if(_pv.sugg)PREFS.sugg=_pv.sugg}catch(e){}
-if(!PREFS.sugg)PREFS.sugg=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'dropdown':'both';
 var RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('va.recent')||'[]')}catch(e){}
-function savePrefs(){try{localStorage.setItem('va.prefs',JSON.stringify(PREFS))}catch(e){}}
 function addRecent(q){
   q=(q||'').trim(); if(q.length<2) return;
   RECENT=[q].concat(RECENT.filter(function(x){return x.toLowerCase()!==q.toLowerCase()})).slice(0,8);
@@ -702,8 +698,8 @@ function viewCrate(){
    '<div id="sw" style="padding:8px 20px 0;position:relative"><input id="q" class="field" type="search" placeholder="Songs, artists, genres" value="'+esc(S.crateQ)+'" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" aria-label="Search songs" style="padding-left:42px"><span style="position:absolute;left:34px;top:22px;color:var(--muted)">'+ic('crate',18)+'</span><div id="sugg" class="sugg" role="listbox" hidden></div></div>'+
    '<div class="chips hs" id="cchips" role="group" aria-label="Genres, pick up to two">'+chips+'</div>'+S.digG.map(digStyles).join('')+'<div id="cres">'+crateResults()+'</div>';
 }
-/* ---- search autofill: suggestions dropdown + optional inline completion ---- */
-var MINC=2,sgT=null,sgCache={};
+/* ---- search suggestions, in a dropdown under the box ---- */
+var MINC=2,sgT=null,sgN=0,sgCache={};
 function suggHtml(){
   var sg=S.sg; if(!sg.open||!sg.items.length) return '';
   var head=!S.crateQ.trim()?'<div class="sgh"><span>Recent searches</span><button class="btn0" data-a="sugclear">Clear</button></div>':'';
@@ -720,33 +716,35 @@ function suggUpdate(){
   if(q){q.setAttribute('aria-expanded',h?'true':'false');if(S.sg.active>=0)q.setAttribute('aria-activedescendant','sg'+S.sg.active);else q.removeAttribute('aria-activedescendant')}
 }
 function suggClose(){S.sg={items:[],active:-1,open:false};suggUpdate()}
+/* closes it for good: suggestions still on their way for what's typed no longer open it. Typing more does */
+function suggStop(){clearTimeout(sgT);sgN++;suggClose()}
+/* with no match, Apple sends popular names that have nothing to do with the search. If no suggestion has a word starting like one that was
+   typed, it's that list, and none show. One that fits is enough to keep them all, as Apple also knows misspellings and names like P!nk */
+function related(q,items){
+  var ws=nrm(q).split(' ').filter(Boolean),big=ws.filter(function(k){return !STOPW[k]}),st=(big.length?big:ws).map(function(k){return k.slice(0,3)});
+  return !st.length||items.some(function(i){
+    var n=nrm(i.text+' '+(i.sub||'')),tw=n.split(' ').concat(n.replace(/ /g,''));
+    return st.some(function(k){return hasWord(tw,k,true)});
+  })?items:[];
+}
 function mergeRecent(q,items){
   var lq=q.toLowerCase();
   var rec=RECENT.filter(function(r){return r.toLowerCase().indexOf(lq)===0&&r.toLowerCase()!==lq}).slice(0,2).map(function(r){return {type:'recent',text:r}});
   var seen={};rec.forEach(function(r){seen[r.text.toLowerCase()]=1});
-  return rec.concat(items.filter(function(i){return !seen[i.text.toLowerCase()]})).slice(0,8);
+  /* the ones that start with what's typed come first, then the rest, both in Apple's order. "asap" starts A$AP Rocky, "weeknd" The Weeknd */
+  var sn=function(t){return nrm(t.replace(/\$/g,'s')).replace(/^the (?=.)/,'')},nq=sn(q),starts=function(i){return sn(i.text).indexOf(nq)===0},left=items.filter(function(i){return !seen[i.text.toLowerCase()]});
+  return rec.concat(left.filter(starts),left.filter(function(i){return !starts(i)})).slice(0,8);
 }
-function inlineComplete(typed,items){
-  var q=$('#q'); if(!q||PREFS.sugg!=='both'||document.activeElement!==q) return;
-  if(q.value!==typed||q.selectionStart!==typed.length||q.selectionEnd!==typed.length) return;
-  var lt=typed.toLowerCase(),c=null;
-  for(var i=0;i<items.length;i++){var t=items[i].text;if(items[i].type!=='song'||true){if(t.toLowerCase().indexOf(lt)===0&&t.length>typed.length){c=t;break}}}
-  if(!c) return;
-  q.value=typed+c.slice(typed.length);
-  q.setSelectionRange(typed.length,c.length);
-}
-function suggestSoon(typedInput){
-  if(PREFS.sugg==='off'){suggClose();return}
-  var raw=S.crateQ,q=raw.trim();
+function suggestSoon(){
+  var q=S.crateQ.trim();
   if(!q){S.sg={items:RECENT.map(function(r){return {type:'recent',text:r}}),active:-1,open:true};suggUpdate();return}
   if(q.length<MINC){suggClose();return}
   clearTimeout(sgT);
   /* the dropdown opens over the results, so it stays shut when the library already has good ones. Down arrow still opens it */
   var found=crateFind(q),shut=!!found.artist||found.top.length>0;if(shut) suggClose();
-  var key=q.toLowerCase(), show=function(items){
-    if(S.crateQ.trim()!==q) return;
-    var m=mergeRecent(q,items);S.sg={items:m,active:-1,open:!shut};suggUpdate();
-    if(typedInput) inlineComplete(raw,m);
+  var key=q.toLowerCase(), n=sgN, show=function(items){
+    if(n!==sgN||S.crateQ.trim()!==q) return;
+    var m=mergeRecent(q,related(q,items));S.sg={items:m,active:-1,open:!shut};suggUpdate();
   };
   if(sgCache[key]){show(sgCache[key]);return}
   sgT=setTimeout(function(){
@@ -758,15 +756,17 @@ function suggestSoon(typedInput){
 function focusSearch(){
   var q=$('#q'),n=S.crateQ.length; if(!q) return;
   q.focus();
-  if(n){q.setSelectionRange(n,n);clearTimeout(sgT);suggClose()}
+  if(n){q.setSelectionRange(n,n);suggStop()}
 }
 function commitSearch(text){
   S.crateQ=text;var q=$('#q');if(q){q.value=text;try{q.setSelectionRange(text.length,text.length)}catch(e){}}
-  addRecent(text);suggClose();crateSearchSoon(0);
+  addRecent(text);suggStop();crateSearchSoon(0);
 }
+/* on a touch screen the keyboard goes away after a search, so it doesn't cover the results. With a mouse the cursor stays, ready to type again */
+function searchDone(){var q=$('#q');if(q&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)q.blur()}
 function pickSuggestion(i){
   var it=S.sg.items[i]; if(!it) return;
-  commitSearch(it.type==='song'?(it.text+' '+it.sub):it.text);
+  commitSearch(it.type==='song'?(it.text+' '+it.sub):it.text);searchDone();
 }
 /* ---- Crate search: the app's own library (from Apple Music, with listener counts) blended with Apple's live search, ranked by relevance ---- */
 S.cs={q:'',remote:null,loading:false,fail:false};
@@ -1301,7 +1301,7 @@ function viewSettings(){
   return topbar('Settings')+
    '<div class="cap2">Appearance</div><div class="card" style="padding:12px"><div class="seg">'+seg+'</div><div class="help">System follows your phone. The choice is remembered in this prototype until you reload.</div></div>'+
    '<div class="cap2">Profile</div><div class="card"><button class="crow" data-a="customize"><span style="display:flex;align-items:center;gap:12px">'+ic('brush',20)+'Avatar and banner</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button></div>'+
-   '<div class="cap2">Search</div><div class="card" style="padding:12px"><div class="seg">'+[['off','Off'],['dropdown','Suggestions'],['both','Suggestions + inline']].map(function(o){return '<button data-a="pref:sugg:'+o[0]+'" aria-pressed="'+(PREFS.sugg===o[0])+'">'+o[1]+'</button>'}).join('')+'</div><div class="help">Suggestions shows matching artists and songs as you type. Inline also completes your text in place: press Tab or the right arrow to accept it (desktop keyboards).</div></div><div class="card"><button class="crow" data-a="histclear"><span>Clear Recent Searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+nameLink(S.user)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">'+(S.user.premium?20:12)+' songs</span></div></div>'+
+   '<div class="cap2">Search</div><div class="card"><button class="crow" data-a="histclear"><span>Clear Recent Searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+nameLink(S.user)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">'+(S.user.premium?20:12)+' songs</span></div></div>'+
    '<div style="padding:4px 20px"><button class="pill ghost" style="width:100%" data-a="logout">'+ic('logout',20)+' Log out</button></div>'+
    '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>';
 }
@@ -2288,9 +2288,6 @@ function act(a,p,el,e){
     case 'sug': pickSuggestion(+p[0]);return;
     case 'sugclear': clearRecent();suggClose();return;
     case 'histclear': clearRecent();toast('Recent searches cleared');break;
-    case 'pref':
-      if(p[0]==='sugg')PREFS.sugg=p[1];
-      savePrefs();break;
     case 'cl': S.chartL=p[0];S.chartN=50;break;
     case 'cs': S.chartS=pickMany(S.chartS,p[0]);S.chartN=50;break;
     case 'cg': S.chartG=p[0];S.chartS=[];S.chartN=50;break;
@@ -2451,8 +2448,8 @@ document.addEventListener('keydown',function(e){
   var btn=t.parentNode&&t.parentNode.querySelector('button[data-a]');
   if(btn&&!btn.disabled){e.preventDefault();btn.click()}
 });
-document.addEventListener('focusin',function(e){if(e.target.id==='q')suggestSoon(false)});
-document.addEventListener('focusout',function(e){if(e.target.id==='q')setTimeout(function(){if(document.activeElement!==$('#q'))suggClose()},140)});
+document.addEventListener('focusin',function(e){if(e.target.id==='q')suggestSoon()});
+document.addEventListener('focusout',function(e){if(e.target.id==='q')setTimeout(function(){if(document.activeElement!==$('#q'))suggStop()},140)});
 document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('#sugg'))e.preventDefault()});
 /* with the dropdown open, the first tap on the songs only closes it, so clicking off it doesn't start one. Noted on the press, as the
    box losing focus can close the dropdown before the click comes. Genres, tabs and the player still work right away */
@@ -2463,26 +2460,21 @@ document.addEventListener('click',function(e){
   offSugg=false;
   if(!e.target.closest('#cres')) return;
   e.preventDefault();e.stopPropagation();
-  clearTimeout(sgT);suggClose();$('#q').blur();
+  suggStop();$('#q').blur();
 },true);
 document.addEventListener('keydown',function(e){
   if(!e.target||e.target.id!=='q') return;
   var q=e.target,sg=S.sg,n=sg.items.length;
-  var hasCompletion=q.selectionStart!==q.selectionEnd&&q.selectionEnd===q.value.length;
   if(e.key==='ArrowDown'&&n){e.preventDefault();sg.open=true;sg.active=(sg.active+1)%n;suggUpdate();var el=$('#sg'+sg.active);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
   else if(e.key==='ArrowUp'&&n){e.preventDefault();sg.active=sg.active<=0?n-1:sg.active-1;suggUpdate()}
   else if(e.key==='Enter'){
     e.preventDefault();
-    if(sg.active>=0){pickSuggestion(sg.active)}else{commitSearch(q.value)}
+    if(sg.active>=0){pickSuggestion(sg.active)}else{commitSearch(q.value);searchDone()}
   }
-  else if((e.key==='Tab'||e.key==='ArrowRight')&&hasCompletion){e.preventDefault();commitSearch(q.value)}
-  else if(e.key==='Escape'){
-    if(hasCompletion){q.value=S.crateQ;q.setSelectionRange(q.value.length,q.value.length)}
-    suggClose();
-  }
+  else if(e.key==='Escape'){if(!$('#sugg').hidden)e.preventDefault();suggStop()} // with the dropdown open it only closes that; the browser's own Escape empties the box
 });
 document.addEventListener('input',function(e){
-  if(e.target.id==='q'){S.crateQ=e.target.value;crateSearchSoon(900);suggestSoon(e.inputType&&e.inputType.indexOf('insert')===0);}
+  if(e.target.id==='q'){S.crateQ=e.target.value;crateSearchSoon(900);suggestSoon()}
   if(e.target.id==='newdesc')$('#desccount').textContent=e.target.value.length+'/'+DESC_MAX;
   if(e.target.id==='uname'){
     var g=e.target.value.trim().toLowerCase()==='guestdj'||e.target.value.trim()==='';
