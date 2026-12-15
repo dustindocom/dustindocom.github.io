@@ -32,7 +32,6 @@ STICKER_FRAMES = [
 """,
     """      <div class="sheet__stickers" aria-hidden="true"></div>\n""",
     """      <div class="sheet__stickers" aria-hidden="true"></div>\n""",
-    """      <div class="sheet__stickers" aria-hidden="true"></div>\n""",
 ]
 
 PROJECTS = [
@@ -45,9 +44,6 @@ PROJECTS = [
     dict(slug="three", label="three", color="#7d97b3", title="Project three headline",
          desc="A short description of project three: the problem, your role, and the result. Replace this text with your own.",
          year="2025", role="Role goes here", tools="Tools go here"),
-    dict(slug="misc",  label="misc", color="#9b7b9a", title="Miscellaneous work",
-         desc="Smaller projects, experiments and sketches that do not fit in a full case study.",
-         year="2024", role="Role goes here", tools="Tools go here"),
 ]
 
 # ---------------------------------------------------------------- shared html
@@ -260,9 +256,9 @@ def not_found():
 
 home(); works_index(); project_pages(); contact(); about(); not_found()
 
-# ---------------------------------------------------------------- misc files
+# ---------------------------------------------------------------- other files
 w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
-urls = ["", "works/", "works/one/", "works/dubl/", "works/ee/", "works/misc/", "contact/", "about/"]
+urls = ["", "works/", "works/one/", "works/dubl/", "works/ee/", "contact/", "about/"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>{DOMAIN}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 w("site.webmanifest", '{\n  "name": "Dustin Do",\n  "short_name": "Dustin Do",\n  "start_url": "/",\n  "display": "browser",\n  "background_color": "#ece3da",\n  "theme_color": "#d5b399",\n  "icons": [{"src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml"}]\n}\n')
@@ -322,8 +318,6 @@ art("project-two", "#d3a84f",
     '<rect x="470" y="220" width="660" height="560" rx="28" fill="#fff6dd" opacity=".7"/><rect x="560" y="320" width="300" height="360" fill="#2b1d14" opacity=".85"/><rect x="900" y="320" width="140" height="170" fill="#8fa58f"/><rect x="900" y="520" width="140" height="160" fill="#7d97b3"/>', "Project two")
 art("project-three", "#7d97b3",
     '<path d="M420 760 L800 220 L1180 760 Z" fill="#e8eef5" opacity=".7"/><path d="M590 760 L800 460 L1010 760 Z" fill="#2b1d14" opacity=".85"/><circle cx="1090" cy="300" r="70" fill="#d3a84f"/>', "Project three")
-art("project-misc", "#9b7b9a",
-    '<g fill="#f3e9f2" opacity=".7"><rect x="420" y="260" width="240" height="240" rx="20"/><rect x="700" y="260" width="240" height="240" rx="120"/><rect x="980" y="260" width="200" height="240" rx="20"/></g><g fill="#2b1d14" opacity=".85"><rect x="420" y="540" width="520" height="200" rx="20"/><circle cx="1080" cy="640" r="100"/></g>', "Misc")
 
 w("assets/img/hero.svg", f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
 <title>Hero placeholder</title>
@@ -460,7 +454,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   --step: max(380px, 55svh);                       /* scroll distance per divider */
   position: relative;
   overflow-x: clip;                                  /* dividers are wider than the window (for the tilt); never let that scroll sideways */
-  height: calc(100svh + 4 * var(--step));
+  height: calc(100svh + 3 * var(--step));
   margin-top: calc(-1 * var(--header-h));          /* hero runs under the floating nav */
 }
 /* The stage is trimmed at its bottom edge only (so the dividers never spill onto the footer). Top and sides are
@@ -483,7 +477,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
             mask-composite: intersect;
   }
 }
-.hero__text { position: absolute; left: var(--gutter); bottom: calc(var(--tab-h) + 4 * (var(--lip) + 1px) + 32px); }
+.hero__text { position: absolute; left: var(--gutter); bottom: calc(var(--tab-h) + 3 * (var(--lip) + 1px) + 32px); }
 .hero__text h1 { font-size: clamp(2.6rem, 7vw, 6rem); margin: 0; }
 .hero__text p { margin: .25em 0 0; font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--ink-soft); }
 
@@ -507,12 +501,12 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 48px; background: var(--c); }   /* fills the corner the tilt would lift */
 
-/* tabs: one row across the content width, four equal slots. site.js lowers each tab to
+/* tabs: one row across the content width, three equal slots. site.js lowers each tab to
    the top of its divider, and docks it under the nav once the divider has scrolled up. */
 .tabrail {
   position: absolute; left: 0; right: 0; top: 0; z-index: 20; height: 0;
   max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(3, 1fr);
   pointer-events: none;
 }
 .sheet__tab {
@@ -1039,9 +1033,6 @@ sticker("tab-two",
         f'<text x="50" y="52" font-size="34" {TXT}>2</text>\n')
 sticker("tab-three", '<polygon points="50,9 91,50 50,91 9,50"/>', '<polygon points="50,9 91,50 50,91 9,50" fill="#b7d3a8"/>',
         f'<text x="50" y="62" font-size="34" {TXT}>3</text>\n')
-sticker("tab-misc", '<circle cx="50" cy="50" r="39"/>', '<circle cx="50" cy="50" r="39" fill="#f2e3c6"/>',
-        '<g fill="#2b1d14"><circle cx="37" cy="42" r="5"/><circle cx="63" cy="42" r="5"/></g>\n'
-        '<path d="M31 58 Q50 78 69 58" fill="none" stroke="#2b1d14" stroke-width="5" stroke-linecap="round"/>\n')
 burst = star(60, 60, 56, 41, 14)
 w("assets/img/stickers/sticker-example.svg", f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
 <title>Example sticker for a divider</title>
@@ -1060,7 +1051,7 @@ Edit any file in a plain text editor, save, and refresh the browser.
 FOLDERS
   index.html              Home (hero + scroll-driven binder dividers)
   works/index.html        Works list
-  works/one/index.html    Project pages (also two, three, misc)
+  works/one/index.html    Project pages (also two, three)
   contact/ and about/     Each has an index.html
   assets/js/shell.js      THE SHARED PARTS: head extras, header + nav, footer (edit once, every page updates)
   assets/css/style.css    All colors, sizes, breakpoints (see the top of the file)
@@ -1130,7 +1121,7 @@ STICKERS ON THE TABS
     --sr          tilt, for example 6deg
   In style.css, :root has --sticker-h (the default size) and --tab-overhang (keeps docked tabs
   far enough below the nav that hanging stickers are not hidden by it).
-  The tab's words (one, two, three, misc) stay in the page for screen readers. To show words
+  The tab's words (one, two, three) stay in the page for screen readers. To show words
   instead of a sticker, delete the <img> and remove has-sticker from that button's class.
 
 STICKERS ON THE DIVIDERS

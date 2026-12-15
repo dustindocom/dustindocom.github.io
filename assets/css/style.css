@@ -1,7 +1,7 @@
 /* =====================================================================
    DUSTIN DO: SITE STYLES
    Everything you are likely to edit is in the :root block below.
-   No internet is needed: there are no web fonts, CDNs or frameworks.
+   No internet is needed: the fonts live in assets/fonts/, and there are no CDNs or frameworks.
    ===================================================================== */
 
 :root {
@@ -23,11 +23,21 @@
   --content: 1600px;
   --gutter: clamp(16px, 4vw, 64px);
 
-  /* ---- type (system fonts so it works offline) ----
-     To use your own font: put .woff2 files in assets/fonts/ and add an
-     @font-face rule at the bottom of this file, then put its name first here. */
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ---- type: the MAIN theme ----
+     Used everywhere except the three projects, which have their own themes just below this block.
+     The font files are in assets/fonts/ and are listed at the bottom of this file. To add one, put its .woff2 file
+     there, copy an @font-face line, then use its name here. */
+  --font-display: "Libre Franklin", system-ui, "Segoe UI", sans-serif;   /* headlines */
+  --font-body: "Libre Franklin", system-ui, "Segoe UI", sans-serif;      /* everything else */
+  --font-label: "Courier Prime", "Courier New", monospace;               /* tagline and small labels (breadcrumbs, Year / Role / Tools, Previous / Next) */
+  --head-weight: 800;       /* headline boldness */
+  --head-track: -.03em;     /* headline letter spacing */
+  --head-lead: 1.04;        /* headline line height */
+  --head-size: .95;         /* headline size: 1 = normal, 1.1 = 10% bigger. Evens out fonts that run large or small */
+  --tab-size: .9;           /* the same, for the name on a binder tab */
+  --label-size: .95rem;
+  --label-style: normal;    /* normal or italic */
+  --label-track: -.02em;
 
   --header-h: 70px;         /* height of the floating nav area */
   --tab-h: 50px;            /* height of a binder tab */
@@ -37,6 +47,32 @@
   --lip: 4px;            /* colored edge of each divider when closed */
   --ease: cubic-bezier(.22, .8, .2, 1);
 }
+
+/* ---- type: the PROJECT themes ----
+   Anything inside an element with data-theme="va" (or "dubl", "ee") uses that project's fonts instead of the main ones.
+   It is set on each project's divider and tab in index.html, its row in works/index.html, and <main> on its own page. */
+[data-theme="va"] {         /* Various Artists */
+  --font-display: "Familjen Grotesk", system-ui, "Segoe UI", sans-serif;
+  --font-body: "Familjen Grotesk", system-ui, "Segoe UI", sans-serif;
+  --font-label: "Newsreader", Georgia, serif;
+  --head-weight: 700; --head-track: -.03em; --head-lead: 1.04; --head-size: 1; --tab-size: 1;
+  --label-size: 1.05rem; --label-style: italic; --label-track: normal;
+}
+[data-theme="dubl"] {       /* Dubl Soda */
+  --font-display: "Barlow Condensed", system-ui, "Segoe UI", sans-serif;
+  --font-body: "Barlow", system-ui, "Segoe UI", sans-serif;
+  --font-label: var(--font-body);
+  --head-weight: 600; --head-track: -.01em; --head-lead: .98; --head-size: 1.26; --tab-size: 1.22;
+  --label-size: .9rem; --label-style: normal; --label-track: normal;
+}
+[data-theme="ee"] {         /* Epic Escape */
+  --font-display: "Marcellus", Georgia, serif;
+  --font-body: "Manrope", system-ui, "Segoe UI", sans-serif;
+  --font-label: var(--font-body);
+  --head-weight: 400; --head-track: -.015em; --head-lead: 1.08; --head-size: 1.02; --tab-size: 1;
+  --label-size: .9rem; --label-style: normal; --label-track: normal;
+}
+[data-theme] { font-family: var(--font-body); }
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -54,7 +90,7 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-underline-offset: 0.2em; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 .5em; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: var(--head-weight); line-height: var(--head-lead); letter-spacing: var(--head-track); margin: 0 0 .5em; }
 p { margin: 0 0 1em; max-width: 68ch; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--nav-bg); }
@@ -150,7 +186,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   --step: max(380px, 55svh);                       /* scroll distance per divider */
   position: relative;
   overflow-x: clip;                                  /* dividers are wider than the window (for the tilt); never let that scroll sideways */
-  height: calc(100svh + 4 * var(--step));
+  height: calc(100svh + 3 * var(--step));
   margin-top: calc(-1 * var(--header-h));          /* hero runs under the floating nav */
 }
 /* The stage is trimmed at its bottom edge only (so the dividers never spill onto the footer). Top and sides are
@@ -173,9 +209,9 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
             mask-composite: intersect;
   }
 }*/
-.hero__text { position: absolute; left: var(--gutter); bottom: calc(var(--tab-h) + 4 * (var(--lip) + 1px) + 32px); }
-.hero__text h1 { font-size: clamp(2.6rem, 7vw, 6rem); margin: 0; }
-.hero__text p { margin: .25em 0 0; font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--ink-soft); }
+.hero__text { position: absolute; left: var(--gutter); bottom: calc(var(--tab-h) + 3 * (var(--lip) + 1px) + 32px); }
+.hero__text h1 { font-size: calc(clamp(2.6rem, 7vw, 6rem) * var(--head-size)); margin: 0; }
+.hero__text p { margin: .25em 0 0; font-family: var(--font-label); font-style: var(--label-style); letter-spacing: var(--label-track); font-size: clamp(1.05rem, 2vw, 1.5rem); color: var(--ink-soft); }
 
 /* Each divider is a sheet: a colored edge (with its tab) and its content fixed beneath it.
    The sheets start tucked at the bottom of the window. Scrolling lifts them one pixel per
@@ -198,16 +234,16 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 88px; background: var(--c); }   /* fills the corner the tilt would lift */
 
-/* tabs: one row across the content width, four equal slots. site.js lowers each tab to
+/* tabs: one row across the content width, three equal slots. site.js lowers each tab to
    the top of its divider, and docks it under the nav once the divider has scrolled up. */
 .tabrail {
   position: absolute; left: 0; right: 0; top: 0; height: 0;
   max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter);
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));   /* minmax(0, …) keeps the four slots equal even when a label is long */
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));   /* minmax(0, …) keeps the three slots equal even when a label is long */
   pointer-events: none;
 }
 .sheet__tab {
-  /* z-index ties this tab to its own sheet's level (var(--i) there, var(--col) here — same 1-4 numbering),
+  /* z-index ties this tab to its own sheet's level (var(--i) there, var(--col) here — same 1-3 numbering),
      so it paints above its own sheet (later in the HTML, same level) but below any later sheet, which
      then correctly covers this tab and its sticker wherever they overlap. */
   position: relative; z-index: var(--col); overflow: visible;   /* overflow stays visible so a sticker can hang outside the tab */
@@ -229,7 +265,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .sheet__tab { container-type: inline-size; }
 .sheet__tab h2 {
   margin: 0; padding: 0 4px;
-  font-size: clamp(.5rem, 13cqi, 1.4rem); line-height: 1;
+  font-size: calc(clamp(.5rem, 13cqi, 1.4rem) * var(--tab-size)); line-height: 1.15;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* The tab reaches a few pixels down into its divider's colored edge, so when the tab lifts 3px on hover
@@ -263,12 +299,10 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 #tab3 {  margin-top: 8px; position: absolute;
 }
-#tab4 {  margin-top: 8px; position: absolute;
-}
 /* TEMPORARY: tab stickers hidden so the tab names show. To bring them back, delete this block.
    Tab one's wide "Various Artists" image on desktop is the label itself, so it stays; only its
    phone-size star (under 900px) is hidden. */
-#tab2, #tab3, #tab4 { display: none; }
+#tab2, #tab3 { display: none; }
 @media (max-width: 899.98px) { #tab1 { display: none; } }
 /* Stickers on a divider. Put <img class="sticker"> inside the divider's .sheet__stickers frame. The frame matches the
    content area (the same width on every screen), is never clipped, and tilts with the divider. */
@@ -292,7 +326,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   position: relative;
   max-width: var(--content); margin: 0 auto;
   padding: clamp(20px, 3vw, 28px) var(--gutter);
-  padding-bottom: calc(var(--tab-h) + var(--tab-overhang) + clamp(20px, 6vw, 88px));   /* room for the next divider's tab (and its sticker), which rises over this edge */
+  padding-bottom: calc(var(--tab-h) + var(--tab-overhang) + clamp(16px, 6vw - 40px, 48px));   /* empty space under the content, with room for the next divider's tab, which rises over this edge. 48px sets it on wide windows, 16px on phones (below about -4px the tab covers the content) */
   display: grid; gap: clamp(14px, 3vw, 88px); align-items: center;
 }
 /* paper texture sits on top of the color */
@@ -305,7 +339,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .sheet__figure a { display: block; width: 100%; height: 100%; }
 .sheet__figure .focal { border-radius: inherit; }
 .sheet__copy { position: relative; z-index: 4; }
-.sheet__copy h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+.sheet__copy h2 { font-size: calc(clamp(1.6rem, 3vw, 2.6rem) * var(--head-size)); }
 .sheet_roles { font-size: .9rem; color: var(--ink-soft); margin: -.4em 0 2em; weight: 1000; }
 
 @media (min-width: 900px) {
@@ -343,15 +377,15 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 /* ---------- inner pages ---------- */
 .page { max-width: var(--content); margin: 0 auto; padding: clamp(32px, 6vw, 96px) var(--gutter); }
 .page--narrow { max-width: 900px; }
-.page__head h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); }
+.page__head h1 { font-size: calc(clamp(2.4rem, 6vw, 4.5rem) * var(--head-size)); }
 .page__head p { font-size: 1.15em; color: var(--ink-soft); }
-.crumbs { font-size: .9rem; color: var(--ink-soft); }
-.prose h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin-top: 1.6em; }
+.crumbs { font-family: var(--font-label); font-style: var(--label-style); letter-spacing: var(--label-track); font-size: var(--label-size); color: var(--ink-soft); }
+.prose h2 { font-size: calc(clamp(1.4rem, 2.4vw, 2rem) * var(--head-size)); margin-top: 1.6em; }
 .prose ul { padding-left: 1.2em; }
 
 .work { display: grid; gap: clamp(16px, 3vw, 48px); align-items: center; padding: clamp(24px, 4vw, 56px) 0; border-top: 1px solid rgba(43, 29, 20, .2); }
 .work__figure { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: var(--c); }
-.work__copy h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+.work__copy h2 { font-size: calc(clamp(1.6rem, 3vw, 2.6rem) * var(--head-size)); }
 .work__copy h2 a { text-decoration: none; }
 @media (min-width: 900px) {
   .work { grid-template-columns: 1.6fr 1fr; }
@@ -371,11 +405,11 @@ a.ddlinks { display: inline-block;
 
 .project__hero { margin: 0 0 24px; aspect-ratio: 16 / 9; max-height: 80svh; overflow: hidden; border-radius: 8px; background: var(--c); }
 .project__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 0 0 clamp(24px, 4vw, 56px); padding: 16px 0; border-block: 1px solid rgba(43, 29, 20, .2); }
-.project__meta dt { font-size: .85rem; color: var(--ink-soft); }
+.project__meta dt { font-family: var(--font-label); font-style: var(--label-style); letter-spacing: var(--label-track); font-size: var(--label-size); color: var(--ink-soft); }
 .project__meta dd { margin: 0; font-weight: 600; }
-.project__pager { display: flex; justify-content: space-between; gap: 16px; margin-top: clamp(32px, 6vw, 80px); padding-top: 24px; border-top: 1px solid rgba(43, 29, 20, .2); font: 600 1.4rem var(--font-display); }
+.project__pager { display: flex; justify-content: space-between; gap: 16px; margin-top: clamp(32px, 6vw, 80px); padding-top: 24px; border-top: 1px solid rgba(43, 29, 20, .2); font: var(--head-weight) calc(1.4rem * var(--head-size))/var(--head-lead) var(--font-display); letter-spacing: var(--head-track); }
 .project__pager a { text-decoration: none; display: block; }
-.project__pager span { display: block; font: 400 .85rem var(--font-body); color: var(--ink-soft); }
+.project__pager span { display: block; font: var(--label-style) 400 var(--label-size)/1.5 var(--font-label); letter-spacing: var(--label-track); color: var(--ink-soft); }
 .project__pager a[rel="next"] { text-align: right; }
 
 /* Image + text rows for project pages. Each row sets its own image width with --w:
@@ -393,7 +427,7 @@ a.ddlinks { display: inline-block;
 .split__media { margin: 0; }
 .split__media img { width: 100%; border-radius: 8px; }
 .split__media figcaption { font-size: .85rem; color: var(--ink-soft); margin-top: .6em; }
-.split__text h2, .split__text h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+.split__text h2, .split__text h3 { font-size: calc(clamp(1.4rem, 2.4vw, 2rem) * var(--head-size)); }
 .split__text > :last-child { margin-bottom: 0; }
 .split--top { align-items: start; }
 @media (min-width: 900px) {
@@ -418,8 +452,8 @@ a.ddlinks { display: inline-block;
   padding: clamp(40px, 6vw, 88px) var(--gutter) 32px;
   display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
-.site-footer__name { font: 600 1.6rem var(--font-display); margin: 12px 0 0; }
-.site-footer__heading { font: 600 1rem var(--font-body); margin: 0 0 .8em; opacity: .7; }
+.site-footer__name { font: var(--head-weight) calc(1.6rem * var(--head-size))/var(--head-lead) var(--font-display); letter-spacing: var(--head-track); margin: 12px 0 0; }
+.site-footer__heading { font: 600 1rem var(--font-body); letter-spacing: -.01em; margin: 0 0 .8em; opacity: .7; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin-bottom: .5em; }
 .site-footer__legal {
@@ -454,10 +488,23 @@ a.ddlinks { display: inline-block;
   .hero { position: relative; height: 40vh; } .stack { position: static; } .sheet { position: relative; left: 0; right: 0; padding-inline: 0; transform: none; margin-top: 40px; } .sheet::after { display: none; } .hero { transform: none; } .tabrail { display: none; }
 }
 
-/* ---------- custom font example (remove the comment marks to use) ----------
-@font-face {
-  font-family: "My Font";
-  src: url("../fonts/my-font.woff2") format("woff2");
-  font-weight: 400 700; font-display: swap;
-}
--------------------------------------------------------------------------- */
+/* ---------- fonts ----------
+   The files are in assets/fonts/. A browser only downloads the ones a page actually uses. */
+/* main theme */
+@font-face { font-family: "Libre Franklin"; src: url("../fonts/libre-franklin.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("../fonts/libre-franklin-italic.woff2") format("woff2"); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fonts/courier-prime.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* Various Artists */
+@font-face { font-family: "Familjen Grotesk"; src: url("../fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("../fonts/familjen-grotesk-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../fonts/newsreader-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+/* Dubl Soda */
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+/* Epic Escape */
+@font-face { font-family: "Marcellus"; src: url("../fonts/marcellus.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../fonts/manrope.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }

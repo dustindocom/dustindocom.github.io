@@ -1,0 +1,10 @@
+The fonts in this folder are free to use under the SIL Open Font License 1.1 (https://openfontlicense.org).
+They came from Google Fonts and are trimmed to the Latin alphabet.
+
+Libre Franklin     Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)
+Courier Prime      Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+Familjen Grotesk   Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
+Newsreader         Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+Barlow             Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Marcellus          Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI), with Reserved Font Names "Marcellus"
+Manrope            Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)

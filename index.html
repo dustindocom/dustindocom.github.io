@@ -24,7 +24,7 @@
       </div>
     </section>
     <div class="stack">
-    <article class="sheet" id="sheet-one" style="--c:#8fa58f;--i:1;--col:1;--tilt:0.45deg">
+    <article class="sheet" id="sheet-one" data-theme="va" style="--c:#8fa58f;--i:1;--col:1;--tilt:0.45deg">
       <div class="sheet__stickers" aria-hidden="true">
         <!-- STICKERS ON THIS DIVIDER. Put <img class="sticker"> lines in here. This frame matches the content area and is never clipped.
              --l or --r : distance from the left or right of the content area (use %, so it works on every screen)
@@ -48,7 +48,7 @@
         </div>
       </div>
     </article>
-    <article class="sheet" id="sheet-two" style="--c:#d3a84f;--i:2;--col:2;--tilt:-0.2deg">
+    <article class="sheet" id="sheet-two" data-theme="dubl" style="--c:#d3a84f;--i:2;--col:2;--tilt:-0.2deg">
       <div class="sheet__stickers" aria-hidden="true"></div>
       <div class="sheet__body" id="panel-two">
         <div class="sheet__inner">
@@ -64,7 +64,7 @@
         </div>
       </div>
     </article>
-    <article class="sheet" id="sheet-three" style="--c:#7d97b3;--i:3;--col:3;--tilt:0.6deg">
+    <article class="sheet" id="sheet-three" data-theme="ee" style="--c:#7d97b3;--i:3;--col:3;--tilt:0.6deg">
       <div class="sheet__stickers" aria-hidden="true"></div>
       <div class="sheet__body" id="panel-three">
         <div class="sheet__inner">
@@ -80,45 +80,26 @@
         </div>
       </div>
     </article>
-    <article class="sheet" id="sheet-misc" style="--c:#9b7b9a;--i:4;--col:4;--tilt:-0.35deg">
-      <div class="sheet__stickers" aria-hidden="true"></div>
-      <div class="sheet__body" id="panel-misc">
-        <div class="sheet__inner">
-          <figure class="sheet__figure">
-            <a href="works/misc/"><img class="focal " src="assets/img/project-misc.svg" width="1600" height="1000" alt="Preview of Miscellaneous work" style="--fx:800;--fy:500;--iw:1600;--ih:1000" loading="lazy" decoding="async"></a>
-          </figure>
-          <div class="sheet__copy">
-            <h2>Miscellaneous work</h2>
-            <p>Smaller projects, experiments and sketches that do not fit in a full case study.</p>
-            <a class="button" href="works/misc/">View project</a>
-          </div>
-        </div>
-      </div>
-    </article>
     </div>
     <!-- The tabs live in their own row so they can dock under the nav while the pages scroll beneath.
          STICKER LABELS: each tab holds a sticker <img class="tab-sticker">. Swap the file in src for your own image.
          It is centered on the tab and may hang above and below it. Per-tab tweaks go in that button's style attribute:
          --sticker-h (height, default is 1.7 times the tab height), --sx / --sy (nudge sideways / up and down in px), --sr (tilt). -->
     <div class="tabrail">
-      <button class="sheet__tab has-sticker" type="button" style="--c:#8fa58f;--col:1;--tilt:0.45deg;--sr:-.6deg" aria-expanded="false" aria-controls="panel-one">
+      <button class="sheet__tab has-sticker" type="button" data-theme="va" style="--c:#8fa58f;--col:1;--tilt:0.45deg;--sr:-.6deg" aria-expanded="false" aria-controls="panel-one">
         <span class="sheet__tab-label">Various Artists</span><h2>Various Artists</h2>
         <picture>
           <source media="(min-width: 900px)" srcset="assets/img/stickers/tab-one.png" width="656" height="150">
           <img class="tab-sticker" id="tab1" src="assets/img/stickers/tab-one.svg" width="100" height="100" alt="" draggable="false">
         </picture>
       </button>
-      <button class="sheet__tab has-sticker" type="button" style="--c:#d3a84f;--col:2;--tilt:-0.2deg;--sr:4deg" aria-expanded="false" aria-controls="panel-two">
+      <button class="sheet__tab has-sticker" type="button" data-theme="dubl" style="--c:#d3a84f;--col:2;--tilt:-0.2deg;--sr:4deg" aria-expanded="false" aria-controls="panel-two">
         <span class="sheet__tab-label">Dubl Soda</span><h2>Dubl Soda</h2>
         <img class="tab-sticker" id="tab2" src="assets/img/stickers/tab-two.svg" width="100" height="100" alt="" draggable="false">
       </button>
-      <button class="sheet__tab has-sticker" type="button" style="--c:#7d97b3;--col:3;--tilt:0.6deg;--sr:-3deg" aria-expanded="false" aria-controls="panel-three">
+      <button class="sheet__tab has-sticker" type="button" data-theme="ee" style="--c:#7d97b3;--col:3;--tilt:0.6deg;--sr:-3deg" aria-expanded="false" aria-controls="panel-three">
         <span class="sheet__tab-label">Epic Escape</span><h2>Epic Escape</h2>
         <img class="tab-sticker" id="tab3" src="assets/img/stickers/tab-three.svg" width="100" height="100" alt="" draggable="false">
-      </button>
-      <button class="sheet__tab has-sticker" type="button" style="--c:#9b7b9a;--col:4;--tilt:-0.35deg;--sr:7deg" aria-expanded="false" aria-controls="panel-misc">
-        <span class="sheet__tab-label">Misc.</span><h2>Miscellaneous</h2>
-        <img class="tab-sticker" id="tab4" src="assets/img/stickers/tab-misc.svg" width="100" height="100" alt="" draggable="false">
       </button>
     </div>
   </div>
