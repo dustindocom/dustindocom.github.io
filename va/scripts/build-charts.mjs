@@ -38,6 +38,7 @@ const DISCOVER_REFRESH_DAYS = 7; // Last.fm and ListenBrainz top lists
 const MAX_FOUND = 8000; // discovered artists kept in crawl.json
 const KV_BUDGET = +process.env.KV_BUDGET || 40; // karaoke searches per run
 const ART_CHECK = +process.env.ART_CHECK || 3000; // songs per run whose album's date is checked, 150 to a request
+const ART_RULE = 2; // raise it after changing how the original album is picked: songs given a cover by the old rule are searched again
 const ART_BUDGET = +process.env.ART_BUDGET || 300; // songs per run searched for their original album
 const TRACK_BUDGET = +process.env.TRACK_BUDGET || 3000; // Last.fm song lookups per run
 const ARTIST_TAG_BUDGET = 1000;
@@ -105,7 +106,7 @@ const bigArt = (u = '') => u.replace(/\d+x\d+(bb)?(?=\.)/, '300x300bb');
 const nk = (s = '') => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/\(.*?\)|\[.*?\]/g, '').replace(/\s-\s.*$/, '').replace(/[^a-z0-9]/g, '');
 const primaryArtist = (a = '') => a.split(/\s*(?:,|&|\+|\bfeat\.?|\bft\.?|\bfeaturing\b|\bwith\b|\sx\s)\s*/i)[0];
-const keyOf = (artist, title) => nk(primaryArtist(artist)) + '|' + nk(title);
+export const keyOf = (artist, title) => nk(primaryArtist(artist)) + '|' + nk(title);
 const baseTitle = (t = '') => t.replace(/\s*[(\[].*$/, '').replace(/\s-\s.*$/, '').trim();
 const SEP = /^\s*(,|&|\+|feat\.?|ft\.?|featuring|with|x|and)\s/i;
 const byArtist = (name, seed) => {
@@ -114,7 +115,7 @@ const byArtist = (name, seed) => {
 };
 const JUNK_TRACK = /[(\[-][^)\]]*\b(live|remix|mix|instrumental|karaoke|sped up|slowed|acoustic|demo)\b/i;
 const JUNK_ALBUM = /karaoke|tribute|lullaby|8-?bit|in the style of|\(live\)|\blive (at|from|in)\b/i;
-const COMPILATION = /greatest|hits|best of|collection|essential|anthology|remaster|deluxe|anniversary|\bgold\b|number ones|#1s|platinum|legend|definitive|ultimate/i;
+const COMPILATION = /greatest|hits|best of|collection|essential|anthology|remaster|deluxe|anniversary|\bgold\b|number ones|#1s|platinum|legend|definitive|ultimate|[eé]xitos|lo mejor|colecci[oó]n|antolog[ií]a|\b(serie|las|los) \d+\b|\b\d+ (triunfadoras|canciones|cl[aá]sicos)|grandes (canciones|temas)|sucessos|o melhor/i;
 
 export const usable = (r) => r && r.kind === 'song' && r.trackId && r.previewUrl;
 const clean = (r) => usable(r) && !JUNK_TRACK.test(r.trackName || '') && !JUNK_ALBUM.test(r.collectionName || '');
@@ -230,23 +231,36 @@ const REISSUE = /remaster|deluxe|anniversary|expanded|edition|bonus|reissue|vers
 const SOUNDTRACK = /soundtrack|motion picture|music from|the album$/i;
 const RERECORDED = /taylor.s version|re-?record/i; // a new recording has its own cover
 const OUTTAKE = /[(\[-][^)\]]*\b(takes? \d|early take|outtake|alternate|rehearsal|session|rough|a cappella)\b/i; // on box sets dated like the album itself
+const SPINOFF = /\bremixes\b|\(remix\)|\bremix ep\b|\bdj mix\b|sing-?a-?long|remixes? &|\blive and\b|unplugged|in concert/i; // remix EPs carry the single's date
 const DAY = 864e5;
 const dayOf = (r) => Math.floor(Date.parse(r?.releaseDate || '') / DAY);
-// albums: the collections a song is on, in Apple's order. Returns the one it first came out on.
-export function pickOriginal(albums) {
+const VARIOUS = /^various artists$/i;
+// how many years after the song a film that used it came out; 0 when the song came out on the soundtrack
+const filmLate = (c, y) => (y && SOUNDTRACK.test(c.collectionName || '') ? Math.max(0, yearOf(c) - y) : 0);
+const lastResort = (c, y) => SPINOFF.test(c.collectionName || '') || filmLate(c, y) > 1;
+// albums: the collections a song is on, in Apple's order; y: the song's year, if known. Returns the one it first came out on.
+export function pickOriginal(albums, y = 0) {
   const at = (c) => {
     const n = c.collectionName || '';
     let d = dayOf(c);
-    if (/ - (Single|EP)$/.test(n)) d += 540; // the album a single led up to, if one came within a year and a half
+    if (lastResort(c, y)) d += 365 * 60;
+    else if (filmLate(c, y)) d += 365 * 3;
+    else if (VARIOUS.test(c.artistName || '') && SOUNDTRACK.test(n)) d += 600; // the artist's own album, if one came soon after
+    else if (/ - (Single|EP)$/.test(n)) d += 540; // the album a single led up to, if one came within a year and a half
     else if (REISSUE.test(n)) d += 365; // these keep the original's date, but can have bonus tracks from elsewhere
-    else if (COMPILATION.test(n)) d += 730;
+    else if (COMPILATION.test(n) && !SOUNDTRACK.test(n)) d += 730; // The Greatest Showman is no hits set
     return d;
   };
   return albums.filter((c) => !Number.isNaN(dayOf(c)) && !JUNK_ALBUM.test(c.collectionName || '')
-    && (!/^various artists$/i.test(c.artistName || '') || SOUNDTRACK.test(c.collectionName || '')))
+    && (!VARIOUS.test(c.artistName || '') || SOUNDTRACK.test(c.collectionName || '')))
     .sort((a, b) => at(a) - at(b))[0] || null;
 }
-async function lookupAll(ids) {
+// The same song for artwork: "(Radio Mix)" and the like are no remix, and brackets in a title come and go
+const OWN_MIX = /\s*[(\[](radio|single|album|original|main) (mix|version|edit)[)\]]/i;
+const flat = (t = '') => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const sameSong = (r, s) => clean({ ...r, trackName: (r.trackName || '').replace(OWN_MIX, '') }) && !RERECORDED.test(r.trackName) && !OUTTAKE.test(r.trackName)
+  && nk(primaryArtist(r.artistName)) === nk(primaryArtist(s.a)) && (nk(r.trackName) === nk(s.t) || flat(r.trackName) === flat(s.t));
+export async function lookupAll(ids) {
   const by = new Map();
   for (let i = 0; i < ids.length; i += 150) {
     const d = await itunes(`lookup?country=${COUNTRY}&id=${ids.slice(i, i + 150).join(',')}`);
@@ -269,22 +283,24 @@ export async function originalArt(lib, crawl, check = ART_CHECK, budget = ART_BU
   const due = [...lib.byId.values()].filter((s) => crawl.oa[s.id] === 0).sort(known).slice(0, budget);
   let changed = 0;
   for (let i = 0; i < due.length; i += 10) { // ten searches, then their albums in one request
-    const found = [];
+    const found = [], now = await lookupAll(due.slice(i, i + 10).map((s) => s.id));
     for (const s of due.slice(i, i + 10)) {
-      const k = lib.key(s);
       let on = [];
       for (const a of new Set([s.a, primaryArtist(s.a)])) { // all the names first: the first of Earth, Wind & Fire is no artist
         const d = await itunes(`search?media=music&entity=song&country=${COUNTRY}&limit=100&term=${encodeURIComponent(baseTitle(s.t) + ' ' + a)}`);
-        on = (d.results || []).filter((r) => clean(r) && !RERECORDED.test(r.trackName) && !OUTTAKE.test(r.trackName) && keyOf(r.artistName, r.trackName) === k);
+        on = (d.results || []).filter((r) => sameSong(r, s));
         if (on.length) break;
       }
-      found.push([s, [...new Set(on.map((r) => String(r.collectionId)))]]);
+      if (now.has(s.id)) on.push(now.get(s.id)); // the search can miss the album it's on now
+      // a year from before Apple's first release of the song is a wrong one
+      const first = Math.min(...on.map(yearOf).filter(Boolean));
+      found.push([s, [...new Set(on.map((r) => String(r.collectionId)))], s.y && first < 9999 ? Math.max(s.y, first) : s.y]);
     }
     const by = await lookupAll([...new Set(found.flatMap(([, ids]) => ids))]);
-    for (const [s, ids] of found) {
-      const best = pickOriginal(ids.map((id) => by.get(id)).filter(Boolean));
+    for (const [s, ids, y] of found) {
+      const best = pickOriginal(ids.map((id) => by.get(id)).filter(Boolean), y);
       crawl.oa[s.id] = TODAY;
-      if (!best || !best.artworkUrl100) continue;
+      if (!best || !best.artworkUrl100 || (lastResort(best, y) && !s.oa)) continue; // nothing better than what it has
       Object.assign(s, { art: bigArt(best.artworkUrl100), al: best.collectionId, an: best.collectionName, oa: 1 });
       changed++;
     }
@@ -758,6 +774,10 @@ export async function build() {
     await tagSongs(lib, hot, crawl);
   } else console.warn('LASTFM_KEY not set: no styles, moods, listeners or Last.fm tag charts this run.');
   await countKaraoke(lib, crawl, KV_BUDGET);
+  if (crawl.oaRule !== ART_RULE) {
+    for (const s of lib.byId.values()) if (s.oa) crawl.oa[s.id] = 0;
+    crawl.oaRule = ART_RULE;
+  }
   await originalArt(lib, crawl).catch((e) => console.warn('Original artwork stopped:', e.message));
 
   for (const [k, day] of Object.entries(crawl.miss)) if (TODAY - day >= RECRAWL_DAYS) delete crawl.miss[k];

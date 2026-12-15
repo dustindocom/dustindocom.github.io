@@ -101,7 +101,7 @@ var SAMPLE=RAW.map(function(r,i){return {id:'p'+i,g:r[0],t:r[1],a:r[2],tone:TONE
 var SONGS=SAMPLE.slice(),CAT={},CHARTS={all:[],updated:null,live:false};
 SAMPLE.forEach(function(x){CAT[x.id]=x});
 /* songs on the starter MixTapes; previews are looked up on first play, like any saved song */
-VASeed.SONGS.forEach(function(s){if(!CAT[s.id])CAT[s.id]={id:s.id,t:s.t,a:s.a,g:s.g,art:s.art,tone:TONE_G[s.g]||'graphite',prev:'',url:''}});
+VASeed.SONGS.forEach(function(s){if(!CAT[s.id])CAT[s.id]={id:s.id,t:s.t,a:s.a,g:s.g,art:s.art,tone:TONE_G[s.g]||'graphite',prev:'',url:'',al:s.al||0,an:s.an||'',oa:s.al?1:0}});
 var SB=function(id){return CAT[id]};
 var sart=function(x){return x&&x.art?"background:url('"+x.art+"') center/cover no-repeat,"+art(x.tone||'graphite').slice(11):art(x?x.tone:'graphite')};
  
@@ -911,19 +911,19 @@ function artistRow(s){
   return '<div class="row arow"><button class="rmain" data-a="artist:'+s.id+'" aria-label="'+esc(s.a)+', artist page"><div class="art" style="'+sart(s)+'"></div>'+
     '<div class="tx"><div class="ti ell" title="'+esc(s.a)+'">'+esc(s.a)+'</div><div class="su ell">Top tracks and albums</div></div><span class="go">'+ic('back',18)+'</span></button></div>';
 }
-/* The library gives songs the artwork of the album they first came out on (oa, set by build-charts.mjs). The same song under another Apple id,
-   from a MixTape or a search, gets it too, with that album's id and name */
+/* The library gives songs the artwork of the album they first came out on (oa, set by build-charts.mjs), and so do the starter MixTapes
+   for songs the library doesn't have. The same song under another Apple id, from a MixTape or a search, gets it too, with that album's id and name */
 var ORIG={v:'',by:{}};
 function original(x){
   var v=SONGS.length+'|'+!!CHARTS.full;
-  if(ORIG.v!==v){ORIG={v:v,by:{}};SONGS.forEach(function(s){if(s.oa)ORIG.by[songKey(s)]=s})}
+  if(ORIG.v!==v){ORIG={v:v,by:{}};VASeed.SONGS.concat(SONGS).forEach(function(s){if(s.oa||(s.o==null&&s.al))ORIG.by[songKey(s)]=s})}
   var s=!x.oa&&x.o==null&&ORIG.by[songKey(x)];
   if(s){x.art=s.art;x.al=s.al;x.an=s.an;x.oa=1}
   return x;
 }
 function originals(){Object.keys(CAT).forEach(function(id){original(CAT[id])})}
 /* songs from Apple join CAT; ones the library already has keep the library's copy. Returns the copies in use */
-function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;if(!c.oa){c.al=x.al;c.an=x.an}return c}x.tone=TONE_G[x.g]||'graphite';return CAT[x.id]=original(x)})}
+function keepSongs(items){return items.map(function(x){var c=CAT[x.id];if(c&&c.o!=null){c.aid=x.aid;if(!c.oa){c.al=x.al;c.an=x.an}return c}x.tone=TONE_G[x.g]||'graphite';if(c&&c.oa&&!x.oa){x.art=c.art;x.al=c.al;x.an=c.an;x.oa=1}return CAT[x.id]=original(x)})}
 var searchT=null;
 function crateUpdate(){var n=$('#cres');if(n){n.innerHTML=crateResults();waves()}}
 function crateSearchSoon(ms){
