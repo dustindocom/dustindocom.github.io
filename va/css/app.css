@@ -215,6 +215,14 @@ label.l2{display:block;font-size:var(--t13);font-weight:600;margin:16px 0 6px}
 .err{font-size:var(--t13);color:var(--danger);margin-top:8px;min-height:18px}
 .empty{padding:36px 28px;text-align:center;color:var(--muted);font-size:var(--t14);line-height:1.5}
 .empty b{display:block;color:var(--text);font-size:var(--t16);margin-bottom:4px}
+/* the credit that ends the Me page: after a long list, or just above the player when there's little on the page.
+   Hidden while a long list still has more to load, so it only shows at the real end */
+.me{display:flex;flex-direction:column;min-height:100%}
+.credit{margin:auto 0 0;padding:97px 20px 6px;text-align:center;font-size:var(--t12);color:var(--muted)}
+.morew~.credit{display:none}
+.credit a{position:relative;color:inherit;text-decoration:none;padding:10px 0}
+.credit a:active{text-decoration:underline;text-underline-offset:2px}
+@media (hover:hover){.credit a:hover{text-decoration:underline;text-underline-offset:2px}}
 
 .amb{display:inline-block;padding:5px;margin-bottom:6px}
 .amb img{display:block;width:141px;height:41px}

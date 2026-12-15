@@ -980,9 +980,10 @@ function viewMe(){
   }
   var tab=function(k,label,n){return '<button data-a="metab:'+k+'" aria-pressed="'+(S.meTab===k)+'">'+label+'<span>'+n+'</span></button>'};
   var bn=BANNERS[S.banner]();
-  return '<div class="banner" style="'+bn+'"><div class="blogo'+(bannerDark(bn)?'':' dark')+'">'+logoBtn()+'</div><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
+  return '<div class="me"><div class="banner" style="'+bn+'"><div class="blogo'+(bannerDark(bn)?'':' dark')+'">'+logoBtn()+'</div><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',29)+'</button><div class="bavatar" style="'+meAv()+'"></div></div>'+
    '<div class="mhead"><h1>'+nameLink(S.user)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · liked and pinned MixTapes follow DJDustin':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to '+(S.user.premium?20:12)+' songs per MixTape')+'</p></div>'+
-   '<div style="padding:16px 20px 0"><div class="seg two">'+tab('tapes','My MixTapes',mt.length)+tab('ltapes','Liked MixTapes',likedOthers().length)+tab('liked','Liked music',Object.keys(S.liked).length)+'</div></div>'+body;
+   '<div style="padding:16px 20px 0"><div class="seg two">'+tab('tapes','My MixTapes',mt.length)+tab('ltapes','Liked MixTapes',likedOthers().length)+tab('liked','Liked music',Object.keys(S.liked).length)+'</div></div>'+body+
+   '<p class="credit">Created by <a href="https://dustindo.com/" target="_blank" rel="noopener" ontouchstart="">Dustin Do<span class="sr"> (opens in a new tab)</span></a>.</p></div>'; // ontouchstart: iPhones show :active only with it
 }
  
 /* the cover picker needs your own MixTape and at least two different artworks to choose from */
