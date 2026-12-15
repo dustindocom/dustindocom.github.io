@@ -330,12 +330,12 @@ function tapesWith(s){
 }
 var nTapes=function(n,more){return n+(more?' more':'')+' MixTape'+(n===1?'':'s')};
 /* the tag that says how many MixTapes a song is in and opens them; null when there are none. On a MixTape's own page it counts the others.
-   short: icon and number only. btn: a real button, for where it isn't inside another one */
-function tapeTag(s,short,btn){
+   short: icon and number only */
+function tapeTag(s,short){
   var e=tapeIndex().get(songKey(s)),here=hereTape();if(!e) return null;
   var more=e.tapes.some(function(t){return t.id===here}),n=e.tapes.length-more;if(!n) return null;
-  var label=nTapes(n,more),g=btn?'button':'span';
-  return {label:label,more:more,html:'<'+g+' class="intp'+(btn?' btn0':'')+'"'+(short?' data-sh':'')+' data-a="intapes:'+s.id+'" title="'+(short?'In '+label:(n===1?'Go to the MixTape':'Show the MixTapes')+' with this song')+'">'+ic('tape',15)+(short?(more?'+':'')+n:label)+'</'+g+'>'};
+  var label=nTapes(n,more);
+  return {label:label,more:more,n:n,html:'<span class="intp"'+(short?' data-sh':'')+' data-a="intapes:'+s.id+'" title="'+(short?'In '+label:(n===1?'Go to the MixTape':'Show the MixTapes')+' with this song')+'">'+ic('tape',15)+(short?(more?'+':'')+n:label)+'</span>'};
 }
 /* each song once, under the id most of its MixTapes use */
 function mostMixed(){
@@ -398,9 +398,10 @@ function tapeTags(t){
   var gs=Object.keys(n).sort(function(a,b){return (b===t.genre)-(a===t.genre)||n[b]-n[a]});
   return gs.map(function(k){return ['g',k]});
 }
-function tagRow(tags,style){
+/* line: keeps them on one line that scrolls sideways. It's the song's id, so the next song's tags start from the left */
+function tagRow(tags,style,line){
   if(!tags.length) return '';
-  return '<div class="tags" role="list" aria-label="Tags"'+(style?' style="'+style+'"':'')+'>'+tags.map(function(tg){
+  return '<div class="tags'+(line?' hs" data-rev="'+line:'')+'" role="list" aria-label="Tags"'+(style?' style="'+style+'"':'')+'>'+tags.map(function(tg){
     return '<button class="tag" role="listitem" data-a="tagview:'+tg[0]+':'+tg[1]+'">'+esc(tagLabel(tg[0],tg[1]))+'</button>'}).join('')+'</div>';
 }
 function songHas(x,kind,k){return kind==='g'?x.g===k:hasStyle(x,k)}
@@ -1490,64 +1491,70 @@ function xwFrame(ms){
 }
 
 /* ---------- opening splash: the full logo over a loader a fifth of its width ----------
-   The loader is a flat line that starts to roll from the left, then gets faster, more jagged and more random as the app loads; at 100% some sections hit full height while the ones between keep moving.
+   The loader is a flat line that starts to roll from the left, then gets faster, more jagged and more random as the app loads. From VFROM on, the line bends into the V^ of the logo, and at VTO it's all there. It stays jagged and keeps moving to the end.
    step(x) adds a finished loading step's share; they come to .9, and finish() does the rest. Between steps the line creeps toward the next one, so it never looks stuck. */
 var SPLOGO='<svg viewBox="11 14 477 177" fill="var(--accent)" role="img" aria-label="Various Artists by DD"><g><polygon points="274.14 62.35 264.6 85.6 251.91 62.35 243.85 62.35 261.53 96.84 267.33 96.84 281.99 62.35 274.14 62.35"/><path d="M292.33,88.58h12.89l3.4,8.26h7.9l-14.66-34.49h-5.96l-14.66,34.49h7.68l3.4-8.26ZM298.81,72.5l4.17,10.34h-8.39l4.22-10.34Z"/><path d="M329.5,83.5h3.42l9.27,13.34h8.71l-10.1-14.3c4.02-1.43,6.4-4.96,6.4-9.59,0-5.13-3.11-10.6-11.83-10.6h-13.67v34.49h7.81v-13.34ZM329.5,68.21h4.75c3.48,0,5.25,1.62,5.25,4.8s-1.77,4.69-5.25,4.69h-4.75v-9.49Z"/><rect x="357.41" y="62.35" width="7.81" height="34.49"/><path d="M390.95,61.4c-10.69,0-18.75,7.82-18.75,18.19s8.06,18.19,18.75,18.19,18.58-7.82,18.58-18.19-7.99-18.19-18.58-18.19ZM390.95,91.38c-6.34,0-10.61-4.73-10.61-11.78s4.26-11.78,10.61-11.78,10.44,4.73,10.44,11.78-4.2,11.78-10.44,11.78Z"/><path d="M430.24,97.79c10.07,0,15.85-6.16,15.85-16.91v-18.53h-7.64v18.31c0,6.82-2.72,10.27-8.1,10.27s-8.1-3.46-8.1-10.27v-18.31h-7.92v18.53c0,10.59,5.95,16.91,15.91,16.91Z"/><path d="M466.24,91.49c-4.44,0-7.88-2.38-9.98-4.38l-.59-.57-1.88,6.45.24.21c1.83,1.61,5.86,4.31,12.22,4.31,5.87,0,12.72-2.83,12.72-10.83,0-6.06-3.45-9.51-11.54-11.54-4.72-1.15-5.37-2.65-5.37-4.09,0-2.13,1.73-3.35,4.75-3.35s6.33,1.46,8.37,2.82l.56.37,1.75-5.72-.27-.21c-2.75-2.13-6.62-3.4-10.35-3.4-7.21,0-12.05,3.99-12.05,9.93,0,5.47,3.43,9.09,10.2,10.75,5.62,1.38,6.65,2.8,6.65,5.1,0,2.51-2.13,4.13-5.42,4.13Z"/><g><path d="M295.78,110.3l-13.79,32.45h7.22l3.2-7.77h12.13l3.2,7.77h7.43l-13.79-32.45h-5.61ZM294.53,129.58l3.97-9.73,3.93,9.73h-7.9Z"/><path d="M344.03,120.28c0-4.82-2.92-9.98-11.13-9.98h-12.86v32.45h7.35v-12.55h3.22l8.72,12.55h8.19l-9.5-13.45c3.78-1.35,6.02-4.67,6.02-9.02ZM331.85,124.74h-4.47v-8.93h4.47c3.28,0,4.94,1.52,4.94,4.52s-1.66,4.41-4.94,4.41Z"/><polygon points="348.44 116.23 359.1 116.23 359.1 142.75 366.44 142.75 366.44 116.23 377.1 116.23 377.1 110.3 348.44 110.3 348.44 116.23"/><rect x="383.35" y="110.3" width="7.35" height="32.45"/><path d="M410.72,122.34c-4.44-1.08-5.05-2.49-5.05-3.85,0-2,1.63-3.15,4.47-3.15s5.96,1.37,7.88,2.65l.53.35,1.64-5.38-.26-.2c-2.58-2-6.22-3.2-9.74-3.2-6.78,0-11.34,3.76-11.34,9.35,0,5.15,3.23,8.55,9.6,10.12,5.29,1.3,6.26,2.63,6.26,4.79,0,2.36-2,3.89-5.1,3.89-4.17,0-7.41-2.24-9.39-4.12l-.56-.53-1.77,6.07.23.2c1.72,1.51,5.51,4.06,11.5,4.06,5.52,0,11.97-2.67,11.97-10.19,0-5.7-3.25-8.95-10.86-10.85Z"/><polygon points="424.05 116.23 434.71 116.23 434.71 142.75 442.05 142.75 442.05 116.23 452.71 116.23 452.71 110.3 424.05 110.3 424.05 116.23"/><path d="M468.1,122.34c-4.44-1.08-5.05-2.49-5.05-3.85,0-2,1.63-3.15,4.47-3.15s5.96,1.37,7.88,2.65l.53.35,1.64-5.38-.26-.2c-2.58-2-6.22-3.2-9.74-3.2-6.78,0-11.34,3.76-11.34,9.35,0,5.15,3.23,8.55,9.6,10.12,5.29,1.3,6.26,2.63,6.26,4.79,0,2.36-2,3.89-5.1,3.89-4.17,0-7.41-2.24-9.39-4.12l-.56-.53-1.77,6.07.23.2c1.72,1.51,5.51,4.06,11.5,4.06,5.52,0,11.97-2.67,11.97-10.19,0-5.7-3.25-8.95-10.86-10.85Z"/></g></g><g><path d="M396.21,158.35c.41.67.61,1.43.61,2.26,0,.78-.2,1.51-.61,2.17s-.97,1.19-1.69,1.57c.85.29,1.55.82,2.11,1.58.56.77.84,1.62.84,2.54,0,.83-.21,1.6-.62,2.3-.42.7-.97,1.25-1.66,1.63-.35.19-.74.34-1.18.43s-1.01.14-1.73.14h-7.01v-16.7h6.67c1.06,0,1.9.16,2.52.48.75.38,1.33.91,1.74,1.58ZM395.46,162.41c.34-.54.5-1.14.5-1.8,0-.74-.19-1.38-.58-1.93-.38-.55-.87-.96-1.46-1.21-.45-.19-1.2-.29-2.26-.29h-5.52v6.86h5.95c.83,0,1.5-.13,1.99-.38.58-.29,1.03-.7,1.37-1.25ZM396.08,170.41c.35-.58.53-1.22.53-1.91s-.18-1.37-.55-1.96c-.37-.58-.86-1.02-1.49-1.31-.48-.22-1.13-.34-1.94-.34h-6.48v7.22h6.17c.61,0,1.09-.03,1.44-.1s.66-.16.91-.29c.59-.3,1.06-.75,1.42-1.33Z"/><path d="M402.97,156.29l5.93,8.93,5.88-8.93h1.06l-6.5,9.86v6.84h-.89v-6.84l-6.53-9.86h1.06Z"/><path d="M438.39,172.99v-16.7h6.22c1.22,0,2.34.3,3.37.91,1.03.61,1.85,1.43,2.46,2.46.61,1.03.91,2.16.91,3.37v3.22c0,1.22-.3,2.34-.91,3.37-.61,1.03-1.43,1.85-2.46,2.46-1.03.61-2.16.91-3.37.91h-6.22Z"/><path d="M456.14,172.99v-16.7h6.22c1.22,0,2.34.3,3.37.91,1.03.61,1.85,1.43,2.46,2.46.61,1.03.91,2.16.91,3.37v3.22c0,1.22-.3,2.34-.91,3.37-.61,1.03-1.43,1.85-2.46,2.46-1.03.61-2.16.91-3.37.91h-6.22Z"/></g><path d="M60.72,145.53h47.82L184.03,14.78h-12.7l-69.15,119.74L58.89,59.53H11.07l49.65,86ZM89.74,134.02h-16.97l-36.95-64h16.97l36.95,64Z"/><path d="M219.32,59.53h-47.77l-75.49,130.74h12.7l69.15-119.74,43.29,75h47.77l-49.65-86ZM190.34,71.03h16.97l36.95,64h-16.97l-36.95-64Z"/><path d="M177.79,102.8c-10.68,0-19.33,8.65-19.33,19.33s8.65,19.33,19.33,19.33,19.33-8.65,19.33-19.33-8.65-19.33-19.33-19.33ZM177.79,128.66c-3.61,0-6.53-2.92-6.53-6.53s2.92-6.53,6.53-6.53,6.53,2.92,6.53,6.53-2.92,6.53-6.53,6.53Z"/></svg>';
-/* the waveform: p is how far along it is (0 flat, 1 done), peak how far it is into the last rise, now the time on its own clock (waveClock) */
+/* the waveform: p is how far along it is, from 0 to 1, and now the time on its own clock (waveClock).
+   These say where along the way things happen (.5 is halfway): by AWAKE the whole line is moving, it's a smooth wave until SMOOTH and all jagged peaks by JAGGED,
+   and the V^ starts to form at VFROM and is done at VTO. Before VFROM there's no sign of it, and from VTO on it holds, still jagged and moving. It's meant to be easy to miss, so it comes near the end and doesn't hold */
+var AWAKE=.05,SMOOTH=.065,JAGGED=.345,VFROM=.84,VTO=1;
+function vPart(p){return Math.max(0,Math.min(1,(p-VFROM)/(VTO-VFROM)))}
 var STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-function wavePath(p,peak,now){
-  var N=32,SUB=4,TALL=11; // peaks, points drawn per peak, full height (the sharp tips reach a little past it)
+function wavePath(p,now){
+  var SUB=4,TALL=11,BANDS=32,MORE=1.6,CUP=.8; // points drawn per peak, full height, peaks at the start, how many more by the end (1 is twice as many), how far the line bends into the V^
   function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
   function noise(i,k){var n=Math.sin(i*127.1+k*311.7)*43758.5453;return n-Math.floor(n)}
-  /* a rolling wave at first; the jagged peaks take over as p grows */
-  var t=STILL?0:now,chaos=Math.max(ease((p-.36)/.56),peak),h=[],pts='M2 16H5',i,j;
-  var low=.1+.1*p*p+.04*peak; // the smallest a peak gets: a tenth of full height, a fifth once the line is full (the .04 makes up for most of the shrinking below)
-  for(i=0;i<N;i++){
+  /* the V^ from the logo: 1 at the bottom of the V, -1 at the top of the ^, 0 at both ends */
+  function cup(x){return x<.27?x/.27:x<.73?(.5-x)/.23:(x-1)/.27}
+  /* it wakes up as a smooth rolling wave, then turns into jagged peaks (chaos). Later the line bends into the V^ while more peaks come in (bend), and the peaks favor it too (lean) */
+  var t=STILL?0:now,v=vPart(p),chaos=ease((p-SMOOTH)/(JAGGED-SMOOTH)),lean=ease(v*1.5),bend=ease(v);
+  var bands=BANDS*(1+MORE*bend),low=.1+.1*Math.min(1,p/JAGGED),pts='M2 16H5',j,end=Math.ceil(bands/2*SUB);
+  /* how far the tip of peak i is from the middle, 1 being full height down. Counted from the center, so new ones come in at both ends */
+  function tip(i){
     var k=Math.floor(t/110),f=t/110-k,r=low+(1-low)*(noise(i,k)*(1-f)+noise(i,k+1)*f);
-    /* in sevenths: the 2nd, 4th and 6th rise to full height at the end, the 1st, 3rd, 5th and 7th stay lower and keep moving */
-    r=Math.floor(i*7/N)%2?r+(1-r)*peak:r*(1-.3*peak);
-    h.push((i%2?1:-1)*r);
+    var d=i&1?1:-1,c=cup(Math.max(0,Math.min(1,.5+(i+.5)/bands))),mid=CUP*bend*c,along=d*c;
+    /* peaks that go along with the shape get longer toward its two points; of the others, a few still reach half height */
+    var to=along>0?mid+d*(.25+.5*along)*(.5+.5*r):mid+(d*.55-mid)*Math.pow(r,1.5);
+    return d*r*(1-lean)+to*lean;
   }
-  for(j=1;j<N*SUB;j++){
-    var u=j/SUB,x=u/N,q=Math.floor(u-.5),g=u-.5-q; // between peaks q and q+1
-    var zig=q<0?h[0]*u*2:q>N-2?h[N-1]*(N-u)*2:h[q]*(1-g)+h[q+1]*g;
+  for(j=1-end;j<end;j++){
+    var u=j/SUB,x=.5+u/bands,q=Math.floor(u-.5),g=u-.5-q; // between peaks q and q+1
+    var zig=(tip(q)*(1-g)+tip(q+1)*g)*Math.min(1,2*x*bands,2*(1-x)*bands);
     var wave=.62*Math.sin(x*Math.PI*6-t*.008)*Math.min(1,x*6,(1-x)*6); // tapers into the flat ends
-    var on=ease((p*2.4-x)/.5); // the line wakes up from the left
+    var on=ease((p/AWAKE*1.5-x)/.5); // the line wakes up from the left
     pts+='L'+(5+50*x).toFixed(3)+' '+(16+TALL*on*(wave*(1-chaos)+zig*chaos)).toFixed(2);
   }
   return pts+'L55 16H58';
 }
-/* draws the waveform on a clock of its own that runs faster as it fills: normal speed while it rolls, 1.44 times that when it's full and
-   1.92 times in the last rise. Adding the time up frame by frame keeps the line from jumping when the speed changes */
+/* draws the waveform on a clock of its own that runs faster as the V^ forms: normal speed until then, almost twice that at the end.
+   Adding the time up frame by frame keeps the line from jumping when the speed changes */
 function waveClock(){
   var t=0,last=0;
-  return function(p,peak,now){
-    t=last?t+Math.max(0,Math.min(60,now-last))*(1+.44*p*p+.48*peak):now; last=now;
-    return wavePath(p,peak,t);
+  return function(p,now){
+    t=last?t+Math.max(0,Math.min(60,now-last))*(1+.92*Math.pow(vPart(p),3)):now; last=now;
+    return wavePath(p,t);
   };
 }
 var WAVE='<svg class="wave" viewBox="0 0 60 32" aria-hidden="true"><path d="M2 16H58"/></svg>';
 function viewSplash(){return '<div class="splash"><div class="spl" role="status" aria-label="Loading">'+SPLOGO+WAVE+'</div></div>'}
 var Splash=(function(){
-  var FILL=1000,RISE=180,HOLD=320; // ms: fastest a full line can fill, the last rise, how long the finished waveform shows
+  var LENGTH=3600; // ms: the shortest the splash can be. Loading sets the pace when it takes longer
   var p=0,goal=.2,last=0,end=null,wave=waveClock();
   function draw(now){
     var path=$('.spl .wave path'); if(!path&&last) return; // the app is showing
-    var dt=last?Math.min(60,now-last):0,peak=0;last=now;
-    if(end){
-      p=Math.min(1,end.p+(now-end.t)/FILL);
-      peak=Math.max(0,Math.min(1,(now-end.t-(1-end.p)*FILL)/RISE));
-    }else p+=Math.min(dt/FILL,(goal-p)*dt/500);
-    if(path) path.setAttribute('d',wave(p,peak,now));
+    var dt=last?Math.min(60,now-last):0;last=now;
+    if(end) p=Math.min(1,end.p+(now-end.t)/LENGTH);
+    else p+=Math.min(dt/LENGTH,(goal-p)*dt/500);
+    if(path) path.setAttribute('d',wave(p,now));
     requestAnimationFrame(draw);
   }
   return {
     start:function(){requestAnimationFrame(draw)},
     step:function(x){goal+=x},
-    /* fills what's left, shows the finished waveform, then resolves. On a timer, because a hidden tab draws no frames */
+    /* plays what's left, then resolves. On a timer, because a hidden tab draws no frames */
     finish:function(){return new Promise(function(ok){
       end={p:p,t:performance.now()};
-      setTimeout(ok,document.hidden?0:(1-p)*FILL+RISE+HOLD);
+      setTimeout(ok,document.hidden?0:(1-p)*LENGTH);
     })}
   };
 })();
@@ -1555,7 +1562,7 @@ var Splash=(function(){
    The list ends in the same waveform. When it comes into view above the player bar it plays once, then the next ones are added
    under those already there, without redrawing them. They are already on the device, so TIME is only there for the animation. */
 var More=(function(){
-  var TIME=600,RISE=120,next=null,eye=null,busy=null;
+  var TIME=720,next=null,eye=null,busy=null;
   /* the first n of a list, with the waveform after them if there are more. grow(n) remembers how many are showing; grid is the class
      of a box to put them in, which the waveform stays out of */
   function list(all,n,step,html,grow,grid){
@@ -1569,8 +1576,7 @@ var More=(function(){
     var t0=performance.now(),path=el.querySelector('path'),wave=waveClock();
     (function draw(now){
       if(busy!==el||!el.isConnected) return;
-      var t=Math.max(0,now-t0);
-      path.setAttribute('d',wave(Math.min(1,t/TIME),Math.max(0,Math.min(1,(t-TIME)/RISE)),now));
+      path.setAttribute('d',wave(Math.max(0,Math.min(1,(now-t0)/TIME)),now));
       requestAnimationFrame(draw);
     })(t0);
     setTimeout(function(){
@@ -1582,7 +1588,7 @@ var More=(function(){
       if(!r.more){eye.disconnect();el.remove();return}
       path.setAttribute('d','M2 16H58');
       watch(); // look again, in case it's still in view
-    },TIME+RISE);
+    },TIME);
   }
   /* after every redraw: keep an eye on the waveform at the end of the list, if there is one */
   function watch(){
@@ -1601,7 +1607,7 @@ var Wait=(function(){
     var ps=document.querySelectorAll('.waitw path'); if(!ps.length){on=false;return}
     if(now-last>400)t0=now; // a new wait; a redraw in the middle of one carries on from where it was
     last=now;
-    var d=wave(.95*(1-Math.exp((t0-now)/600)),0,now);
+    var d=wave(1-Math.exp((t0-now)/700),now);
     ps.forEach(function(p){p.setAttribute('d',d)});
     requestAnimationFrame(draw);
   }
@@ -1739,13 +1745,22 @@ function fromHtml(){
   var kind='Playing from'+(f.l?' '+f.l:'');
   return '<button class="btn0 pfrom" data-a="from" title="'+esc(f.n)+'" aria-label="'+esc(kind+' '+f.n+(f.at?', song '+f.at:''))+'. Open it"><div class="k">'+kind+'</div><div class="n"><span class="ell">'+esc(f.n)+'</span>'+(f.at?'<span class="at">'+f.at+'</span>':'')+'</div></button>';
 }
+/* what a song's ⋯ menu does, in the open above the full player's controls, so the player has no ⋯ of its own. Like is the heart by the title */
+function playerActs(s){
+  var tn=tapeTag(s);
+  var b=function(a,icon,label,name){return '<button class="btn0" data-a="'+a+':'+s.id+'" aria-label="'+name+'" title="'+name+'"><span class="i">'+icon+'</span>'+label+'</button>'};
+  return tagRow(songTags(s),'',s.id)+'<div class="pacts" role="group" aria-label="Song options">'+
+   b('add',ic('plus',24),'Add','Add to MixTape')+
+   (onApple(s)?b('artist',ic('user',24),'Artist','Go to artist')+b('albumof',ic('note',24),'Album','Go to album'):'')+
+   (tn?b('intapes',ic('tape',24)+'<b>'+(tn.more?'+':'')+tn.n+'</b>',tn.n===1?'MixTape':'MixTapes',(tn.n===1?'Go to':'Show')+' the '+tn.label+' with this song'):'')+'</div>';
+}
 function playerHtml(){
   if(!S.sheet||S.sheet.type!=='player') return '';
   var s=curSong(); if(!s) return '';
-  var liked=!!S.liked[s.id], el=S.prog*30, tn=tapeTag(s,0,1);
-  return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button>'+fromHtml()+'<button class="ib" data-a="more:'+s.id+':" aria-label="More options">'+DOTS+'</button></div>'+
+  var liked=!!S.liked[s.id], el=S.prog*30;
+  return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button>'+fromHtml()+'<span class="ib"></span></div>'+
    '<div class="big" title="'+esc(s.t)+'" style="'+sartBig(s)+'"></div>'+
-   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+(tn?tn.html:'')+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+
+   '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+playerActs(s)+
    '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
    '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
@@ -1778,6 +1793,7 @@ function render(opts){
   screen.className=(nonav?'nonav':'');
   if(html!==null) screen.innerHTML=html;
   screen.scrollTop=(sig===lastSig||opts.keep)?(scrolls[sig]||0):(scrolls[sig]||0);
+  if(S.toTop){S.toTop=false;screen.scrollTop=0}
   if(S.toHit){S.toHit=false;var hr=screen.querySelector('.row.hit')||screen.querySelector('.row.on');if(hr)hr.scrollIntoView({block:'nearest'})}
   screen.classList.toggle('scrolled',screen.scrollTop>4);
   lastSig=sig;
@@ -2108,7 +2124,7 @@ function act(a,p,el,e){
     case 'toasttape':
       if(a==='toasttape'){e.preventDefault();$('#toast').innerHTML='';S._undo=null}
     /* falls through */
-    case 'tape': var ht=tapeBy(p[0]);if(ht)hydrate(ht.songs);go(p[1]?{type:'tape',id:p[0],hit:p[1]}:{type:'tape',id:p[0]});if(p[1])S.toHit=true;break;
+    case 'tape': var ht=tapeBy(p[0]);if(ht)hydrate(ht.songs);go(p[1]?{type:'tape',id:p[0],hit:p[1]}:{type:'tape',id:p[0]});if(p[1])S[a==='toasttape'?'toHit':'toTop']=true;break; // a song just added is scrolled to; from a song's MixTapes, it opens at the top
     case 'dj': go({type:'dj',id:p[0]});break;
     case 'artist': go({type:'artist',id:p[0]});loadArtist(p[0]);break;
     case 'album': go({type:'album',id:p[0]});loadAlbum(p[0]);break;

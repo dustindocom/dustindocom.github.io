@@ -151,7 +151,6 @@ button.alink{display:block;max-width:100%;font:inherit;color:inherit;text-align:
 .row .sut>.ell{padding-bottom:6px;margin-bottom:-6px}
 .intp{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 8px;margin:-7px 0;color:var(--hi);font-weight:600;cursor:pointer}
 .intp[data-sh]{gap:3px;padding:7px 4px 7px 5px}
-.player .intp{margin:3px 0 0 -8px;font-size:var(--t14)}
 @media (hover:hover){.intp:hover{text-decoration:underline;text-underline-offset:2px}}
 /* a song's own page: artwork on the left, then the MixTapes it's in, each with a strip of its other songs' artwork */
 .shead{display:flex;align-items:center;gap:16px;padding:4px 20px 0}
@@ -218,7 +217,7 @@ label.l2{display:block;font-size:var(--t13);font-weight:600;margin:16px 0 6px}
 /* the credit that ends the Me page: after a long list, or just above the player when there's little on the page.
    Hidden while a long list still has more to load, so it only shows at the real end */
 .me{display:flex;flex-direction:column;min-height:100%}
-.credit{margin:auto 0 0;padding:97px 20px 6px;text-align:center;font-size:var(--t12);color:var(--muted)}
+.credit{margin:auto 0 -9px;padding:97px 20px 0;text-align:center;font-size:var(--t12);color:var(--muted)}
 .morew~.credit{display:none}
 .credit a{position:relative;color:inherit;text-decoration:none;padding:10px 0}
 .credit a:active{text-decoration:underline;text-underline-offset:2px}
@@ -289,8 +288,8 @@ textarea.field{height:auto;padding:10px 14px;font-family:inherit;line-height:1.4
 .crow:first-child{border-top:0}
 .cap2{font-size:var(--t12);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:14px 24px 8px}
 
-/* layer */
-#layer{position:absolute;inset:0;pointer-events:none}
+/* layer: the player, sheets and menus. Above everything in the page, including its Back bar (5) and search suggestions (6); only the toast is over it */
+#layer{position:absolute;inset:0;z-index:7;pointer-events:none}
 #layer>*{pointer-events:auto}
 .scrim{position:absolute;inset:0;background:rgba(5,6,8,.5);animation:fade .18s ease-out}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;background:var(--surface);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:8px 0 22px;overflow-y:auto;animation:up .22s ease-out}
@@ -358,7 +357,14 @@ button.pfrom{cursor:pointer}
 .player h1{font-size:var(--t24);font-weight:700;margin-top:26px}
 .player .ar{font-size:var(--t16);color:var(--muted);margin-top:2px}
 .player .alb{font-size:var(--t14);color:var(--muted);margin-top:1px}
-.scrub{position:relative;height:28px;margin-top:20px;cursor:pointer}
+/* the song's tags, on one line that scrolls to the screen's edges, then what you can do with it */
+.player .tags{flex-wrap:nowrap;margin:12px -28px 0;padding:0 28px;overflow-x:auto}
+.player .tag{flex:none}
+.pacts{display:flex;margin:12px -10px 0}
+.pacts button{flex:1;min-width:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:var(--t12);font-weight:500;white-space:nowrap}
+.pacts .i{display:flex;align-items:center;gap:4px}
+.pacts b{font-size:var(--t13);font-weight:600}
+.scrub{position:relative;height:28px;margin-top:10px;cursor:pointer}
 .scrub:before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
 .scrub i{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--hi)}
 .tm{display:flex;justify-content:space-between;font-size:var(--t12);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -367,7 +373,7 @@ button.pfrom{cursor:pointer}
 .ctl .sk{width:48px;height:48px;background:none;border:0;display:flex;align-items:center;justify-content:center}
 
 /* toast */
-#toast{position:absolute;left:16px;right:16px;bottom:158px;display:flex;justify-content:center;pointer-events:none}
+#toast{position:absolute;left:16px;right:16px;bottom:158px;z-index:8;display:flex;justify-content:center;pointer-events:none}
 .toast{pointer-events:auto;background:var(--accent);color:var(--onaccent);border-radius:14px;padding:10px 12px 10px 16px;font-size:var(--t14);font-weight:500;display:flex;align-items:center;gap:14px;animation:up .2s ease-out;max-width:100%}
 .toast span{min-width:0;overflow-wrap:anywhere}
 .toast a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:10px 0}
