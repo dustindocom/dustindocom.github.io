@@ -3,39 +3,337 @@
 <head>
 <meta charset="utf-8">
 <title>Various Artists | Dustin Do</title>
-<meta name="description" content="Various Artists: an app to share the music you love with the ones you love.">
+<meta name="description" content="Various Artists, a case study by Dustin Do: an app to share the music you love, with the people you love.">
 <script src="../../assets/js/shell.js"></script>
 </head>
-<body style="--nav-bg:#8fa58f;">
+<body>
 <site-header></site-header>
 <main id="main" data-theme="va">
-<article class="page project" style="--c:#8fa58f">
-  <p class="crumbs"><a href="../">Works</a> / Various Artists</p>
-  <header class="page__head">
-    <h1>Various Artists</h1>
-    <p>An app to share the music you love with the ones you love.</p>
-  </header>
-  <figure class="project__hero">
-    <img class="focal " src="../../assets/img/va-main.jpg" width="1600" height="1000" alt="Main image for Various Artists" style="--fx:800;--fy:500;--iw:1600;--ih:1000" decoding="async">
-  </figure>
-  <a class="ddlinks" href="../../assets/files/va-wallpaper.jpg" target="_blank">Download the 4K wallpaper</a>
-  <dl class="project__meta">
-    <div><dt>Year</dt><dd>2026</dd></div>
-    <div><dt>Role</dt><dd>Logo Design, Branding, UI/UX Design</dd></div>
-    <div><dt>Tools</dt><dd>Adobe Creative Suite, Figma, Sketch</dd></div>
-  </dl>
-  <div class="project__body prose">
-    <h2>The challenge</h2>
-    <p>Music playlists are a great way to share favorite songs with friends and family, but they can be difficult to discover and manage.</p>
-    <h2>The process</h2>
-    <p>Through my approach: research, sketches, iterations, and the decisions I made along the way. I have found a way to make this process more personal and meaningful.</p>
-    <h2>The result</h2>
-    <p>I found a way to share music more effectively with my loved ones.</p>
+<!-- CASE STUDY: seven sections, one idea each. Every section is
+       <section class="cs" id="..." style="--n:2;--c:#color">   --n = its number (places the tab), --c = its color
+     PLACEHOLDERS: search this file for  cs-ph  to find each picture that still has to be made.
+     They are hidden for now, so visitors don't see them. To fill one in, replace the whole
+     <div class="cs-ph">...</div> with an <img>, then delete the HIDDEN and END HIDDEN lines around it. -->
+<article class="case">
+
+  <!-- 1. OVERVIEW / PERSONAL INTEREST -->
+  <section class="cs cs--hero" id="overview" style="--n:1;--c:#8fa58f" aria-labelledby="t1">
+    <svg class="cs-wave" viewBox="0 0 60 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16H60"/></svg>
+    <div class="cs__in">
+      <div class="cs-hero">
+        <div class="cs-hero__copy">
+          <p class="crumbs"><a href="../">Works</a> / Various Artists</p>
+          <h1 id="t1"><img src="../../assets/img/va/logo.svg" width="502" height="205" alt="Various Artists by DD"></h1>
+          <p class="cs-hero__line">Share the music you love, with the people you love.</p>
+          <p class="cs-links">
+            <a class="button" href="/va/" target="_blank">Open the app</a>
+            <a class="button button--line" href="../../assets/files/va-case-study.pdf" target="_blank">Full case study (PDF)</a>
+          </p>
+          <dl class="cs-facts">
+            <div><dt>Year</dt><dd>2026</dd></div>
+            <div><dt>Role</dt><dd>Logo, branding, UI/UX design</dd></div>
+            <div><dt>Tools</dt><dd>Adobe Creative Suite, Figma, Sketch</dd></div>
+          </dl>
+        </div>
+        <div class="cs-trio">
+          <img src="../../assets/img/va/phone-home.webp" width="720" height="1510" alt="Home screen: your MixTapes and what's hot">
+          <img src="../../assets/img/va/phone-tape.webp" width="720" height="1510" alt="A MixTape called Kayla's Mix, 10 of 12 songs">
+          <img src="../../assets/img/va/phone-player.webp" width="720" height="1510" alt="Player showing Dreams, song 1 of 10 on Kayla's Mix">
+        </div>
+      </div>
+      <div class="cs-row cs-row--photo">
+        <figure class="cs-fig">
+          <img src="../../assets/img/va/interest.webp" width="1200" height="1206" alt="Four photos: a cat on a turntable, two piles of CDs, and a laptop set up for a DJ gig" loading="lazy" decoding="async">
+        </figure>
+        <div>
+          <p class="cs-label">Personal interest</p>
+          <h2>I grew up making mixes for friends.</h2>
+          <p class="cs-lead">Nothing felt better than picking songs I <em>knew</em> they would like. It built friendships, set moods and made people happy.</p>
+          <p>Then came years of mixing, scratching and DJing the occasional gig. Music may be the first art form humans had. It's still how we tell each other we belong.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE BIG IDEA / HOW MIGHT WE -->
+  <section class="cs cs--dark" id="idea" style="--n:2;--c:#16140f" aria-labelledby="t2">
+    <p class="cs-tab"><span>2</span> Big idea</p>
+    <div class="cs__in">
+      <p class="cs-label">How might we</p>
+      <h2 class="cs-big" id="t2">help people find songs worth loving through <mark>people they trust</mark>, not a chart or an algorithm?</h2>
+      <div class="cs-row cs-row--even">
+        <p class="cs-lead">Charts count plays, not people. With so many new songs every day, we need someone we trust to hand us the next one.</p>
+        <p class="cs-lead">That used to be a friend with a mix CD. For my friends, it was me. VA turns every listener into that friend.</p>
+      </div>
+      <dl class="cs-stats">
+        <div><dt>of U.S. adults had heard "Old Town Road" while it ruled the 2019 charts</dt><dd>42%</dd></div>
+        <div><dt>new songs reach streaming services every day</dt><dd>106,000</dd></div>
+        <div><dt>of U.S. streams are songs more than 18 months old</dt><dd>75%+</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 3. THE SOLUTION -->
+  <section class="cs" id="solution" style="--n:3;--c:#f3eee5" aria-labelledby="t3">
+    <p class="cs-tab"><span>3</span> Solution</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t3">Democratize the DJ.</h2>
+        <div>
+          <p class="cs-lead">Make a short MixTape, put your name on it and hand it to someone. It's like lending a friend a CD they never have to return.</p>
+          <p><a class="cs-link" href="https://www.hollywoodreporter.com/news/music-news/author-liz-pelly-interview-spotify-book-1236103271/" target="_blank" rel="noopener">Topic research: Liz Pelly on Spotify and the "perfect playlist" (The Hollywood Reporter)</a></p>
+        </div>
+      </div>
+      <ol class="cs-cards">
+        <li>
+          <img src="../../assets/img/va/crop-djs.webp" width="960" height="540" alt="Hot MixTapes, each with its DJ's name under the title" loading="lazy" decoding="async">
+          <h3>Trust</h3>
+          <p>Every MixTape has a DJ's name on it, so you always know whose taste you're hearing.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/va/crop-limit.webp" width="960" height="540" alt="A shelf of MixTapes with counts such as 10 of 12 songs" loading="lazy" decoding="async">
+          <h3>Limits</h3>
+          <p>Twelve songs is the standard limit. A short list makes every pick count, the way a blank tape did.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/va/tag-backpack.webp" width="960" height="960" alt="Mockup of a printed tag on a backpack, with the VA logo and a QR code" loading="lazy" decoding="async">
+          <h3>Sharing</h3>
+          <p>Send a link or a text, or hand someone a printed tag with the MixTape on it.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. AUDIENCE RESEARCH / PERSONA -->
+  <section class="cs" id="audience" style="--n:4;--c:#dcd7fa" aria-labelledby="t4">
+    <p class="cs-tab"><span>4</span> Audience</p>
+    <div class="cs__in">
+      <div class="cs-row cs-row--even cs-row--top">
+        <div>
+          <h2 id="t4">Taste travels person to person.</h2>
+          <p class="cs-lead">Friends come first, but they have no good place to do it. Links get buried in the chat, and a 300-song playlist says nothing about who made it.</p>
+          <p><a class="cs-link" href="https://www.edisonresearch.com/the-music-discovery-report-released-by-edison-research" target="_blank" rel="noopener">Audience research: The Music Discovery Report (Edison Research)</a></p>
+        </div>
+        <figure class="cs-bars">
+          <figcaption>How people keep up with music</figcaption>
+          <dl>
+            <div style="--v:82%" class="is-top"><dt>Friends and family</dt><dd>82%</dd></div>
+            <div style="--v:70%"><dt>YouTube</dt><dd>70%</dd></div>
+            <div style="--v:50%"><dt>AM/FM radio</dt><dd>50%</dd></div>
+          </dl>
+          <p class="cs-note">Americans 12+ who say keeping up with music matters to them, August 2024. They could name more than one source.</p>
+        </figure>
+      </div>
+      <div class="cs-persona">
+        <img src="../../assets/img/va/persona-kayla.webp" width="1400" height="934" alt="A young woman flipping through records in a shop" loading="lazy" decoding="async">
+        <div class="cs-persona__who">
+          <p class="cs-label">Persona</p>
+          <h3>Kayla Reyes, 19</h3>
+          <p>Nursing student in San Jos&eacute;. An hour a day on the bus, headphones in. Her best friend Jess moved away for school.</p>
+          <blockquote>&ldquo;I don&rsquo;t want to send Jess a song. I want to send her the whole feeling, in order.&rdquo;</blockquote>
+        </div>
+        <dl class="cs-fixes">
+          <div><dt>Shared links get buried in the chat</dt><dd>Printed tags, and links that open with no sign-up</dd></div>
+          <div><dt>Long playlists feel like homework</dt><dd>A 12-song limit, with the count always showing</dd></div>
+          <div><dt>She wants it to feel like a gift</dt><dd>Her own cover art and a note up to 150 characters</dd></div>
+        </dl>
+      </div>
+      <p class="cs-note">Kayla is a composite built from published research and my own archetypes, not a real person. The PDF has a second persona, Marcus.</p>
+    </div>
+  </section>
+
+  <!-- 5. DESIGN PROCESS (carousel) -->
+  <section class="cs" id="process" style="--n:5;--c:#fefcfc" aria-labelledby="t5">
+    <p class="cs-tab"><span>5</span> Process</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t5">From notebook to live app.</h2>
+        <p class="cs-lead">The waveforms I sketched for the logo didn't go to waste. One became the loading animation, and bends into the VA mark as the app opens.</p>
+      </div>
+      <!-- Each <li> is one slide. data-stage groups slides under the Sketches / Roughs / Final buttons. -->
+      <div class="cs-car" role="region" aria-roledescription="carousel" aria-label="Design process">
+        <div class="cs-car__bar">
+          <div class="cs-car__stages">
+            <button type="button" data-go="Sketches">Sketches</button>
+            <button type="button" data-go="Roughs">Roughs</button>
+            <button type="button" data-go="Final">Final</button>
+          </div>
+          <div class="cs-car__arrows">
+            <button type="button" data-step="-1" aria-label="Previous slide">&larr;</button>
+            <button type="button" data-step="1" aria-label="Next slide">&rarr;</button>
+          </div>
+        </div>
+        <ol class="cs-car__track" tabindex="0" aria-label="Process slides">
+          <li data-stage="Sketches">
+            <img src="../../assets/img/va/sketch-1.webp" width="1600" height="1200" alt="Notebook page full of logo ideas: V and A shapes, waveforms, ribbons and music notes" loading="lazy" decoding="async">
+            <p><b>Explore</b> Pages of Vs and As, waveforms, ribbons, music notes and folded paper.</p>
+          </li>
+          <li data-stage="Sketches">
+            <img src="../../assets/img/va/sketch-2.webp" width="1600" height="1200" alt="Notebook page narrowing the logo down to a V and an A joined by a slash" loading="lazy" decoding="async">
+            <p><b>Choose</b> The pair that stuck shares one long slash, and the A holds a record.</p>
+          </li>
+          <!-- HIDDEN until the wireframes are made
+          <li data-stage="Roughs">
+            <div class="cs-ph">
+              <b>Image needed: your wireframes</b>
+              <span>Home, MixTape page and player as paper or Figma wireframes, side by side. Same three screens as the final slide, so people can compare them.</span>
+              <i>1600 x 1200, JPG or WebP</i>
+            </div>
+            <p><b>Wireframe</b> Working out what a MixTape page needs before it has any color.</p>
+          </li>
+          END HIDDEN -->
+          <li data-stage="Roughs">
+            <div class="cs-shot"><img src="../../assets/img/va/build-nov7.webp" width="720" height="1510" alt="First build of Home, with stand-in MixTapes and repeated covers" loading="lazy" decoding="async"></div>
+            <p><b>First build, Nov. 7</b> Stand-in titles, repeated covers and five tabs, one of them a mystery.</p>
+          </li>
+          <li data-stage="Roughs">
+            <div class="cs-shot"><img src="../../assets/img/va/build-dec7.webp" width="720" height="1510" alt="Home a month later, on white with real MixTape titles and like counts" loading="lazy" decoding="async"></div>
+            <p><b>A month in, Dec. 7</b> A brighter palette, real MixTape titles and like counts.</p>
+          </li>
+          <li data-stage="Final">
+            <div class="cs-shot cs-shot--three">
+              <img src="../../assets/img/va/phone-home.webp" width="720" height="1510" alt="Final Home screen" loading="lazy" decoding="async">
+              <img src="../../assets/img/va/phone-tape.webp" width="720" height="1510" alt="Final MixTape page" loading="lazy" decoding="async">
+              <img src="../../assets/img/va/phone-player.webp" width="720" height="1510" alt="Final player" loading="lazy" decoding="async">
+            </div>
+            <p><b>Today, Dec. 15</b> Your name is on your shelf, and every song shows how many MixTapes it's on.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TESTING & FEEDBACK -->
+  <section class="cs" id="testing" style="--n:6;--c:#d3dfd2" aria-labelledby="t6">
+    <p class="cs-tab"><span>6</span> Testing</p>
+    <div class="cs__in">
+      <div class="cs-ba">
+        <div class="cs-ba__copy">
+          <h2 id="t6">&ldquo;I don&rsquo;t necessarily get that artist clearly as an option to click.&rdquo;</h2>
+          <p class="cs-lead">That note is from my own testing on Dec. 14. Typing "Prince" only gave you songs. Now the artist sits on top, and part of a name is enough. It shipped the same day.</p>
+          <dl class="cs-facts">
+            <div><dt>Test</dt><dd>Daily use, Dec. 3-15, 2026</dd></div>
+            <div><dt>Participants</dt><dd>1 (me, as a listener)</dd></div>
+            <div><dt>Result</dt><dd>32 updates in 13 days</dd></div>
+          </dl>
+          <h3>What I concluded</h3>
+          <ul class="cs-list">
+            <li>Show the artist first, then their songs.</li>
+            <li>Keep the best matches still while other results load.</li>
+            <li>Always say which MixTape is playing.</li>
+          </ul>
+        </div>
+        <figure class="cs-ba__shot">
+          <figcaption>Before <span>Songs only</span></figcaption>
+          <img src="../../assets/img/va/search-before.webp" width="720" height="1510" alt="Search for Prince before: a list of songs, with no link to the artist" loading="lazy" decoding="async">
+        </figure>
+        <figure class="cs-ba__shot cs-ba__shot--after">
+          <figcaption>After <span>The artist comes first</span></figcaption>
+          <div><img src="../../assets/img/va/search-after.webp" width="720" height="1510" alt="Search for Prince after: an Artist section with Prince sits above the songs" loading="lazy" decoding="async"></div>
+        </figure>
+      </div>
+      <!-- HIDDEN until round 2: fill this in after testing with other people, or delete the whole block
+      <div class="cs-ph cs-ph--wide">
+        <b>Image and results needed: round 2, people who aren't me</b>
+        <span>A photo over someone's shoulder while they make a MixTape on their phone (hands and screen, no face needed). Beside it: the date, 3 to 5 first names, one quote about what worked, one thing that confused them and what you changed.</span>
+        <i>1600 x 1000, JPG or WebP</i>
+      </div>
+      END HIDDEN -->
+    </div>
+  </section>
+
+  <!-- 7. FINAL DELIVERABLES + CONCLUSION -->
+  <section class="cs cs--dark" id="final" style="--n:7;--c:#5b49d6" aria-labelledby="t7">
+    <p class="cs-tab"><span>7</span> Final</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t7">Take it for a spin.</h2>
+        <div>
+          <p class="cs-lead">Three tasks, each with its own title card. Tap through them here, or try them in the live app.</p>
+          <p class="cs-links">
+            <a class="button" href="/va/" target="_blank">Live prototype</a>
+            <a class="button button--line" href="../../assets/files/va-case-study.pdf" target="_blank">Full case study (PDF)</a>
+            <a class="button button--line" href="../../assets/files/va-wallpaper.jpg" target="_blank">4K wallpaper</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- CLICKABLE PROTOTYPES. The first step of each is its Task Title Card. data-say is the caption under the phone. -->
+      <div class="cs-protos">
+        <div class="cs-proto" role="group" aria-label="Task 1: Make your first MixTape">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/va/logo.svg" width="502" height="205" alt=""><span>Task 01</span><b>Make your first MixTape</b><p>Search for a song you love and add it to a new MixTape.</p></div>
+            <img data-say="Kayla searches for Fleetwood Mac." src="../../assets/img/va/phone-search.webp" width="720" height="1510" alt="Search results for Fleetwood" loading="lazy">
+            <div class="cs-proto__zoom" data-say="She picks the MixTape a song belongs on."><img src="../../assets/img/va/crop-add.webp" width="760" height="794" alt="Add to MixTape menu listing her MixTapes and how full they are" loading="lazy"></div>
+            <img data-say="Ten songs in. Two slots left." src="../../assets/img/va/phone-tape.webp" width="720" height="1510" alt="Kayla's Mix, 10 of 12 songs" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 2: Share it with a friend">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/va/logo.svg" width="502" height="205" alt=""><span>Task 02</span><b>Share it with a friend</b><p>Open your MixTape, give it a cover and send the link.</p></div>
+            <div class="cs-proto__zoom" data-say="She picks four covers."><img src="../../assets/img/va/crop-covers.webp" width="760" height="1026" alt="Cover art picker with four album covers chosen" loading="lazy"></div>
+            <img data-say="She sends the link to Jess." src="../../assets/img/va/phone-share.webp" width="720" height="1510" alt="Share menu: copy link, Messages, WhatsApp, Email and more" loading="lazy">
+            <img data-say="Jess opens it and presses Play. No account needed." src="../../assets/img/va/phone-player.webp" width="720" height="1510" alt="Player showing song 1 of 10 on Kayla's Mix" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 3: Find your people">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/va/logo.svg" width="502" height="205" alt=""><span>Task 03</span><b>Find your people</b><p>Open a song and see which DJs put it on their MixTapes.</p></div>
+            <div class="cs-proto__zoom" data-say="The tape icon counts the other MixTapes a song is on."><img src="../../assets/img/va/crop-tapes.webp" width="760" height="844" alt="Song list with a tape icon and a count beside each artist" loading="lazy"></div>
+            <img data-say="Tap it to see who else picked &quot;Dreams&quot;." src="../../assets/img/va/phone-song.webp" width="720" height="1510" alt="Song page for Dreams: appears in 4 more MixTapes" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-tag">
+        <img src="../../assets/img/va/tag-covers.webp" width="1100" height="1100" alt="Mockup of printed tags clipped to a backpack, one side covered in album art" loading="lazy" decoding="async">
+        <img src="../../assets/img/va/tag-keys.webp" width="900" height="900" alt="Mockup of a printed tag with custom artwork on a key ring" loading="lazy" decoding="async">
+        <div>
+          <p class="cs-label">Second design component</p>
+          <h3>A MixTape you can hold</h3>
+          <p>Printed tags with your artwork or eight album covers on the front, and a QR code that opens the MixTape on the back. It's the mix CD you used to hand someone, and it fits on a zipper.</p>
+        </div>
+      </div>
+
+      <div class="cs-end">
+        <h2>What I learned</h2>
+        <ol>
+          <li><h3>A limit is a feature.</h3><p>Twelve songs makes people choose, and choosing is what makes it a mix.</p></li>
+          <li><h3>Small annoyances are design problems.</h3><p>Many of December's fixes began as a one-line note I wrote while using the app.</p></li>
+          <li><h3>More isn't always more helpful.</h3><p>Search got better when I protected the best matches from everything else.</p></li>
+        </ol>
+        <p class="cs-next"><b>Next steps</b> Test with people who have never seen VA. Build the order page for printed tags. Give every shared MixTape its own link preview.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page cs-after">
+    <details class="cs-sources">
+      <summary>Sources and credits</summary>
+      <ul>
+        <li>"Old Town Road": Morning Consult poll of 2,200 U.S. adults, Aug. 1-3, 2019</li>
+        <li>New songs per day: Luminate 2025 Year-End Music Report. 18-month share via Music Business Worldwide</li>
+        <li>How people keep up with music: <a href="https://www.edisonresearch.com/the-music-discovery-report-released-by-edison-research" target="_blank" rel="noopener">Edison Research, The Music Discovery Report (2024)</a></li>
+        <li>Further reading: <a href="https://www.simonandschuster.com/books/Mood-Machine/Liz-Pelly/9781668083512" target="_blank" rel="noopener">Liz Pelly, Mood Machine</a> and <a href="https://www.penguinrandomhouse.com/books/165496/love-is-a-mix-tape-by-rob-sheffield/" target="_blank" rel="noopener">Rob Sheffield, Love Is a Mix Tape</a></li>
+        <li>Persona photo: Seth Doyle / Unsplash, CC0</li>
+        <li>App screens are real VA builds from Nov. 7 to Dec. 15, 2026, shown with a demo account. Tag photos are mockups. Album covers belong to their artists and labels</li>
+        <li>My test note is trimmed and tidied for spelling</li>
+      </ul>
+    </details>
+    <nav class="project__pager" aria-label="More projects">
+      <a href="../ee/" rel="prev"><span>Previous</span>Epic Escape</a>
+      <a href="../dubl/" rel="next"><span>Next</span>Dubl Soda</a>
+    </nav>
   </div>
-  <a class="ddlinks" href="/va/" target="_blank">View the app</a>
-  <nav class="project__pager" aria-label="More projects">
-    <a href="../ee/" rel="prev"><span>Previous</span>Epic Escape</a>
-    <a href="../dubl/" rel="next"><span>Next</span>Dubl Soda</a>
+
+  <nav class="cs-rail" aria-label="Case study sections">
+    <a href="#overview"><span>Overview</span></a>
+    <a href="#idea"><span>Big idea</span></a>
+    <a href="#solution"><span>Solution</span></a>
+    <a href="#audience"><span>Audience</span></a>
+    <a href="#process"><span>Process</span></a>
+    <a href="#testing"><span>Testing</span></a>
+    <a href="#final"><span>Final</span></a>
   </nav>
 </article>
 </main>

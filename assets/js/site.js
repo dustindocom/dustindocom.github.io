@@ -1,10 +1,11 @@
 /* DUSTIN DO: SITE SCRIPT
    Small on purpose. You do not need to edit this file; all text, colors and
    images live in the HTML and CSS, and the header, nav and footer live in shell.js, which also loads this
-   file. Three jobs:
+   file. Four jobs:
    1. Lets folder links like "works/one/" work when you open the site offline from your computer.
    2. Runs the "Works" nav dropdown.
-   3. Runs the binder-divider accordion (scroll-driven; hover and tap also work). */
+   3. Runs the case study pages: section dots, carousel, clickable prototypes, hero waveform.
+   4. Runs the binder-divider accordion (scroll-driven; hover and tap also work). */
 (function () {
   'use strict';
 
@@ -60,7 +61,106 @@
     });
   });
 
-  /* 3. Binder dividers, driven by scrolling.
+  /* 3. Case study pages (works/va/). Does nothing on pages without these parts. */
+  (function () {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+
+    /* section dots: mark the one on screen */
+    var dots = all('.cs-rail a');
+    if (dots.length && window.IntersectionObserver) {
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          dots.forEach(function (d) {
+            if (d.getAttribute('href') === '#' + e.target.id) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+          });
+        });
+      }, { rootMargin: '-50% 0px -50% 0px' });
+      all('.cs[id]').forEach(function (s) { seen.observe(s); });
+    }
+
+    /* carousel: scrolls natively (swipe, trackpad, arrow keys); the buttons just move it */
+    all('.cs-car').forEach(function (car) {
+      var track = car.querySelector('.cs-car__track'), slides = all('li', track);
+      var stages = all('[data-go]', car), steps = all('[data-step]', car), now = 0;
+      function left(i) { return Math.min(slides[i].offsetLeft - slides[0].offsetLeft, track.scrollWidth - track.clientWidth); }
+      function go(i) { track.scrollTo({ left: left(Math.max(0, Math.min(slides.length - 1, i))), behavior: calm ? 'auto' : 'smooth' }); }
+      function sync() {
+        var x = track.scrollLeft, end = x >= track.scrollWidth - track.clientWidth - 4;
+        now = 0;
+        slides.forEach(function (s, i) { if (left(i) <= x + 8) now = i; });
+        if (end) now = slides.length - 1;
+        stages.forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-go') === slides[now].getAttribute('data-stage')); });
+        steps[0].disabled = x < 4; steps[1].disabled = end;
+      }
+      stages.forEach(function (b) {
+        b.addEventListener('click', function () {
+          for (var i = 0; i < slides.length; i++) if (slides[i].getAttribute('data-stage') === b.getAttribute('data-go')) return go(i);
+        });
+      });
+      steps.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = now, d = +b.getAttribute('data-step');
+          if (d < 0) { i = slides.length - 1; while (i > 0 && left(i) >= track.scrollLeft - 4) i--; } else i++;   // back: the nearest slide that really moves it
+          go(i);
+        });
+      });
+      track.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      sync();
+    });
+
+    /* clickable prototypes: title card first, then one screen per tap */
+    all('.cs-proto').forEach(function (p) {
+      var screen = p.querySelector('.cs-proto__screen'), shots = Array.prototype.slice.call(screen.children), i = 0;
+      p.insertAdjacentHTML('beforeend', '<p class="cs-proto__say" aria-live="polite"></p><div class="cs-proto__nav"><button type="button">Back</button><button type="button">Start</button></div>');
+      var say = p.querySelector('.cs-proto__say'), btn = all('button', p);
+      function show(n) {
+        i = n;
+        shots.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
+        say.textContent = shots[i].getAttribute('data-say');
+        btn[0].disabled = i === 0;
+        btn[1].textContent = i === 0 ? 'Start' : i === shots.length - 1 ? 'Start over' : 'Next';
+      }
+      function next() { show((i + 1) % shots.length); }
+      btn[0].addEventListener('click', function () { if (i) show(i - 1); });
+      btn[1].addEventListener('click', next);
+      screen.addEventListener('click', next);
+      show(0);
+    });
+
+    /* hero waveform, after the app's own loading animation: flat, then a smooth wave, then jagged, then it bends into
+       the V^ of the logo and stops there. Runs once, for about 7 seconds. */
+    var line = document.querySelector('.cs-wave path');
+    if (line) {
+      var LENGTH = 7000, PEAKS = 84;
+      var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+      var noise = function (a, b) { var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+      var cup = function (x) { return x < .27 ? x / .27 : x < .73 ? (.5 - x) / .23 : (x - 1) / .27; };
+      var draw = function (t) {
+        var p = t / LENGTH, on = ease(p / .15), jag = ease((p - .2) / .3), bend = ease((p - .6) / .35), k = Math.floor(t / 130), f = t / 130 - k, d = '';
+        for (var j = 0; j <= PEAKS * 2; j++) {
+          var x = j / (PEAKS * 2), taper = Math.min(1, x * 8, (1 - x) * 8);
+          var tall = (j % 4 - 1) % 2 * (.12 + .88 * (noise(j, k) * (1 - f) + noise(j, k + 1) * f));   // up, middle, down, middle
+          var y = (.5 * Math.sin(x * Math.PI * 6 - t * .004) * (1 - jag) + tall * jag * (1 - .55 * bend)) * taper + .85 * cup(x) * bend;
+          d += (j ? 'L' : 'M') + (x * 60).toFixed(2) + ' ' + (16 + 9 * on * y).toFixed(2);
+        }
+        line.setAttribute('d', d);
+      };
+      if (calm) draw(LENGTH);
+      else {
+        var start = 0;
+        requestAnimationFrame(function tick(ms) {
+          start = start || ms;
+          draw(Math.min(LENGTH, ms - start));
+          if (ms - start < LENGTH) requestAnimationFrame(tick);
+        });
+      }
+    }
+  })();
+
+  /* 4. Binder dividers, driven by scrolling.
      Think of the dividers as one long page that scrolls normally: each divider is a
      colored edge with its tab, followed by its content. Two rules make it a binder:
        - a divider that would still be below the window stays tucked at the bottom

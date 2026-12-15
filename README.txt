@@ -91,6 +91,21 @@ STICKERS ON THE DIVIDERS
   Two limits: nothing can show outside the browser window itself, and the dividers are trimmed at
   the bottom edge of the window so they never spill onto the footer.
 
+CASE STUDY PAGE (works/va/index.html)
+  Seven full-width sections, one idea each, condensed from the case study slideshow. To use it for
+  another project, copy the page and change the text, pictures and colors.
+  Section ........ <section class="cs" id="idea" style="--n:2;--c:#16140f">. --n is its number (places its
+                   tab), --c its color. Add cs--dark for white text. The id must match its link in
+                   <nav class="cs-rail"> at the bottom (the dots on the right).
+  Placeholders ... search for cs-ph. Each one says which picture is needed. Replace the whole
+                   <div class="cs-ph">...</div> with an <img>. The two in VA are hidden: also
+                   delete the HIDDEN and END HIDDEN lines around each one.
+  Carousel ....... each <li> is a slide. data-stage says which button (Sketches, Roughs, Final) it's under.
+  Prototypes ..... inside cs-proto__screen: the task title card, then one screen per tap.
+                   data-say is the caption under it.
+  Pictures ....... assets/img/va/. The full PDF is assets/files/va-case-study.pdf: to update it, save the
+                   new one over it with the same name.
+
 IMAGE SIZES (CONTENT IS CAPPED AT 1600 PX WIDE)
   Hero ...................... 1600 x 900   (optional 3200 x 1800 for retina)
   Project / divider images .. 1600 x 1000
