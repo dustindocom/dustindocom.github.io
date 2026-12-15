@@ -63,7 +63,8 @@ var HOT=["mt041","mt021","mt002","mt086","mt077","mt016"];
 var LIKED=["mt058","mt087","mt049","mt011","mt064","mt178"];
 /* ids of the 14 starter tapes this file used to ship, so the admin page can remove them */
 var LEGACY=['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12','t13','t14'];
-var SONGS=Object.keys(D.S).map(function(id){var s=D.S[id];return {id:id,t:s[0],a:s[1],g:s[2],art:/^https?:/.test(s[3])?s[3]:D.P+s[3]+D.X}});
+/* al, an: the album the artwork is from, when it's not the one that Apple id is on (scripts/tapes/original-art.mjs) */
+var SONGS=Object.keys(D.S).map(function(id){var s=D.S[id];return {id:id,t:s[0],a:s[1],g:s[2],art:/^https?:/.test(s[3])?s[3]:D.P+s[3]+D.X,al:s[4],an:s[5]}});
 /* SPEC rows: [id, title, owner, mood tags, main genre, song ids] */
 var SPEC=D.T;
 function buildTape(sp,i){
