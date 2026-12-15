@@ -67,7 +67,6 @@
           <li><a href="{{root}}works/va/">Various Artists</a></li>
           <li><a href="{{root}}works/dubl/">Dubl Soda</a></li>
           <li><a href="{{root}}works/ee/">Epic Escape</a></li>
-          <li><a href="{{root}}works/misc/">Miscellaneous work</a></li>
         </ul>
       </li>
       <li><a href="{{root}}contact/" data-nav="contact">Contact</a></li>

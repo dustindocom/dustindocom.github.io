@@ -6,7 +6,7 @@ Edit any file in a plain text editor, save, and refresh the browser.
 FOLDERS
   index.html              Home (hero + scroll-driven binder dividers)
   works/index.html        Works list
-  works/one/index.html    Project pages (also two, three, misc)
+  works/one/index.html    Project pages (also two, three)
   contact/ and about/     Each has an index.html
   assets/js/shell.js      THE SHARED PARTS: head extras, header + nav, footer (edit once, every page updates)
   assets/css/style.css    All colors, sizes, breakpoints (see the top of the file)
@@ -76,7 +76,7 @@ STICKERS ON THE TABS
     --sr          tilt, for example 6deg
   In style.css, :root has --sticker-h (the default size) and --tab-overhang (keeps docked tabs
   far enough below the nav that hanging stickers are not hidden by it).
-  The tab's words (one, two, three, misc) stay in the page for screen readers. To show words
+  The tab's words (one, two, three) stay in the page for screen readers. To show words
   instead of a sticker, delete the <img> and remove has-sticker from that button's class.
 
 STICKERS ON THE DIVIDERS
