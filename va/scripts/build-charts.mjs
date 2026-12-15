@@ -268,9 +268,21 @@ export async function lookupAll(ids) {
   }
   return by;
 }
+// Hand picks where the rule gets it wrong: artist and title → the Apple album id whose cover the song gets.
+// Find the id in the album's Apple Music link (the number after the album name), or with iTunes search.
+export const ART_FIX = {
+  [keyOf('Survivor', 'Eye of the Tiger')]: '254685010', // its own album, not the Rocky III score
+};
 // crawl.oa[id]: the day a song was settled, or 0 while it waits for a search. Best-known songs first.
 export async function originalArt(lib, crawl, check = ART_CHECK, budget = ART_BUDGET) {
   const known = (a, b) => (b.ls || 0) - (a.ls || 0);
+  const fixed = [...lib.byId.values()].filter((s) => ART_FIX[lib.key(s)]);
+  const fixAlbums = await lookupAll([...new Set(fixed.filter((s) => String(s.al || '') !== ART_FIX[lib.key(s)]).map((s) => ART_FIX[lib.key(s)]))]);
+  for (const s of fixed) {
+    const c = fixAlbums.get(ART_FIX[lib.key(s)]);
+    if (c && c.artworkUrl100) Object.assign(s, { art: bigArt(c.artworkUrl100), al: c.collectionId, an: c.collectionName, oa: 1 });
+    crawl.oa[s.id] = TODAY; // never searched
+  }
   const fresh = [...lib.byId.values()].filter((s) => crawl.oa[s.id] == null && /^\d+$/.test(s.id)).sort(known).slice(0, check);
   const tracks = await lookupAll(fresh.map((s) => s.id));
   const albums = await lookupAll([...new Set([...tracks.values()].map((r) => r.collectionId).filter(Boolean))]);
