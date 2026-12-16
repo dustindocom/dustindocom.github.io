@@ -441,7 +441,7 @@ a.ddlinks { display: inline-block;
   .split__media img { width: auto; max-width: 100%; max-height: 80svh; margin-inline: auto; }
 }
 
-/* ---------- case studies (works/va/ and works/dubl/) ----------
+/* ---------- case studies (works/va/, works/dubl/ and works/ee/) ----------
    One full-width colored section per idea, each with a binder tab on its top edge, like the homepage dividers.
    On each <section class="cs">: --n is its number (1 to 7, places the tab) and --c its color. cs--dark = white text. */
 .cs {
@@ -670,6 +670,36 @@ a.ddlinks { display: inline-block;
   .cs-row--label > img { width: 100%; }
   .cs-why__lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
+
+/* Epic Escape's version: its own accent colors and a few parts only works/ee/ uses */
+[data-theme="ee"] .cs { --accent: #8a1022; --ring: #8a1022; }
+[data-theme="ee"] .cs--dark { --accent: #f0c45c; }
+[data-theme="ee"] { --dot: #8a1022; }
+[data-theme="ee"] .cs-hero h1 { margin-bottom: .5em; }
+[data-theme="ee"] .cs-hero h1 img { width: min(100%, 420px); margin: 0; }
+[data-theme="ee"] .cs-hero__line { font-weight: 500; }
+[data-theme="ee"] .cs-fixes { background: #faf4e6; }
+[data-theme="ee"] .cs-proto__card { background: #14100d; }
+[data-theme="ee"] .cs-proto__card img { width: 78%; filter: none; margin-left: 0; }
+[data-theme="ee"] .cs-proto__card span { color: #f0c45c; }
+[data-theme="ee"] .cs-shot--three { background: #3d0610; }
+.cs-shot--old { background: #2b2825; }
+.cs-shot--rooms { background: #14100d; }
+.cs-shot--old img, .cs-shot--rooms img { border-radius: 10px; }
+.cs-mi { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }   /* the Monkey Island pictures: one wide, two small */
+.cs-mi img { display: block; width: 100%; height: auto; }
+.cs-mi img:first-child, .cs-mi figcaption { grid-column: 1 / -1; }
+.cs-mi figcaption { font-size: .9rem; color: var(--soft); }
+.cs-row--poster > img { width: 100%; height: auto; }
+.cs .cs-row--poster h3 { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+.cs-true ol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.cs-ba__shot--spot div::after { left: auto; right: 3.1%; top: 80%; width: 22%; border-color: #fff; height: auto; aspect-ratio: 1; border-radius: 50%; }   /* circles the hint glass */
+.cs-plays li { background: rgba(255, 255, 255, .55); border-radius: 14px; padding: clamp(18px, 2vw, 28px); }
+.cs-plays li p { margin-bottom: .5em; }
+.cs-plays .cs-label { font-size: 1rem; }
+.cs-plays blockquote { margin: 1em 0 0; font-size: 1.15em; line-height: 1.35; color: var(--accent); }
+.cs-sample { display: inline-block; vertical-align: middle; margin-left: .4em; padding: .4em .8em; border: 2px dashed currentColor; border-radius: 999px; font: 600 1rem/1 var(--font-body); letter-spacing: 0; }
+@media (min-width: 900px) { .cs-row--poster { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 
 /* section dots, wide windows only; the name shows on hover and for the current section */
 .cs-rail { display: none; }

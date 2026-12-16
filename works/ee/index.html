@@ -3,38 +3,349 @@
 <head>
 <meta charset="utf-8">
 <title>Epic Escape | Dustin Do</title>
-<meta name="description" content="Epic Escape: a hidden-object mobile game across historical chapters, each with its own scene, cast and clues to find.">
+<meta name="description" content="Epic Escape, a case study by Dustin Do: a mobile game that mixes escape rooms with hidden objects, set inside famous escapes that really happened.">
 <script src="../../assets/js/shell.js"></script>
 </head>
 <body style="--nav-bg:#7d97b3;">
 <site-header></site-header>
 <main id="main" data-theme="ee">
-<article class="page project" style="--c:#7d97b3">
-  <p class="crumbs"><a href="../">Works</a> / Epic Escape</p>
-  <header class="page__head">
-    <h1>Epic Escape</h1>
-    <p>A hidden-object mobile game across historical chapters, each with its own scene, cast and clues to find.</p>
-  </header>
-  <figure class="project__hero">
-    <img class="focal " src="../../assets/img/ee-main.jpg" width="900" height="1955" alt="Main image for Epic Escape" style="--fx:450;--fy:680;--iw:900;--ih:1955" decoding="async">
-  </figure>
-  <dl class="project__meta">
-    <div><dt>Year</dt><dd>2026</dd></div>
-    <div><dt>Role</dt><dd>Concept, UI design and build</dd></div>
-    <div><dt>Tools</dt><dd>Figma, React, Tailwind</dd></div>
-  </dl>
-  <div class="project__body prose">
-    <h2>The challenge</h2>
-    <p>Hidden-object games live or die on how satisfying the search feels on a phone screen, chapter after chapter.</p>
-    <h2>The process</h2>
-    <p>Each chapter pairs a painted scene with its own cast, intro and set of hidden objects, with a HUD that tracks clues found and a seal that marks the chapter complete.</p>
-    <h2>The result</h2>
-    <p>A playable two-chapter demo, starting with Cleopatra's Chamber and continuing into Dolly's race to save Washington's portrait.</p>
+<!-- CASE STUDY: seven sections, one idea each, built like works/va/ and works/dubl/. Every section is
+       <section class="cs" id="..." style="--n:2;--c:#color">   --n = its number (places the tab), --c = its color
+     Epic Escape's own colors and parts are in assets/css/style.css under "Epic Escape's version".
+     SAMPLE CONTENT: search this file for SAMPLE to find the made-up playtest. Replace it with real results. -->
+<article class="case">
+
+  <!-- 1. OVERVIEW / PERSONAL INTEREST -->
+  <section class="cs cs--dark cs--hero" id="overview" style="--n:1;--c:#3d0610" aria-labelledby="t1">
+    <div class="cs__in">
+      <div class="cs-hero">
+        <div>
+          <p class="crumbs"><a href="../">Works</a> / Epic Escape</p>
+          <h1 id="t1"><img src="../../assets/img/ee/logo.svg" width="436" height="193" alt="Epic Escape"></h1>
+          <p class="cs-hero__line">True stories, hidden in plain sight.</p>
+          <p class="cs-links">
+            <a class="button" href="/ee/" target="_blank">Play the game</a>
+            <a class="button button--line" href="../../assets/files/ee-case-study.pdf" target="_blank">Full case study (PDF)</a>
+          </p>
+          <dl class="cs-facts">
+            <div><dt>Year</dt><dd>2026</dd></div>
+            <div><dt>Role</dt><dd>Concept, UI/UX design and build</dd></div>
+            <div><dt>Tools</dt><dd>Claude, Photoshop, ChatGPT, React</dd></div>
+          </dl>
+        </div>
+        <div class="cs-trio">
+          <img src="../../assets/img/ee/phone-cleo-intro.webp" width="720" height="1510" alt="Cleopatra says her brother has gone mad with power">
+          <img src="../../assets/img/ee/phone-dolley-play.webp" width="720" height="1510" alt="Dolley Madison's parlor, with Washington's portrait and a list of relics to find">
+          <img src="../../assets/img/ee/phone-home.webp" width="720" height="1510" alt="Epic Escape title screen">
+        </div>
+      </div>
+      <div class="cs-row cs-row--photo">
+        <figure class="cs-mi">
+          <img src="../../assets/img/ee/mi-scumm-bar.webp" width="1200" height="648" alt="Monkey Island: a pirate bar on a dock at night" loading="lazy" decoding="async">
+          <img src="../../assets/img/ee/mi-jail.webp" width="960" height="400" alt="Monkey Island in its original pixel art: a jail with two cells" loading="lazy" decoding="async">
+          <img src="../../assets/img/ee/mi-lookout.webp" width="960" height="400" alt="Monkey Island in its original pixel art: two people by a campfire" loading="lazy" decoding="async">
+          <figcaption>The Secret of Monkey Island, Lucasfilm Games</figcaption>
+        </figure>
+        <div>
+          <p class="cs-label">Personal interest</p>
+          <h2>I loved Monkey Island when I was young.</h2>
+          <p class="cs-lead">You searched a painted room, picked up something odd and worked out why it mattered. I've loved games like that ever since.</p>
+          <p>The ones rooted in history pull me in the most. I like finishing a game knowing something I didn't know before.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE BIG IDEA / HOW MIGHT WE -->
+  <section class="cs cs--dark" id="idea" style="--n:2;--c:#14100d" aria-labelledby="t2">
+    <p class="cs-tab"><span>2</span> Big idea</p>
+    <div class="cs__in">
+      <h2 class="cs-big" id="t2"><span class="cs-hmw">How might we</span> turn history into something <mark>fun</mark>, and feel like you're there?</h2>
+      <div class="cs-row cs-row--poster">
+        <img src="../../assets/img/ee/poster.webp" width="1100" height="1100" alt="Poster art with five figures from different eras, Cleopatra at the center" loading="lazy" decoding="async">
+        <div>
+          <h3>History never runs out of chapters.</h3>
+          <p class="cs-lead">Every era has someone who had to get out, and a room full of things they left behind. That's a new setting, a new cast and a new set of relics each time.</p>
+          <p>It works the way a good biopic does: knowing it really happened makes you lean in. And each new era gives a different audience a reason to play.</p><!--
+          <p class="cs-note">Early poster art. Cleopatra is in the game. The others show where it could go.</p>-->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THE SOLUTION -->
+  <section class="cs" id="solution" style="--n:3;--c:#e6c26a" aria-labelledby="t3">
+    <p class="cs-tab"><span>3</span> Solution</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t3">Part escape room, part hidden-object game.</h2>
+        <p class="cs-lead">Each chapter puts you in a real person's room, minutes before they have to run. Find the relics that matter to their story, and they get out.</p>
+      </div>
+      <ol class="cs-cards">
+        <li>
+          <img src="../../assets/img/ee/crop-story.webp" width="960" height="540" alt="Cleopatra in her chamber" loading="lazy" decoding="async">
+          <h3>A reason to look</h3>
+          <p>Someone from history tells you what's wrong, in a line or two. Then it's your turn.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/ee/crop-search.webp" width="960" height="540" alt="Dolley Madison's desk, covered in relics" loading="lazy" decoding="async">
+          <h3>A room to search</h3>
+          <p>The relics belong to the time: a wax seal on the desk, a spyglass on the trunk.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/ee/crop-hint.webp" width="960" height="540" alt="A gold ring around a wax seal on the desk" loading="lazy" decoding="async">
+          <h3>Help when you're stuck</h3>
+          <p>A magnifying glass recharges as you play. Tap it, and one relic lights up.</p>
+        </li>
+      </ol>
+      <div class="cs-end cs-true">
+        <h2>What really happened</h2>
+        <ol>
+          <li><p class="cs-label">Chapter I: Alexandria, 48 BC</p><h3>Cleopatra</h3><p>Her brother Ptolemy XIII's advisors forced her out. She slipped back into the palace to win over Julius Caesar, and got her throne back.</p></li>
+          <li><p class="cs-label">Chapter II: Washington, 1814</p><h3>Dolley Madison</h3><p>With British troops closing in, she had Washington's portrait taken to safety. Her household did the work. Paul Jennings, whom the Madisons enslaved, later set the record straight.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. AUDIENCE RESEARCH / PERSONA -->
+  <section class="cs" id="audience" style="--n:4;--c:#f1e7d3" aria-labelledby="t4">
+    <p class="cs-tab"><span>4</span> Audience</p>
+    <div class="cs__in">
+      <div class="cs-row cs-row--even cs-row--top">
+        <div>
+          <h2 id="t4">For people who look it up after the movie.</h2>
+          <p class="cs-lead">Hidden-object fans come for the search. The story is for anyone who likes learning something true and a little unbelievable.</p>
+          <p>People of every age learn history from dramas, but they don't trust them. Of 19 sources, film and TV dramas made the top three for use but came 17th for trust. So Epic Escape starts with what really happened.</p>
+          <p class="cs-links"><a class="cs-link" href="https://www.historynewsnetwork.org/article/lights-camera-survey-americans-give-history-a-scre" target="_blank" rel="noopener">Americans give history a screen test (History News Network)</a></p>
+        </div>
+        <figure class="cs-bars">
+          <figcaption>Watch dramas to learn about the past</figcaption>
+          <dl>
+            <div style="--v:67%" class="is-top"><dt>Ages 18 to 29</dt><dd>67%</dd></div>
+            <div style="--v:66%" class="is-top"><dt>Ages 65 and up</dt><dd>66%</dd></div>
+          </dl>
+          <p class="cs-note">Dramatic films and TV. National survey by the American Historical Association and Fairleigh Dickinson University, 2021.</p>
+        </figure>
+      </div>
+      <div class="cs-persona">
+        <img src="../../assets/img/ee/persona-desk.webp" width="900" height="1126" alt="Relics around Dolley Madison's trunk: a pocket watch, a spyglass, a quill and a lace fan" loading="lazy" decoding="async">
+        <div class="cs-persona__who">
+          <p class="cs-label">Persona</p>
+          <h3>Nora Whitfield, 41</h3>
+          <p>Dental hygienist in Newport Beach, California. She plays hidden-object games on her lunch break, and reads up on the true story after every biopic.</p>
+          <blockquote>&ldquo;If I've got ten minutes, I want to come away with something I can tell people at dinner.&rdquo;</blockquote>
+        </div>
+        <dl class="cs-fixes">
+          <div><dt>Made-up mansions and mysteries</dt><dd>Real people in a real moment</dd></div>
+          <div><dt>Games that charge for hints</dt><dd>Free hints that recharge in 20 seconds</dd></div>
+          <div><dt>Every level feels the same</dt><dd>A new era, room and cast each chapter</dd></div>
+        </dl>
+      </div>
+      <p class="cs-note">Nora is made up, based on the players I have in mind.</p>
+    </div>
+  </section>
+
+  <!-- 5. DESIGN PROCESS (carousel) -->
+  <section class="cs" id="process" style="--n:5;--c:#fefcfc" aria-labelledby="t5">
+    <p class="cs-tab"><span>5</span> Process</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t5">First I designed the store. Then I designed the game.</h2>
+        <p class="cs-lead">An early version, now long out of date, mapped use cases: buying hints, unlocking levels, climbing a leaderboard. I'd worked out how to charge for the game before I'd made it fun.</p>
+      </div>
+      <!-- Each <li> is one slide. data-stage groups slides under the Sketches / Roughs / Final buttons. -->
+      <div class="cs-car" role="region" aria-roledescription="carousel" aria-label="Design process">
+        <div class="cs-car__bar">
+          <div class="cs-car__stages">
+            <button type="button" data-go="Sketches">Sketches</button>
+            <button type="button" data-go="Roughs">Roughs</button>
+            <button type="button" data-go="Final">Final</button>
+          </div>
+          <div class="cs-car__arrows">
+            <button type="button" data-step="-1" aria-label="Previous slide">&larr;</button>
+            <button type="button" data-step="1" aria-label="Next slide">&rarr;</button>
+          </div>
+        </div>
+        <ol class="cs-car__track" tabindex="0" aria-label="Process slides">
+          <li data-stage="Sketches">
+            <img class="cs-fit" style="background:#fff;border:1px solid var(--rule)" src="../../assets/img/ee/old-flow.webp" width="1600" height="694" alt="Old flowchart called Store Workflow. Most boxes are about buying stars and keys; one diamond says Solve Puzzle" loading="lazy" decoding="async">
+            <p><b>The old workflow</b> Stars buy hints and keys buy levels. The whole game is one diamond: "Solve Puzzle."</p>
+          </li>
+          <li data-stage="Sketches">
+            <!-- CONFIRM: sketch 1 is Dolley Madison and the fire -->
+            <img class="cs-fit" style="background:#666" src="../../assets/img/ee/old-icons.webp" width="434" height="746" alt="Fifteen small icon sketches: keys, doors, people running, a compass, and a woman with a fire behind her" loading="lazy" decoding="async">
+            <p><b>Icon ideas</b> Look at number 1: Dolley Madison and the fire. She's now Chapter II.</p>
+          </li>
+          <li data-stage="Roughs">
+            <div class="cs-shot cs-shot--old">
+              <img src="../../assets/img/ee/old-splash.webp" width="560" height="1218" alt="Old title screen: black marble, a keyhole and a Start button" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/old-store.webp" width="560" height="1212" alt="Old store screen selling stars and keys for $0.99 and $3.99" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/old-leaderboard.webp" width="560" height="1212" alt="Old leaderboard screen with player names and times" loading="lazy" decoding="async">
+            </div>
+            <p><b>The old screens</b> A title, a store and a leaderboard, with no game to play. The black marble survived.</p>
+          </li>
+          <li data-stage="Roughs">
+            <!-- CONFIRM: why these two rooms were dropped -->
+            <div class="cs-shot cs-shot--rooms">
+              <img src="../../assets/img/ee/room-early-cleo.webp" width="720" height="1556" alt="Early draft of Cleopatra's chamber, its foreground packed with objects" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/room-early-dolley.webp" width="720" height="1564" alt="Early draft of Dolley Madison's study, seen from the doorway" loading="lazy" decoding="async">
+            </div>
+            <p><b>Rooms I didn't use</b> One was too crowded to search. The other kept the fire and the portrait too far away.</p>
+          </li>
+          <li data-stage="Final">
+            <div class="cs-shot cs-shot--rooms">
+              <img src="../../assets/img/ee/layer-room.webp" width="640" height="1390" alt="Dolley Madison's parlor with no relics" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/layer-relics.webp" width="640" height="1390" alt="The fifteen relics on their own" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/layer-scene.webp" width="640" height="1390" alt="The parlor with all fifteen relics in place" loading="lazy" decoding="async">
+            </div>
+            <p><b>Built in layers</b> Each relic is its own cut-out, so it can glow, be tapped and fly up to your list.</p>
+          </li>
+          <li data-stage="Final">
+            <div class="cs-shot cs-shot--three">
+              <img src="../../assets/img/ee/phone-stages.webp" width="720" height="1510" alt="Chapter list: Cleopatra's Chamber and Save Washington's Portrait" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/phone-dolley-intro.webp" width="720" height="1510" alt="Dolley Madison: We must save General Washington's portrait at once!" loading="lazy" decoding="async">
+              <img src="../../assets/img/ee/phone-cleo-charging.webp" width="720" height="1510" alt="Cleopatra's Chamber with two relics found and the hint glass recharging" loading="lazy" decoding="async">
+            </div>
+            <p><b>The game today</b> Two chapters, 23 relics and no store.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TESTING & FEEDBACK -->
+  <section class="cs" id="testing" style="--n:6;--c:#c8d5e3" aria-labelledby="t6">
+    <p class="cs-tab"><span>6</span> Testing</p>
+    <div class="cs__in">
+      <div class="cs-ba">
+        <div class="cs-ba__copy">
+          <h2 id="t6">One missing coin could end the game.</h2>
+          <p class="cs-lead">The first build had no hints, so if you couldn't find the last relic, you were done. The old plan would have sold you a way out. I made it free, with a short wait.</p>
+          <h3>What I changed</h3>
+          <ul class="cs-list">
+            <li>A magnifying glass fades in once the story has been told.</li>
+            <li>It starts out gray. A gold ring fills around it in 20 seconds.</li>
+            <li>One tap circles a relic, and the wait starts over.</li>
+          </ul>
+        </div>
+        <figure class="cs-ba__shot">
+          <figcaption>Before <span>Stuck means stuck</span></figcaption>
+          <img src="../../assets/img/ee/phone-cleo-before.webp" width="720" height="1510" alt="First version of Cleopatra's Chamber, with no hint button" loading="lazy" decoding="async">
+        </figure>
+        <figure class="cs-ba__shot cs-ba__shot--after cs-ba__shot--spot">
+          <figcaption>After <span>Help is never far off</span></figcaption>
+          <div><img src="../../assets/img/ee/phone-cleo-ready.webp" width="720" height="1510" alt="Current version of Cleopatra's Chamber, with a magnifying glass at the bottom right, ready to use" loading="lazy" decoding="async"></div>
+        </figure>
+      </div>
+
+      <!-- SAMPLE playtest: these three people, their times and their quotes are made up.
+           When real playtests are done, replace the cards and delete the cs-sample label and the note under them. -->
+      <div class="cs-end cs-plays">
+        <h2>Playtest <span class="cs-sample">Sample data</span></h2>
+        <ol>
+          <li><h3>Maya</h3><p class="cs-label">Both chapters in 1:40, 1 hint</p><p><b>Got stuck on</b> the golden coin</p><blockquote>&ldquo;Wait, did she really save the painting?&rdquo;</blockquote></li>
+          <li><h3>Andre</h3><p class="cs-label">Both chapters in 4:15, 2 hints</p><p><b>Got stuck on</b> the snake</p><blockquote>&ldquo;I kept looking on the floor. Of course it's in the vines.&rdquo;</blockquote></li>
+          <li><h3>Priya</h3><p class="cs-label">Both chapters in 2:55, 1 hint</p><p><b>Got stuck on</b> the miniature portrait</p><blockquote>&ldquo;I found two more while I was waiting for the hint.&rdquo;</blockquote></li>
+        </ol>
+        <p class="cs-note">These players, times and quotes are made up to show what I plan to record. Real playtests come next.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FINAL DELIVERABLES + CONCLUSION -->
+  <section class="cs cs--dark" id="final" style="--n:7;--c:#1c2f47" aria-labelledby="t7">
+    <p class="cs-tab"><span>7</span> Final</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t7">Help them get out.</h2>
+        <div>
+          <p class="cs-lead">Three tasks, each with its own title card. Tap through them here, or play both chapters for real.</p>
+          <p class="cs-links">
+            <a class="button" href="/ee/" target="_blank">Play the game</a>
+            <a class="button button--line" href="../../assets/files/ee-case-study.pdf" target="_blank">Full case study (PDF)</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- CLICKABLE PROTOTYPES. The first step of each is its Task Title Card. data-say is the caption under the phone. -->
+      <div class="cs-protos">
+        <div class="cs-proto" role="group" aria-label="Task 1: Help Cleopatra pack">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/ee/logo.svg" width="436" height="193" alt=""><span>Task 01</span><b>Help Cleopatra pack</b><p>Find the eight things she needs before she goes to Caesar.</p></div>
+            <img data-say="She tells you why she has to leave." src="../../assets/img/ee/phone-cleo-intro.webp" width="720" height="1510" alt="Cleopatra: My brother's gone mad with power!" loading="lazy">
+            <img data-say="The cat and the scarab are packed. Six to go." src="../../assets/img/ee/phone-cleo-charging.webp" width="720" height="1510" alt="Cleopatra's Chamber, two relics found" loading="lazy">
+            <img data-say="All eight found. Chapter complete." src="../../assets/img/ee/phone-cleo-won.webp" width="720" height="1510" alt="Victory screen: The chamber is restored" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 2: Use a hint">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/ee/logo.svg" width="436" height="193" alt=""><span>Task 02</span><b>Use a hint</b><p>Stuck? Let the magnifying glass do the looking.</p></div>
+            <img data-say="The ring takes 20 seconds. Keep looking." src="../../assets/img/ee/phone-cleo-charging.webp" width="720" height="1510" alt="The magnifying glass is gray while its gold ring fills" loading="lazy">
+            <img data-say="Full color means it's ready." src="../../assets/img/ee/phone-cleo-ready.webp" width="720" height="1510" alt="The magnifying glass is in full color" loading="lazy">
+            <img data-say="There it is: a gold coin on a gold table." src="../../assets/img/ee/phone-cleo-glow.webp" width="720" height="1510" alt="A gold ring circles the golden coin on the table" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 3: Save Washington's portrait">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/ee/logo.svg" width="436" height="193" alt=""><span>Task 03</span><b>Save the portrait</b><p>Gather 15 relics while the city burns outside.</p></div>
+            <img data-say="Dolley doesn't have long." src="../../assets/img/ee/phone-dolley-intro.webp" width="720" height="1510" alt="Dolley Madison: The British are burning down the White House!" loading="lazy">
+            <img data-say="Fifteen relics this time, and better hiding places." src="../../assets/img/ee/phone-dolley-play.webp" width="720" height="1510" alt="Dolley Madison's parlor, three relics found" loading="lazy">
+            <img data-say="Washington makes it out." src="../../assets/img/ee/phone-dolley-won.webp" width="720" height="1510" alt="Victory screen: The portrait is saved" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-tag">
+        <img src="../../assets/img/ee/alcatraz-cell.webp" width="850" height="850" alt="A prison cell with a dummy head in the bed, a paddle, a raft and a hole in the wall" loading="lazy" decoding="async">
+        <img src="../../assets/img/ee/alcatraz-story.webp" width="850" height="850" alt="A prisoner in a blue shirt in his cell, with the bay outside the window" loading="lazy" decoding="async">
+        <div>
+          <p class="cs-label">In progress</p>
+          <h3>Chapter III: Alcatraz, 1962</h3>
+          <p>Three men left dummy heads in their beds and pushed off into the bay on a raft made of raincoats. No one has ever proved what happened to them. The room is painted; the chapter isn't playable yet.</p>
+        </div>
+      </div>
+
+      <div class="cs-end">
+        <h2>What I learned</h2>
+        <ol>
+          <li><h3>The truth is the best hook.</h3><p>Stranger than fiction: a burning capital and one painting to save.</p></li>
+          <li><h3>A short wait keeps you looking.</h3><p>If hints were instant, you'd stop searching. A short wait gives you enough time to find something yourself.</p></li>
+          <li><h3>Make it fun before you price it.</h3><p>I had a store, two currencies and a leaderboard before I had anything to play.</p></li>
+        </ol>
+        <p class="cs-next"><b>Next steps</b> Playtest with people who have never played anything like it. End each chapter with a card on what really happened. Finish Alcatraz.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page cs-after">
+    <details class="cs-sources">
+      <summary>Sources and credits</summary>
+      <ul>
+        <li>How people learn about the past: <a href="https://www.historynewsnetwork.org/article/lights-camera-survey-americans-give-history-a-scre" target="_blank" rel="noopener">Pete Burkholder, History News Network (2021)</a>, on the survey by the <a href="https://www.historians.org/history-culture-survey" target="_blank" rel="noopener">American Historical Association</a> and Fairleigh Dickinson University</li>
+        <li>Cleopatra and Caesar: <a href="https://www.worldhistory.org/Cleopatra_VII/" target="_blank" rel="noopener">World History Encyclopedia</a></li>
+        <li>Washington's portrait: <a href="https://www.nps.gov/articles/dolley-madison-washingtons-portrait.htm" target="_blank" rel="noopener">National Park Service</a> and the <a href="https://whitehousehistory.org/an-american-icon" target="_blank" rel="noopener">White House Historical Association</a></li>
+        <li>Alcatraz: <a href="https://www.fbi.gov/history/famous-cases/alcatraz-escape" target="_blank" rel="noopener">FBI, famous cases</a></li>
+        <li>Monkey Island screenshots are from the <a href="https://store.steampowered.com/app/32360/" target="_blank" rel="noopener">2009 Special Edition's store page</a>, which shows both the new and the original art. They belong to Lucasfilm Games</li>
+        <li>Most of the game's artwork, including the rooms, relics, characters and poster, was made with ChatGPT</li>
+        <li>Game screens are from the live build, December 2026. The "before" screen is the version without hints</li>
+        <li>The playtest in Testing is sample data, and Nora is not a real person</li>
+      </ul>
+    </details>
+    <nav class="project__pager" aria-label="More projects">
+      <a href="../dubl/" rel="prev"><span>Previous</span>Dubl Soda</a>
+      <a href="../va/" rel="next"><span>Next</span>Various Artists</a>
+    </nav>
   </div>
-  <a class="ddlinks" href="/ee/" target="_blank">Play the game</a>
-  <nav class="project__pager" aria-label="More projects">
-    <a href="../dubl/" rel="prev"><span>Previous</span>Dubl Soda</a>
-    <a href="../va/" rel="next"><span>Next</span>Various Artists</a>
+
+  <nav class="cs-rail" aria-label="Case study sections">
+    <a href="#overview"><span>Overview</span></a>
+    <a href="#idea"><span>Big idea</span></a>
+    <a href="#solution"><span>Solution</span></a>
+    <a href="#audience"><span>Audience</span></a>
+    <a href="#process"><span>Process</span></a>
+    <a href="#testing"><span>Testing</span></a>
+    <a href="#final"><span>Final</span></a>
   </nav>
 </article>
 </main>

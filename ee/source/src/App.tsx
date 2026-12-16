@@ -76,7 +76,7 @@ const LEVELS: Record<LevelId, Level> = {
     intro: {
       portrait: "dolly-img.png",
       slideFrom: "right",
-      // Same spot Dolly had in the old intro art: lower right, running a little
+      // Same spot Dolley had in the old intro art: lower right, running a little
       // past the right and bottom edges.
       box: { left: 23, top: 46.6, width: 87 },
       text: "dolly-text.png",
@@ -120,7 +120,7 @@ if (import.meta.env.DEV) {
 function Icon({
   name,
 }: {
-  name: "home" | "settings" | "back" | "sound" | "close"
+  name: "home" | "settings" | "back" | "close"
 }) {
   const paths = {
     home: <path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6" />,
@@ -131,12 +131,6 @@ function Icon({
       </>
     ),
     back: <path d="m15 18-6-6 6-6" />,
-    sound: (
-      <>
-        <path d="M5 10v4h3l5 4V6l-5 4H5Z" />
-        <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
-      </>
-    ),
     close: <path d="m7 7 10 10M17 7 7 17" />,
   }
   return (
@@ -301,6 +295,66 @@ function isMaskHit(mask: ObjectMask, x: number, y: number, padding: number) {
   return false
 }
 
+/** The magnifying glass. Its gold ring takes 20 seconds to fill (the timing is
+ *  `.hint-ring-fill` in index.css); only a full ring gives a hint. `round` goes
+ *  up by one each time the ring has to start over. */
+function HintButton({
+  round,
+  ready,
+  paused,
+  onReady,
+  onUse,
+}: {
+  round: number
+  ready: boolean
+  paused: boolean
+  onReady: () => void
+  onUse: () => void
+}) {
+  return (
+    <button
+      className={`hint-button ${ready ? "hint-ready" : ""} ${paused ? "hint-paused" : ""}`}
+      onPointerUp={(e) => e.stopPropagation()}
+      onClick={() => ready && onUse()}
+      aria-disabled={!ready}
+      aria-label={ready ? "Use a hint" : "Hint is charging"}
+    >
+      <svg className="hint-ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="hint-ring-track" cx="50" cy="50" r="46" />
+        <circle
+          key={round}
+          className="hint-ring-fill"
+          cx="50"
+          cy="50"
+          r="46"
+          pathLength="1"
+          onAnimationEnd={onReady}
+        />
+      </svg>
+      <img src={asset("hint-glass.png")} alt="" draggable={false} />
+      {ready && <i className="sparkles hint-sparkles" aria-hidden="true" />}
+    </button>
+  )
+}
+
+/** A thin gold ring that closes in around the hinted object, so a hint still
+ *  shows when a gold object is sitting on something gold. */
+function HintHalo({ mask }: { mask: ObjectMask }) {
+  const [x1, y1, x2, y2] = mask.bbox
+  const size = Math.hypot(x2 - x1, y2 - y1) + 70
+  return (
+    <span
+      className="hint-halo"
+      aria-hidden="true"
+      style={{
+        left: `${((x1 + x2) / 2 / SCENE_W) * 100}%`,
+        top: `${((y1 + y2) / 2 / SCENE_H) * 100}%`,
+        width: `${(size / SCENE_W) * 100}%`,
+      }}
+    />
+  )
+}
+
 type Flight = { id: number; dx: number; dy: number } | null
 
 function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
@@ -310,8 +364,10 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
   const [flight, setFlight] = useState<Flight>(null)
   const [bursting, setBursting] = useState<number | null>(null)
   const [settings, setSettings] = useState(false)
-  const [sound, setSound] = useState(true)
   const [haptics, setHaptics] = useState(true)
+  const [hintRound, setHintRound] = useState(0)
+  const [hintReady, setHintReady] = useState(false)
+  const [hinted, setHinted] = useState<number | null>(null)
   // Intro plays over the already-rendered scene, so the hidden objects are
   // loaded and on the board before the player ever sees it.
   const [intro, setIntro] = useState<"playing" | "leaving" | "done">("playing")
@@ -340,6 +396,27 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
     return () => window.clearTimeout(finish)
   }, [flight])
 
+  // The hinted object glows for a few seconds, then blends back in.
+  useEffect(() => {
+    if (hinted === null) return
+    const fade = window.setTimeout(() => setHinted(null), 4200)
+    return () => window.clearTimeout(fade)
+  }, [hinted])
+
+  const rechargeHint = () => {
+    setHintReady(false)
+    setHintRound((round) => round + 1)
+  }
+
+  const takeHint = () => {
+    const unfound = objects.filter(
+      (object) => !found.includes(object.id) && object.id !== flight?.id,
+    )
+    if (!unfound.length) return
+    setHinted(unfound[Math.floor(Math.random() * unfound.length)].id)
+    rechargeHint()
+  }
+
   const handleBoardTap = (event: React.PointerEvent<HTMLElement>) => {
     if (flight || settings || intro !== "done") return
     const frame = frameRef.current
@@ -366,6 +443,7 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
       ? clueRect.top + clueRect.height / 2
       : rect.top + rect.height / 5
     if (haptics && navigator.vibrate) navigator.vibrate(18)
+    if (item.id === hinted) setHinted(null)
     setFlight({ id: item.id, dx: targetX - objectX, dy: targetY - objectY })
   }
 
@@ -374,9 +452,12 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
     setFlight(null)
     setBursting(null)
     setSettings(false)
+    setHinted(null)
+    rechargeHint()
   }
 
   const flying = flight && objects[flight.id - 1]
+  const won = total > 0 && found.length === total
 
   return (
     <main
@@ -401,13 +482,16 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
         return (
           <img
             key={object.id}
-            className={`placed-object ${hidden ? "object-hidden" : ""}`}
+            className={`placed-object ${hidden ? "object-hidden" : ""} ${
+              hinted === object.id ? "object-hinted" : ""
+            }`}
             src={asset(object.src)}
             alt=""
             draggable={false}
           />
         )
       })}
+      {hinted !== null && <HintHalo key={hinted} mask={objects[hinted - 1].mask} />}
       {flying && (
         <img
           className="flying-object"
@@ -465,7 +549,7 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
                 }}
                 className={`clue ${isFound ? "clue-found" : ""} ${
                   isBursting ? "clue-burst" : ""
-                }`}
+                } ${hinted === object.id ? "clue-hinted" : ""}`}
               >
                 <ObjectIcon mask={object.mask} src={object.src} />
                 <span>{object.name}</span>
@@ -478,6 +562,16 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
 
       {intro === "done" && total > 0 && (
         <div className="board-instruction">Tap the hidden treasures</div>
+      )}
+
+      {intro === "done" && total > 0 && !won && (
+        <HintButton
+          round={hintRound}
+          ready={hintReady}
+          paused={settings}
+          onReady={() => setHintReady(true)}
+          onUse={takeHint}
+        />
       )}
 
       {intro !== "done" && (
@@ -533,13 +627,6 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
             </button>
             <span className="modal-kicker">Game menu</span>
             <h2>Settings</h2>
-            <button className="setting-row" onClick={() => setSound(!sound)}>
-              <span>
-                <Icon name="sound" />
-                Sound
-              </span>
-              <i className={sound ? "toggle on" : "toggle"} />
-            </button>
             <button
               className="setting-row"
               onClick={() => setHaptics(!haptics)}
@@ -555,7 +642,7 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
         </div>
       )}
 
-      {total > 0 && found.length === total && !bursting && (
+      {won && !bursting && (
         <div
           className="modal-backdrop victory"
           onPointerUp={(e) => e.stopPropagation()}
