@@ -100,9 +100,6 @@
       <h2 class="site-footer__heading">Say hello</h2>
       <ul>
         <li><a href="mailto:{{email}}">{{email}}</a></li>
-        <!-- Add your profiles below. Delete any you do not use. -->
-        <li><a href="https://www.linkedin.com/" rel="noopener" target="_blank">LinkedIn</a></li>
-        <li><a href="https://www.behance.net/" rel="noopener" target="_blank">Behance</a></li>
       </ul>
     </div>
   </div>
