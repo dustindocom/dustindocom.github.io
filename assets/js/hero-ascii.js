@@ -41,10 +41,10 @@
     /* birds (when one of the sky layers is birds) */
     birdWait: 2.5,        // seconds after the page opens before the first group flies in, 0 to 20
     birdEvery: 5,         // seconds between one group arriving and the next (at least one group per sky loop)
-    birdEveryVary: 0.47,  // 0 = like clockwork, 1 = bunched up and spread out at random
+    birdEveryVary: 0.81,  // 0 = like clockwork, 1 = bunched up and spread out at random
     birdGroup: 7,         // birds in a group
     birdGroupVary: 0.7,   // how much that number differs between groups: 0 = all the same, 1 = from a lone bird up to double, 10 = up to eleven times
-    birdShapeVary: 0.4,   // formations: 0 = every group flies in a V, 1 = wide, narrow, one-sided, single file, crescents, clusters
+    birdShapeVary: 1,     // formations: 0 = every group flies in a V, 1 = wide, narrow, one-sided, single file, crescents, clusters
     birdSpacing: 2.85,    // room between birds in a group
     birdDistance: 2.85,   // how far away they are: 0.3 = close, 6 = far off (smaller, paler, slower across the sky)
     birdDistanceVary: 0.94, // how much distance differs between groups: 0 = all the same, 1 = from four times closer to four times farther
@@ -52,7 +52,7 @@
     birdSizeVary: 0.5,    // how much smaller the far birds are
     birdHeading: 180,     // direction of flight in degrees: 0 = right, 90 = up, 180 = left, 270 = down
     birdSpeed: 1.5,       // flying speed
-    birdFlap: 1,          // wingbeat speed
+    birdFlap: 0.55,       // wingbeat speed
     birdCamera: -30,      // where we watch from: -90 = straight below, 0 = level with them, 90 = straight above
     birdLens: 0.15,       // perspective: how much bigger the parts nearest to us look
     birdX: 1,             // turn every bird, in degrees: X rolls (beak to tail), Y pitches (wing to wing), Z spins (top to bottom)
