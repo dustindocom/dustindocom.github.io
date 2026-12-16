@@ -58,7 +58,7 @@ UPLOAD (FTP)
 REPLACE THESE PLACEHOLDERS
   * Name, domain and email: the settings at the top of assets/js/shell.js. Also search
     sitemap.xml and robots.txt for dustindo.com, and the contact page for the email.
-  * LinkedIn / Behance links: in the footer in shell.js, and on the contact page.
+  * LinkedIn / Behance links: commented out on the contact page (not in the footer).
   * All text on the project, about and contact pages.
   * assets/img/social-share.svg is used by link previews. Many networks want a
     1200x630 JPG or PNG, so swap in one and update the og:image line in shell.js.
