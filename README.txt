@@ -11,6 +11,7 @@ FOLDERS
   assets/js/shell.js      THE SHARED PARTS: head extras, header + nav, footer (edit once, every page updates)
   assets/css/style.css    All colors, sizes, breakpoints (see the top of the file)
   assets/js/site.js       Small script (accordion, offline links). Loaded by shell.js.
+  assets/js/hero-ascii.js Moving ASCII picture behind the homepage hero. Settings at the top; open index.html?tune for sliders
   assets/img/             Logo, favicon and placeholder images (replace them)
   assets/img/stickers/    Placeholder stickers for the tabs and dividers (replace them)
 
