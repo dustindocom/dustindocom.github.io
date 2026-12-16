@@ -3,38 +3,328 @@
 <head>
 <meta charset="utf-8">
 <title>Dubl Soda | Dustin Do</title>
-<meta name="description" content="Dubl Soda: a create-a-flavor prototype where people vote on fruit pairings and submit a flavor of their own.">
+<meta name="description" content="Dubl Soda, a case study by Dustin Do: a mixed soda brand and a Create-A-Flavor contest built on one idea, that two flavors are always better than one.">
 <script src="../../assets/js/shell.js"></script>
 </head>
-<body style="--nav-bg:#d3a84f;">
+<body style="--nav-bg:#ffb54d;">
 <site-header></site-header>
 <main id="main" data-theme="dubl">
-<article class="page project" style="--c:#d3a84f">
-  <p class="crumbs"><a href="../">Works</a> / Dubl Soda</p>
-  <header class="page__head">
-    <h1>Dubl Soda</h1>
-    <p>A create-a-flavor prototype for a mixed-soda brand: people vote on fruit pairings, then mix and submit a flavor of their own.</p>
-  </header>
-  <figure class="project__hero">
-    <img class="focal " src="../../assets/img/dubl-main.jpg" width="800" height="500" alt="Main image for Dubl Soda" style="--fx:400;--fy:250;--iw:800;--ih:500" decoding="async">
-  </figure>
-  <dl class="project__meta">
-    <div><dt>Year</dt><dd>2026</dd></div>
-    <div><dt>Role</dt><dd>Concept, branding and UI design</dd></div>
-    <div><dt>Tools</dt><dd>Figma, React</dd></div>
-  </dl>
-  <div class="project__body prose">
-    <h2>The challenge</h2>
-    <p>Dubl needed a way to turn "mix your own soda" into something people would actually play with online, not just read about.</p>
-    <h2>The process</h2>
-    <p>I built a create-a-flavor prototype: a grid of fruit pairings people vote on, then a step to name and submit their own combination for a chance at prizes and recognition.</p>
-    <h2>The result</h2>
-    <p>A self-contained voting and submission flow that doubles as a flavor-research tool and a piece of brand marketing.</p>
+<!-- CASE STUDY: seven sections, one idea each, built like works/va/. Every section is
+       <section class="cs" id="..." style="--n:2;--c:#color">   --n = its number (places the tab), --c = its color
+     Dubl's own colors and the two-tone hero are in assets/css/style.css under "Dubl Soda's version". -->
+<article class="case">
+
+  <!-- 1. OVERVIEW / PERSONAL INTEREST -->
+  <section class="cs cs--dark cs--hero" id="overview" style="--n:1;--c:#b81d67" aria-labelledby="t1">
+    <div class="cs-two">
+      <div class="cs__in">
+        <div class="cs-hero">
+          <div class="cs-hero__copy">
+            <p class="crumbs"><a href="../">Works</a> / Dubl Soda</p>
+            <h1 id="t1"><img src="../../assets/img/dubl/logo.webp" width="575" height="400" alt="Dubl Mixed Soda"></h1>
+            <p class="cs-hero__line">Two flavors are always better than one.</p>
+            <p class="cs-links">
+              <a class="button" href="/dubl/" target="_blank">Create a flavor</a>
+            </p>
+            <dl class="cs-facts">
+              <div><dt>Year</dt><dd>2026</dd></div>
+              <div><dt>Role</dt><dd>Concept, branding, UI/UX design</dd></div>
+              <div><dt>Tools</dt><dd>Adobe Creative Suite, Figma, React</dd></div>
+            </dl>
+          </div>
+          <img class="cs-two__bottle" src="../../assets/img/dubl/bottle.webp" width="1122" height="1402" alt="A Raspberry/Orange Dubl bottle splashing out of crushed ice, with a label that is half raspberry, half orange">
+        </div>
+      </div>
+    </div>
+    <div class="cs__in">
+      <div class="cs-row cs-row--photo">
+        <figure class="cs-mix">
+          <div><b>65%</b> Pink lemonade</div>
+          <div><b>35%</b> 7-Up</div>
+          <figcaption>My In-N-Out go-to</figcaption>
+        </figure>
+        <div>
+          <p class="cs-label">Personal interest</p>
+          <h2>I've always mixed my own sodas.</h2>
+          <p class="cs-lead">Root beer, Dr Pepper, cola, cherry Coke: at a soda fountain, I mix them all. I love turning flavors everyone knows into something of my own.</p>
+          <p>It's the same when I cook. My favorite job is concocting the sauce.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE BIG IDEA / HOW MIGHT WE -->
+  <section class="cs cs--dark" id="idea" style="--n:2;--c:#111111" aria-labelledby="t2">
+    <p class="cs-tab"><span>2</span> Big idea</p>
+    <div class="cs__in">
+      <h2 class="cs-big" id="t2"><span class="cs-hmw">How might we</span> get people excited about a soda they've <mark>never tasted</mark>?</h2>
+      <div class="cs-row cs-row--label">
+        <img src="../../assets/img/dubl/label-raspberry-orange.webp" width="501" height="750" alt="Dubl label for Raspberry/Orange, split down the middle into raspberry pink and orange" loading="lazy" decoding="async">
+        <div>
+          <p class="cs-lead">You know raspberry. You know orange. You've probably never had them together, but you can already imagine it.</p>
+          <p class="cs-lead">Every Dubl mixes two flavors, and the two-tone label says so before you read a word. It's new, but it isn't a mystery. That's what makes you curious.</p>
+          <p>Raspberry/Orange is the flagship. It's also the one I most want to try.</p>
+        </div>
+      </div>
+      <div class="cs-end cs-why">
+        <h2>Why it works</h2>
+        <div class="cs-why__lead">
+          <figure class="cs-winner">
+            <img src="../../assets/img/dubl/lays-2025.webp" width="1500" height="760" alt="Lay's three Do Us a Flavor finalists for 2025: Valentina &amp; Lime, Bacon Grilled Cheese, which won, and Wavy Korean-Style Fried Chicken" loading="lazy" decoding="async">
+            <span class="cs-winner__badge"><b>$1M</b> winner</span>
+          </figure>
+          <div>
+            <p class="cs-label">Lay's "Do Us a Flavor"</p>
+            <h3>Lay's asked fans for a flavor. They got <mark>14.4 million</mark> ideas in 2014.</h3>
+            <p class="cs-lead">Anyone could invent a chip, and fans voted for the winner. <span style="white-space:nowrap">Create-A-Flavor</span> does the same for soda.</p>
+            <p>In 2025, Bacon Grilled Cheese beat more than 700,000 ideas and won its inventor <strong>$1 million</strong>.</p>
+            <p><a class="cs-link" href="https://d3.harvard.edu/platform-digit/submission/lays-increases-sales-by-asking-customers-to-do-us-a-flavor/" target="_blank" rel="noopener">See how Lay's did it (Harvard Business School student case)</a></p>
+            <p><a class="cs-link" href="https://www.keurigdrpepper.com/wp-content/uploads/2025/06/KDP-2025-Beverage-Trend-Report.pdf" target="_blank" rel="noopener">See the report from Keurig Dr Pepper (PDF)</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THE SOLUTION -->
+  <section class="cs" id="solution" style="--n:3;--c:#f0c900" aria-labelledby="t3">
+    <p class="cs-tab"><span>3</span> Solution</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t3">Create-A-Flavor: the next Dubl is up to you.</h2>
+        <p class="cs-lead">Once a season, fans pair two flavors and vote on each other's mixes. The winner gets bottled. Entering means thinking in twos, which is the whole brand.</p>
+      </div>
+      <ol class="cs-cards">
+        <li>
+          <img src="../../assets/img/dubl/cap-qr.webp" width="960" height="540" alt="Mockup of a bottle cap held between two fingers, with a QR code printed inside" loading="lazy" decoding="async">
+          <h3>Awareness</h3>
+          <p>A QR code under the cap opens the contest, so every bottle is an invitation.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/dubl/crop-picker.webp" width="960" height="540" alt="The flavor picker stopped on Raspberry and Orange" loading="lazy" decoding="async">
+          <h3>Engagement</h3>
+          <p>Vote for five mixes, then make your own. With 22 fruits, there are 231 possible pairs.</p>
+        </li>
+        <li>
+          <img src="../../assets/img/dubl/label-limited.webp" width="960" height="540" alt="A Cherry/Blueberry label with a Fan Voted Flavor badge" loading="lazy" decoding="async">
+          <h3>Ownership</h3>
+          <p>The first person to submit the winning pair gets their name on a limited-edition bottle.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. AUDIENCE RESEARCH / PERSONA -->
+  <section class="cs" id="audience" style="--n:4;--c:#f9dbe7" aria-labelledby="t4">
+    <p class="cs-tab"><span>4</span> Audience</p>
+    <div class="cs__in">
+      <div class="cs-row cs-row--even cs-row--top">
+        <div>
+          <h2 id="t4">They're already mixing.</h2>
+          <p class="cs-lead">Dirty sodas, mocktails, secret fountain recipes: Gen Z already treats a drink as something you make your own. Dubl gives that habit a bottle.</p>
+          <!-- CONFIRM: this quote comes from the Maya R. interview in the class deck (Oct. 18, 2026) -->
+          <p>I asked a 24-year-old barista about seeing her name on one. &ldquo;I'd screenshot that and post it immediately.&rdquo; It mattered more to her than cash.</p>
+          <p class="cs-links"><a class="cs-link" href="https://www.bevnet.com/news/2025/gen-z-is-thirsty-for-soda-innovation-says-keurig-dr-pepper-trend-report" target="_blank" rel="noopener">Gen Z is thirsty for soda (BevNET)</a>
+          <a class="cs-link" href="https://www.keurigdrpepper.com/wp-content/uploads/2025/06/KDP-2025-Beverage-Trend-Report.pdf" target="_blank" rel="noopener">Keurig Dr Pepper's full report (PDF)</a></p>
+        </div>
+        <figure class="cs-bars">
+          <figcaption>Gen Z and what they drink</figcaption>
+          <dl>
+            <div style="--v:75%" class="is-top"><dt>Customize their drinks</dt><dd>75%</dd></div>
+            <div style="--v:72%"><dt>Try a new drink every month</dt><dd>72%</dd></div>
+            <div style="--v:53%"><dt>Choose drinks to "stand out"</dt><dd>53%</dd></div>
+          </dl>
+          <p class="cs-note">Gen Z adults in an online survey of 4,031 U.S. adults, March 2025. Keurig Dr Pepper, State of Beverages.</p>
+        </figure>
+      </div>
+      <div class="cs-persona">
+        <img src="../../assets/img/dubl/persona-lex.webp" width="1122" height="1402" alt="A young woman in a print studio, holding a raspberry swatch and an orange swatch" loading="lazy" decoding="async">
+        <div class="cs-persona__who">
+          <p class="cs-label">Persona</p>
+          <h3>Lex Tran, 21</h3>
+          <p>Marketing student in San Diego. She grew up mixing everything at the fountain, and now posts her drink combos to a small but loyal TikTok following.</p>
+          <blockquote>&ldquo;I want my taste to actually count. Let me make something and see it out in the world.&rdquo;</blockquote>
+        </div>
+        <dl class="cs-fixes">
+          <div><dt>Limited drops give her no say</dt><dd>Fans make the flavors, and fans pick the winner</dd></div>
+          <div><dt>QR codes lead to long forms</dt><dd>No account. A name and email, or skip both</dd></div>
+          <div><dt>The same few flavors everywhere</dt><dd>231 pairs, and a new winner every season</dd></div>
+        </dl>
+      </div>
+      <p class="cs-note">Lex is a composite, not a real person. Her photo was made with AI.</p>
+    </div>
+  </section>
+
+  <!-- 5. DESIGN PROCESS (carousel) -->
+  <section class="cs" id="process" style="--n:5;--c:#fefcfc" aria-labelledby="t5">
+    <p class="cs-tab"><span>5</span> Process</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t5">The cap is the ticket.</h2>
+        <p class="cs-lead">I sketched about a dozen ways to enter, then cut every step that didn't move someone closer to submitting a flavor.</p>
+      </div>
+      <!-- Each <li> is one slide. data-stage groups slides under the Sketches / Roughs / Final buttons. -->
+      <div class="cs-car" role="region" aria-roledescription="carousel" aria-label="Design process">
+        <div class="cs-car__bar">
+          <div class="cs-car__stages">
+            <button type="button" data-go="Sketches">Sketches</button>
+            <button type="button" data-go="Roughs">Roughs</button>
+            <button type="button" data-go="Final">Final</button>
+          </div>
+          <div class="cs-car__arrows">
+            <button type="button" data-step="-1" aria-label="Previous slide">&larr;</button>
+            <button type="button" data-step="1" aria-label="Next slide">&rarr;</button>
+          </div>
+        </div>
+        <ol class="cs-car__track" tabindex="0" aria-label="Process slides">
+          <li data-stage="Sketches">
+            <img class="cs-fit" style="background:#faf9f5" src="../../assets/img/dubl/sketch.webp" width="1600" height="1116" alt="Sketch of three phone screens: scan the cap, pick two, share" loading="lazy" decoding="async">
+            <p><b>The flow</b> Scan the cap, pick two, share. No sign-up.</p>
+          </li>
+          <li data-stage="Roughs">
+            <div class="cs-shot cs-shot--wire">
+              <img src="../../assets/img/dubl/wire-low.webp" width="720" height="1362" alt="Low-fidelity wireframe: a grid of nine empty boxes and one button" loading="lazy" decoding="async">
+              <img src="../../assets/img/dubl/wire-mid.webp" width="720" height="1362" alt="Medium-fidelity wireframe: Pick two flavors, with a search bar, nine flavors and a Mix it button" loading="lazy" decoding="async">
+            </div>
+            <p><b>Wireframes</b> The picker matters most. It's where "two beat one" becomes something you do.</p>
+          </li>
+          <li data-stage="Roughs">
+            <img src="../../assets/img/dubl/popup-concepts.webp" width="1680" height="1180" alt="Six concept images of a soda kiosk guarded by two men in suits and sunglasses" loading="lazy" decoding="async">
+            <p><b>Pop-up concepts</b> Six AI-generated takes on a soda kiosk with its own security detail.</p>
+          </li>
+          <li data-stage="Final">
+            <img class="cs-fit" style="background:#e9e4dc" src="../../assets/img/dubl/labels.webp" width="1600" height="1117" alt="Five two-tone Dubl labels: Raspberry/Orange, Grape/Blueberry, Strawberry/Kiwi, a limited-edition Cherry/Blueberry and a black and white Create-A-Flavor label" loading="lazy" decoding="async">
+            <p><b>Labels</b> One split, any two colors. Create-A-Flavor stays black and white until you fill it in.</p>
+          </li>
+          <li data-stage="Final">
+            <div class="cs-shot cs-shot--three">
+              <img src="../../assets/img/dubl/phone-vote0.webp" width="720" height="1510" alt="Voting screen: nine flavor pairs, 0 of 5 votes" loading="lazy" decoding="async">
+              <img src="../../assets/img/dubl/phone-picked.webp" width="720" height="1510" alt="Flavor picker stopped on Raspberry and Orange" loading="lazy" decoding="async">
+              <img src="../../assets/img/dubl/phone-done.webp" width="720" height="1510" alt="Success screen thanking lexmixes for Raspberry/Orange" loading="lazy" decoding="async">
+            </div>
+            <p><b>The live prototype</b> The label's split runs through every screen, so your mix fills the phone.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TESTING & FEEDBACK. CONFIRM: dates, participants, times and findings come from the "Testing and Results" page of the class deck -->
+  <section class="cs" id="testing" style="--n:6;--c:#ffd9a3" aria-labelledby="t6">
+    <p class="cs-tab"><span>6</span> Testing</p>
+    <div class="cs__in">
+      <div class="cs-ba">
+        <div class="cs-ba__copy">
+          <h2 id="t6">The first version gave nobody a reason to vote.</h2>
+          <p class="cs-lead">You picked two flavors, hit "Mix it," and you were done. But a fan-voted contest needs votes. So I put voting first: five votes unlock the flavor picker.</p>
+          <h3>What I changed</h3>
+          <ul class="cs-list">
+            <li>Voting is the way in, so everyone who enters has voted.</li>
+            <li>A progress bar shows how close you are to making your own.</li>
+            <li>Pairs show no names or vote counts, so every mix gets a fair look.</li>
+          </ul>
+        </div>
+        <figure class="cs-ba__shot">
+          <figcaption>Before <span>Pick two and you're done</span></figcaption>
+          <img src="../../assets/img/dubl/phone-first.webp" width="720" height="1510" alt="First version: a search bar, Mango plus Lime chips, nine flavors and a Mix it button, with no voting" loading="lazy" decoding="async">
+        </figure>
+        <figure class="cs-ba__shot cs-ba__shot--after" style="--ring-top:64.4%;--ring-h:7.6%">
+          <figcaption>After <span>Vote first, then make your own</span></figcaption>
+          <div><img src="../../assets/img/dubl/phone-vote3.webp" width="720" height="1510" alt="Current version: nine flavor pairs with three checked, and a Votes Required bar at 3 of 5" loading="lazy" decoding="async"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FINAL DELIVERABLES + CONCLUSION -->
+  <section class="cs cs--dark" id="final" style="--n:7;--c:#3933b9" aria-labelledby="t7">
+    <p class="cs-tab"><span>7</span> Final</p>
+    <div class="cs__in">
+      <div class="cs-head">
+        <h2 id="t7">What would you mix?</h2>
+        <div>
+          <p class="cs-lead">Three tasks, each with its own title card. Tap through them here, or make a flavor in the live prototype.</p>
+          <p class="cs-links">
+            <a class="button" href="/dubl/" target="_blank">Live prototype</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- CLICKABLE PROTOTYPES. The first step of each is its Task Title Card. data-say is the caption under the phone. -->
+      <div class="cs-protos">
+        <div class="cs-proto" role="group" aria-label="Task 1: Vote for five flavors">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/dubl/logo.webp" width="575" height="400" alt=""><span>Task 01</span><b>Vote for five flavors</b><p>Scan the cap and pick the mixes you'd want to drink.</p></div>
+            <img data-say="No names and no vote counts. Just the mix." src="../../assets/img/dubl/phone-vote0.webp" width="720" height="1510" alt="Nine flavor pairs, 0 of 5 votes" loading="lazy">
+            <img data-say="Three down, two to go." src="../../assets/img/dubl/phone-vote3.webp" width="720" height="1510" alt="Three pairs checked, 3 of 5 votes" loading="lazy">
+            <img data-say="The fifth vote unlocks the picker." src="../../assets/img/dubl/phone-unlocked.webp" width="720" height="1510" alt="Message: You've unlocked the flavor picker" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 2: Create your flavor">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/dubl/logo.webp" width="575" height="400" alt=""><span>Task 02</span><b>Create your flavor</b><p>Spin the two reels until you land on something new.</p></div>
+            <img data-say="Stuck? Random Combo rolls the dice." src="../../assets/img/dubl/phone-unlocked.webp" width="720" height="1510" alt="Flavor picker with two reels and a Random Combo button" loading="lazy">
+            <img data-say="Raspberry and orange. That's the one." src="../../assets/img/dubl/phone-picked.webp" width="720" height="1510" alt="Both reels stopped on Raspberry and Orange" loading="lazy">
+          </div>
+        </div>
+        <div class="cs-proto" role="group" aria-label="Task 3: Enter the contest">
+          <div class="cs-proto__screen">
+            <div class="cs-proto__card is-on" data-say="Tap the card to start."><img src="../../assets/img/dubl/logo.webp" width="575" height="400" alt=""><span>Task 03</span><b>Enter the contest</b><p>Leave a name for the bottle, or enter without one.</p></div>
+            <img data-say="Lex adds the name she'd want on the bottle." src="../../assets/img/dubl/phone-filled.webp" width="720" height="1510" alt="Confirm screen for Raspberry/Orange with a username and email filled in" loading="lazy">
+            <img data-say="She's in. Now it's up to the voters." src="../../assets/img/dubl/phone-done.webp" width="720" height="1510" alt="Success screen: Thank you, lexmixes" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-tag">
+        <img src="../../assets/img/dubl/popup.webp" width="1100" height="1100" alt="Mockup of a black Dubl kiosk at a street fair, guarded by two men in suits and sunglasses. It reads: Create your own two-flavor soda combination" loading="lazy" decoding="async">
+        <img src="../../assets/img/dubl/bottle-hand.webp" width="1100" height="1100" alt="Mockup of a hand holding a bottle of Raspberry/Orange Dubl" loading="lazy" decoding="async">
+        <div>
+          <p class="cs-label">Second design component</p>
+          <h3>A contest you can taste</h3>
+          <p>At the pop-up, guests choose two flavors on a screen and drink their mix on the spot. One per person. The bodyguards aren't joking.</p>
+        </div>
+      </div>
+
+      <div class="cs-end">
+        <h2>What I learned</h2>
+        <ol>
+          <li><h3>Let people take part.</h3><p>The contest explains Dubl better than an ad could, because you have to mix two flavors to enter.</p></li>
+          <li><h3>People need a reason to vote.</h3><p>Asking isn't enough. When votes unlock the picker, everyone helps choose before they add their own.</p></li>
+          <li><h3>Small words set big expectations.</h3><p>A label like "Votes required" can decide whether a contest feels open or staged.</p></li>
+        </ol>
+        <p class="cs-next"><b>Next steps</b> Explain why voting comes first, then test again. Then pilot one season in Southern California, and take the pop-up to festivals.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page cs-after">
+    <details class="cs-sources">
+      <summary>Sources and credits</summary>
+      <ul>
+        <li>Lay's "Do Us a Flavor": <a href="https://d3.harvard.edu/platform-digit/submission/lays-increases-sales-by-asking-customers-to-do-us-a-flavor/" target="_blank" rel="noopener">Harvard Business School student case (2018)</a>, 14.4 million submissions in 2014. <a href="https://www.aol.com/articles/lays-announces-us-flavor-competition-110000043.html" target="_blank" rel="noopener">People, via AOL (2025)</a> and <a href="https://www.pepsico.com/newsroom/stories/2026/fans-are-no-longer-just-tasting-flavors-they-are-helping-create-them" target="_blank" rel="noopener">PepsiCo (2026)</a>, the 2025 finalists, winner and prize. The photo of the bags is Lay's</li>
+        <li>New flavors, Gen Z and drinks: <a href="https://www.keurigdrpepper.com/wp-content/uploads/2025/06/KDP-2025-Beverage-Trend-Report.pdf" target="_blank" rel="noopener">Keurig Dr Pepper, State of Beverages 2025 (PDF)</a>, and <a href="https://www.bevnet.com/news/2025/gen-z-is-thirsty-for-soda-innovation-says-keurig-dr-pepper-trend-report" target="_blank" rel="noopener">BevNET's story about it</a></li>
+        <li>Further reading: Jonah Berger, Contagious: Why Things Catch On, and Byron Sharp, How Brands Grow</li>
+        <li>App screens are from the live prototype, December 2026, shown with a made-up entry. The "before" screen in Testing is a mockup of the first version</li>
+        <li>Bottle, cap, pop-up and persona images were made with AI. The labels, logo and QR code on them are Dubl's own artwork</li>
+        <li>The palm tree pattern behind "My In-N-Out go-to" is In-N-Out Burger's artwork</li>
+        <li>Dubl is a concept brand. Other brand names belong to their owners</li>
+      </ul>
+    </details>
+    <nav class="project__pager" aria-label="More projects">
+      <a href="../va/" rel="prev"><span>Previous</span>Various Artists</a>
+      <a href="../ee/" rel="next"><span>Next</span>Epic Escape</a>
+    </nav>
   </div>
-  <a class="ddlinks" href="/dubl/" target="_blank">View the app</a>
-  <nav class="project__pager" aria-label="More projects">
-    <a href="../va/" rel="prev"><span>Previous</span>Various Artists</a>
-    <a href="../ee/" rel="next"><span>Next</span>Epic Escape</a>
+
+  <nav class="cs-rail" aria-label="Case study sections">
+    <a href="#overview"><span>Overview</span></a>
+    <a href="#idea"><span>Big idea</span></a>
+    <a href="#solution"><span>Solution</span></a>
+    <a href="#audience"><span>Audience</span></a>
+    <a href="#process"><span>Process</span></a>
+    <a href="#testing"><span>Testing</span></a>
+    <a href="#final"><span>Final</span></a>
   </nav>
 </article>
 </main>

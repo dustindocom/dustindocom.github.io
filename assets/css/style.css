@@ -93,7 +93,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: var(--head-weight); line-height: var(--head-lead); letter-spacing: var(--head-track); margin: 0 0 .5em; }
 p { margin: 0 0 1em; max-width: 68ch; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-::selection { background: var(--nav-bg); }
+::selection { background: var(--nav-bg); color: var(--nav-ink); }
 
 site-header, site-footer { display: contents; }   /* shared parts injected by assets/js/shell.js; no layout box of their own */
 .skip-link { position: absolute; left: 12px; top: -80px; z-index: 200; background: var(--ink); color: #fff; padding: .6em 1em; border-radius: 8px; }
@@ -130,8 +130,8 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   backdrop-filter: grayscale(82%);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
-.brand img { display: block; height: 40px; padding: 2px 0; width: auto; }
-.site-nav__links { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(14px, 3vw, 40px); }
+.brand img { position: relative; top: -1px; display: block; height: 40px; padding: 2px 0; width: auto; filter: var(--nav-logo, none); }   /* white logo on a dark nav: --nav-logo: brightness(0) invert(1) */
+.site-nav__links { position: relative; top: -1px; list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(14px, 3vw, 40px); }
 .site-nav__links a { text-decoration: none; padding: .5em .2em; font-weight: 500; border-bottom: 2px solid transparent; }
 .site-nav__links a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--nav-ink); }
 .brand[aria-current="page"] { border-bottom: 0; }
@@ -139,6 +139,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 /* "Works" dropdown: hover or keyboard focus reveals it on desktop; the chevron button
    toggles the .is-open class (site.js) so a tap works the same way on touch screens. */
 .nav-dropdown { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav-dropdown > a { line-height: normal; margin: .2em 0; position: relative; top: 1px; }   /* keeps "Works" and its underline level with the other links; the margin holds the bar height */
 .nav-dropdown__toggle {
   appearance: none; background: none; border: 0; margin: 0; padding: .6em .3em;
   color: inherit; cursor: pointer; display: inline-flex; align-items: center;
@@ -164,7 +165,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   display: block; padding: .6em .7em; border-radius: 8px; font-weight: 500;
   color: var(--ink); white-space: nowrap; border-bottom: 0 !important;
 }
-.nav-dropdown__menu a:hover, .nav-dropdown__menu a:focus-visible { background: var(--nav-bg); }
+.nav-dropdown__menu a:hover, .nav-dropdown__menu a:focus-visible { background: var(--nav-bg); color: var(--nav-ink); }
 .nav-dropdown:focus-within .nav-dropdown__menu, .nav-dropdown.is-open .nav-dropdown__menu {
   opacity: 1; visibility: visible; transform: none;
 }
@@ -440,7 +441,7 @@ a.ddlinks { display: inline-block;
   .split__media img { width: auto; max-width: 100%; max-height: 80svh; margin-inline: auto; }
 }
 
-/* ---------- case studies (works/va/) ----------
+/* ---------- case studies (works/va/ and works/dubl/) ----------
    One full-width colored section per idea, each with a binder tab on its top edge, like the homepage dividers.
    On each <section class="cs">: --n is its number (1 to 7, places the tab) and --c its color. cs--dark = white text. */
 .cs {
@@ -506,7 +507,9 @@ a.ddlinks { display: inline-block;
 @media (min-width: 900px) { .cs-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(min(860px, 100svh) - var(--header-h) - 80px); } .cs-trio { max-height: 80svh; } }
 
 /* 2 big idea */
-.cs .cs-big { font-size: clamp(2.2rem, 6.4vw, 6rem); line-height: 1.02; margin-bottom: .6em; max-width: 17ch; }
+.cs .cs-big { font-size: max(1.8rem, 3.3vw); line-height: 1.08; margin-bottom: 1em; max-width: 24ch; }
+/* "How might we": big serif italic */
+.cs-hmw { display: block; width: max-content; font: italic 500 min(5.5rem, 15vw)/1 "EB Garamond", Georgia, serif; letter-spacing: -.015em; margin: 0 0 .16em .025em; }
 .cs-big mark { background: none; color: var(--accent); }
 .cs-stats { display: grid; gap: 24px clamp(24px, 4vw, 72px); margin: clamp(32px, 5vw, 72px) 0 0; padding-top: 28px; border-top: 1px solid var(--rule); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .cs-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
@@ -563,7 +566,7 @@ a.ddlinks { display: inline-block;
 .cs-ba__shot figcaption span { display: block; font-weight: 400; font-size: 1rem; color: var(--soft); }
 .cs-ba__shot img { border-radius: 0; }
 .cs-ba__shot--after div { position: relative; }
-.cs-ba__shot--after div::after { content: ""; position: absolute; left: 4%; right: 4%; top: 35.6%; height: 12.6%; border: 4px solid var(--accent); border-radius: 12px; }   /* ring around the new Artist section */
+.cs-ba__shot--after div::after { content: ""; position: absolute; left: 4%; right: 4%; top: var(--ring-top, 35.6%); height: var(--ring-h, 12.6%); border: 4px solid var(--ring, var(--accent)); border-radius: 12px; }   /* ring around what changed; set --ring-top and --ring-h on the figure to move it */
 .cs-list { margin: 0; padding-left: 1.1em; }
 .cs-list li { margin-bottom: .35em; }
 @media (min-width: 1000px) { .cs-ba { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); } .cs-ba__copy { grid-column: auto; } }
@@ -616,13 +619,65 @@ a.ddlinks { display: inline-block;
 .cs-sources summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .cs-after .project__pager { margin-top: 24px; }
 
+/* Dubl Soda's version: its own accent colors, the two-tone hero and a few parts only works/dubl/ uses */
+[data-theme="dubl"] .cs { --accent: #990a38; --ring: #f0c900; }
+[data-theme="dubl"] .cs--dark { --accent: #ffb02e; }
+[data-theme="dubl"] { --dot: #990a38; }
+[data-theme="dubl"] .cs--hero { padding-top: 0; }
+[data-theme="dubl"] .cs-hero { margin: 0; gap: 0; }
+[data-theme="dubl"] .cs-hero__copy { padding: calc(var(--header-h) + 28px) 0 12px; }
+[data-theme="dubl"] .cs-hero h1 { margin-bottom: .5em; }
+[data-theme="dubl"] .cs-hero h1 img { width: min(64%, 270px); filter: invert(1); margin: 0; border-radius: 0; }
+[data-theme="dubl"] .cs .cs-big { font-size: max(2.2rem, 3.3vw); line-height: 1.02; }
+[data-theme="dubl"] .cs-fixes { background: #fff4f8; }
+[data-theme="dubl"] .cs-persona > img { object-position: 50% 30%; }
+[data-theme="dubl"] .cs-proto__card { background: #111; }
+[data-theme="dubl"] .cs-proto__card img { width: 52%; margin-left: 0; }
+[data-theme="dubl"] .cs-proto__card span { color: #f0c900; }
+[data-theme="dubl"] .cs-shot--three { background: #f0c900; }
+.cs .cs-car__track .cs-fit { object-fit: contain; }   /* shows the whole picture instead of filling the slide; give it a matching background */
+.cs-shot--wire { background: #e7ebee; gap: 0; }
+.cs-two { --two: #ff9f1a; position: relative; margin-bottom: clamp(64px, 9vw, 120px); overflow: clip; }   /* raspberry over orange on phones, side by side on wide windows */
+.cs .cs-two__bottle { display: block; width: 100vw; max-width: none; margin: 0 calc(-1 * var(--gutter)); padding-top: 24px; max-height: 720px; object-fit: contain; object-position: 50% 100%; border-radius: 0; background: var(--two); }
+.cs-mix { margin: 0; display: grid; grid-template-columns: 65fr 35fr; border-radius: 44px; overflow: hidden; background: #fff; color: #16140f; max-width: 460px; }   /* the 65/35 drink, drawn like a Dubl label */
+.cs-mix div { min-width: 0; min-height: 230px; padding: 28px 0 28px 22px; background: #ffb3cd; font-weight: 600; line-height: 1.2; }
+.cs-mix div + div { padding-left: 14px; background: #8fd14f; }
+.cs-mix b { display: block; font: var(--head-weight) clamp(3rem, 5vw, 4.4rem)/1 var(--font-display); }
+.cs-mix figcaption { grid-column: 1 / -1; position: relative; isolation: isolate; text-align: center; font-weight: 600; padding: 18px 14px; }
+/* In-N-Out palms, repeating. Full strength at both ends, easing down to 15% (.15) behind the words */
+.cs-mix figcaption::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: url("../img/dubl/inn-palms.svg") 50% 50% / auto 44px repeat-x;
+  --fade: #000, rgba(0, 0, 0, .87) calc(12.5% - 19px), rgba(0, 0, 0, .575) calc(25% - 38px), rgba(0, 0, 0, .28) calc(37.5% - 57px), rgba(0, 0, 0, .15) calc(50% - 76px),
+    rgba(0, 0, 0, .15) calc(50% + 76px), rgba(0, 0, 0, .28) calc(62.5% + 57px), rgba(0, 0, 0, .575) calc(75% + 38px), rgba(0, 0, 0, .87) calc(87.5% + 19px), #000;
+  -webkit-mask-image: linear-gradient(90deg, var(--fade)); mask-image: linear-gradient(90deg, var(--fade));
+}
+.cs-why__lead { display: grid; gap: clamp(20px, 4vw, 64px); align-items: center; }
+.cs-why img { width: 100%; height: auto; }
+.cs .cs-why__lead h3 { text-wrap: balance; font-size: clamp(2.1rem, 4.2vw, 3.8rem); line-height: 1.02; }
+/* the 2025 Lay's photo, with a round badge on the winning bag */
+.cs-winner { position: relative; margin: 0; container-type: inline-size; }
+.cs-winner img { display: block; }
+.cs-winner__badge { position: absolute; left: 64.5%; top: 18%; transform: translate(-50%, -50%) rotate(8deg); width: max(15cqw, 60px); aspect-ratio: 1; display: grid; place-content: center; text-align: center; border-radius: 50%; background: #111; color: #fff; font: 600 max(2.7cqw, 12px)/1.05 var(--font-body); }
+.cs-winner__badge b { display: block; font: var(--head-weight) max(5.4cqw, 22px)/1 var(--font-display); color: var(--accent); }
+.cs-why mark { background: none; color: var(--accent); white-space: nowrap; }
+.cs-row--label > img { width: min(62%, 280px); height: auto; border-radius: 0; }
+@media (min-width: 900px) {
+  .cs-two { background: linear-gradient(90deg, var(--c) 50%, var(--two) 50%); }
+  [data-theme="dubl"] .cs-hero { grid-template-columns: 1fr 1fr; min-height: min(1100px, max(640px, 100svh)); }
+  .cs-two > .cs__in { position: static; }
+  .cs .cs-two__bottle { position: absolute; left: 50%; bottom: 0; width: 50%; height: calc(100% - 50px); max-height: none; margin: 0; padding: 0; background: none; }
+  .cs-row--label { grid-template-columns: 280px minmax(0, 1fr); }
+  .cs-row--label > img { width: 100%; }
+  .cs-why__lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
 /* section dots, wide windows only; the name shows on hover and for the current section */
 .cs-rail { display: none; }
 @media (min-width: 1100px) {
   .cs-rail { position: fixed; z-index: 50; right: 14px; top: 50%; transform: translateY(-50%); display: grid; padding: 8px 4px; border-radius: 999px; background: rgba(254, 252, 252, .92); box-shadow: 0 2px 12px rgba(43, 29, 20, .2); }
   .cs-rail a { position: relative; display: block; width: 24px; height: 26px; color: #16140f; }
   .cs-rail a::before { content: ""; position: absolute; left: 7px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: rgba(22, 20, 15, .3); }
-  .cs-rail a[aria-current]::before { background: #5b49d6; transform: scale(1.35); }
+  .cs-rail a[aria-current]::before { background: var(--dot, #5b49d6); transform: scale(1.35); }
   .cs-rail span { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); padding: .35em .7em; border-radius: 8px; background: #16140f; color: #fff; font-size: .85rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
   .cs-rail a:hover span, .cs-rail a:focus-visible span { opacity: 1; }
 }
@@ -685,6 +740,8 @@ a.ddlinks { display: inline-block;
 @font-face { font-family: "Familjen Grotesk"; src: url("../fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Familjen Grotesk"; src: url("../fonts/familjen-grotesk-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("../fonts/newsreader-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+/* "How might we" on the case studies */
+@font-face { font-family: "EB Garamond"; src: url("../fonts/eb-garamond-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
 /* Dubl Soda */
 @font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Barlow"; src: url("../fonts/barlow-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
