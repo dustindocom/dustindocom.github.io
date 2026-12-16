@@ -20,6 +20,6 @@ The stage card, counter and clue list follow the number of objects; the victory 
 
 ## Hints
 
-The magnifying glass (`assets/hint-glass.png`) fades in at the bottom right when a chapter's intro ends. Its gold ring takes 20 seconds to fill, then one tap circles a random unfound object in gold for about 4 seconds and the ring starts over. The wait pauses while Settings is open. To change it, edit `20s` on `.hint-ring-fill` in `src/index.css` (and the copy at the bottom for people with reduced motion on). The button sits a little above the corner because Dolley's scissors are hidden there.
+The magnifying glass (`assets/hint-glass.png`) fades in at the bottom right when a chapter's intro ends. Its gold ring takes 20 seconds to fill, then one tap circles a random unfound object in gold for about 4 seconds and the ring starts over. An object marked `hintLast: true` in `LEVELS` (Cleopatra's snake) is never hinted until it is the only one left. The wait pauses while Settings is open. To change it, edit `20s` on `.hint-ring-fill` in `src/index.css` (and the copy at the bottom for people with reduced motion on). The button sits a little above the corner because Dolley's scissors are hidden there.
 
 Files and code ids still say `dolly`; only her displayed name matters to players, and it is spelled Dolley.
