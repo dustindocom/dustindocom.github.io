@@ -209,6 +209,10 @@
     runTop = runway.getBoundingClientRect().top + window.pageYOffset;
   }
 
+  function put(el, name, v) {                            // only touch what moved: every write makes the browser recheck styles
+    v = v.toFixed(1) + 'px';
+    if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v);
+  }
   function update() {
     ticking = false;
     s = clamp(window.pageYOffset - runTop, 0, total);
@@ -219,20 +223,25 @@
       // tucked at the bottom at most, docked under the nav at least
       top[i] = Math.min(vh - (N - i) * edge, Math.max(dock + i * edge, natural[i]));
     }
-    stage.style.setProperty('--hy', (-s * 0.5).toFixed(1) + 'px');
+    put(hero, '--hy', -s * 0.5);
     for (i = 0; i < N; i++) {
       var bottom = i < N - 1 ? top[i + 1] : vh;
       h[i] = Math.max(0, bottom - top[i] - edge);        // how much of this divider's content shows above the next one
-      sheets[i].style.setProperty('--y', top[i].toFixed(1) + 'px');
+      put(sheets[i], '--y', top[i]);
       sheets[i].classList.toggle('is-closed', h[i] < 1);
-      tabs[i].style.setProperty('--ty', (top[i] + slope[i] - tabH).toFixed(1) + 'px');
-      tabs[i].setAttribute('aria-expanded', h[i] > H[i] / 2 ? 'true' : 'false');
+      put(tabs[i], '--ty', top[i] + slope[i] - tabH);
+      var open = h[i] > H[i] / 2 ? 'true' : 'false';
+      if (tabs[i].getAttribute('aria-expanded') !== open) tabs[i].setAttribute('aria-expanded', open);
     }
   }
   function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
   window.addEventListener('scroll', function () { lastScroll = Date.now(); cancelHover(); request(); }, { passive: true });
-  window.addEventListener('resize', function () { measure(); request(); });
+  var wide = 0;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === wide && stage.offsetHeight === vh) return;   // a phone's address bar sliding away mid-scroll: nothing here changes size
+    wide = window.innerWidth; measure(); request();
+  });
   window.addEventListener('load', function () { measure(); request(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); request(); });
   measure(); update();

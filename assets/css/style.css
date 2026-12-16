@@ -87,7 +87,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;   /* on a short page, main grows so the footer sits at the bottom of the screen */
 }
+main { flex: 1 0 auto; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-underline-offset: 0.2em; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: var(--head-weight); line-height: var(--head-lead); letter-spacing: var(--head-track); margin: 0 0 .5em; }
@@ -177,6 +179,14 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 @media (max-width: 480px) {
   .site-nav { padding: 8px 14px; }
 }
+
+/* The three scroll positions site.js sets. inherits: false keeps each change to the one element that moves,
+   instead of the browser rechecking everything inside it on every scroll step. */
+@property --hy { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --y  { syntax: "<length>"; inherits: false; initial-value: 3000px; }   /* off screen until site.js runs */
+@property --ty { syntax: "<length>"; inherits: false; initial-value: 3000px; }
+/* Phones and tablets: keep each moving part as a ready-made picture that only has to be slid into place. */
+@media (hover: none), (max-width: 899px) { .js .hero, .js .sheet, .js .sheet__tab { will-change: transform; } }
 
 /* ---------- home: pinned stage (hero + binder dividers) ----------
    The .runway is a tall block. Inside it the .stage stays pinned to the window
@@ -715,8 +725,9 @@ a.ddlinks { display: inline-block;
 }
 
 .about { display: grid; gap: clamp(20px, 4vw, 64px); }
-.about__portrait { margin: 0; aspect-ratio: 4 / 5; max-width: 420px; overflow: hidden; border-radius: 8px; }
-@media (min-width: 900px) { .about { grid-template-columns: minmax(260px, 420px) 1fr; align-items: start; } }
+.about__portrait { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 8px; }   /* fills the column, so it scales with the screen on phones */
+@media (orientation: landscape) and (max-height: 500px) { .about__portrait { max-width: 420px; } }   /* a phone on its side: full width would be far taller than the screen */
+@media (min-width: 900px) { .about { grid-template-columns: 1fr minmax(260px, 420px); align-items: start; } .about__portrait { order: 1; } }   /* portrait on the right; on phones it sits above the text */
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--footer-bg); color: var(--footer-ink); }
@@ -756,6 +767,7 @@ a.ddlinks { display: inline-block;
   * { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
 @media print {
+  body { display: block; min-height: 0; }
   .site-header, .skip-link, .cs-rail, .cs-car__bar, .cs-proto__nav, .fold-back, .to-top, .sheet__stickers { display: none; }
   .site-footer { background: none; color: #000; }
   .runway { height: auto; margin: 0; } .stage { position: static; height: auto; clip-path: none; }
