@@ -32,8 +32,9 @@ type Level = {
     text: string
     alt: string
   }
-  /** In the same order as the masks: entry 1 is mask 1, and so on. */
-  objects: readonly { name: string; src: string }[]
+  /** In the same order as the masks: entry 1 is mask 1, and so on. A hint only
+   *  points at a `hintLast` object once nothing else is left to find. */
+  objects: readonly { name: string; src: string; hintLast?: boolean }[]
   masks: readonly ObjectMask[]
   victory: { title: string; body: string }
 }
@@ -55,7 +56,7 @@ const LEVELS: Record<LevelId, Level> = {
       { name: "CAT", src: "c01.png" },
       { name: "DAGGER", src: "c02.png" },
       { name: "SCARAB", src: "c03.png" },
-      { name: "SNAKE", src: "c04.png" },
+      { name: "SNAKE", src: "c04.png", hintLast: true },
       { name: "HAND MIRROR", src: "c05.png" },
       { name: "GOLDEN COIN", src: "c06.png" },
       { name: "HAIR COMB", src: "c07.png" },
@@ -413,7 +414,9 @@ function GamePage({ level, go }: { level: Level; go: (page: Page) => void }) {
       (object) => !found.includes(object.id) && object.id !== flight?.id,
     )
     if (!unfound.length) return
-    setHinted(unfound[Math.floor(Math.random() * unfound.length)].id)
+    const others = unfound.filter((object) => !object.hintLast)
+    const pool = others.length ? others : unfound
+    setHinted(pool[Math.floor(Math.random() * pool.length)].id)
     rechargeHint()
   }
 

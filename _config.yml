@@ -1,0 +1,15 @@
+# GitHub Pages reads this when it publishes the site.
+# Anything listed here stays in the repo but is left off the live site, so its URL shows 404.html.
+# The repo is public, so these files can still be seen on GitHub.
+exclude:
+  - aaa/                  # diorama draft
+  - works/layout-demo/
+  - ee/source/            # Epic Escape source code (the built app is in ee/)
+  - ee/README.md
+  - va/drafts/
+  - va/scripts/
+  - va/firebase/
+  - va/README.md
+  - va/FIREBASE-SETUP.md
+  - README.txt
+  - drafts/
