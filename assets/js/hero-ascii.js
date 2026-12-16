@@ -82,6 +82,7 @@
     fps: 12,
     /* framing */
     zoom: 1,
+    phoneZoom: 0.75,      // size of the portrait on a phone held upright; smaller leaves more open space on its left
     shiftX: 0,            // % of the window; minus is left
     shiftY: 0,            // % of the window; minus is up
     clearText: 0.85,      // how much the picture fades out behind the headline
@@ -104,6 +105,7 @@
 
   var hero = document.querySelector('.hero');
   var text = hero && hero.querySelector('.hero__text');
+  var nav = document.querySelector('.site-header');
   if (!hero || !window.HTMLCanvasElement) return;
 
   var canvas = document.createElement('canvas');
@@ -126,6 +128,7 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var tired = false, load = 0, strain = 0, ease = 1;                  // ms of work per frame, frames that ran long, and how much bigger characters print to compensate
   var tuning = /[?&]tune\b/.test(location.search);
+  var scrolled = -999;                                 // when the page last scrolled
   var clock = 0, born = 0, last = 0, frame = 0, fade = 1;
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, power: 0, at: -99 };
   var pose = { yaw: 0, nod: 0, vy: 0, vn: 0, toYaw: 0, toNod: 0, next: 3, lift: 0 };
@@ -203,9 +206,22 @@
     cols = Math.ceil(canvas.width / cw); rows = Math.ceil(canvas.height / ch);
 
     // Wide windows show the whole photo; tall ones (phones) close in on the portrait. The head always clears the nav.
-    scale = Math.min(Math.max(W / PW, Math.min(W / 620, H / PH)), H * 1.35 / PH) * S.zoom;
+    scale = Math.min(Math.max(W / PW, Math.min(W / 620, H / PH)), H * 1.35 / PH);
+    if (W < 700 && H > W) scale *= S.phoneZoom;
+    oy = Math.min(0, Math.max(H - PH * scale, 100 - 258 * scale));
+    // Short windows (a phone on its side): if the tabs or the headline would cover the chin, move the head up, then shrink it, until it fits.
+    var box = text && text.offsetParent, roof = nav ? nav.offsetHeight + 4 : 80, chin = 770;
+    if (box) {
+      var floor = H - (box.clientHeight - text.offsetTop - text.offsetHeight) + 26;                            // top of the tabs
+      if (W - (PW - 880) * scale < text.offsetLeft + text.offsetWidth) floor = Math.min(floor, text.offsetTop - 12);   // the headline sits under the face
+      if (oy + chin * scale > floor) {
+        scale = Math.min(scale, Math.max(0.2, (floor - roof) / (chin - 258)));
+        oy = Math.min(0, floor - chin * scale);
+      }
+    }
+    scale *= S.zoom;
     ox = W - PW * scale + S.shiftX / 100 * W;
-    oy = Math.min(0, Math.max(H - PH * scale, 100 - 258 * scale)) + S.shiftY / 100 * H;
+    oy += S.shiftY / 100 * H;
 
     var n = cols * rows, bottom = oy + PH * scale, short = bottom < H - 4;
     calm = new Float32Array(n).fill(-1); glow = new Float32Array(n).fill(-1);
@@ -646,6 +662,7 @@
   function tick(now) {
     frame = 0;
     if (still.matches || fade <= 0 || document.hidden || !tone || tired) return;
+    if (now - scrolled < 160) { frame = requestAnimationFrame(tick); return; }      // the picture holds still while the page scrolls, so the dividers get all the speed
     var gap = now - last;
     // Never use more than about a fifth of one processor core: if frames take long, draw fewer of them (8 a second at the least).
     if (gap >= Math.max(1000 / S.fps - 3, Math.min(load * 5, 125))) {
@@ -673,7 +690,7 @@
   }
   function refresh() { layout(); draw(); onScroll(); }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', function () { scrolled = performance.now(); onScroll(); }, { passive: true });
   document.addEventListener('visibilitychange', wake);
   if (still.addEventListener) still.addEventListener('change', refresh);
   window.addEventListener('pointermove', function (e) {
