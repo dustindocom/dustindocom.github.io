@@ -12,4 +12,5 @@ exclude:
   - va/README.md
   - va/FIREBASE-SETUP.md
   - README.txt
+  - CLAUDE.md
   - drafts/
