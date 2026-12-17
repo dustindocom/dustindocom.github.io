@@ -107,7 +107,7 @@
     <p>&copy; {{year}} {{name}}. All rights reserved.</p>
     <p>All work, images and text on this site are the property of {{name}} unless noted otherwise. Do not copy, reproduce or redistribute without written permission.</p>
     <p>This site does not use cookies, analytics or trackers.</p>
-    <p class="site-footer__credit">Designed by {{name}} <a class="to-top" href="#top">Back to top</a></p>
+    <p class="site-footer__credit">Designed by Dustin Do. <a class="to-top" href="#top">Back to top</a></p>
   </div>
 </footer>
 `;
