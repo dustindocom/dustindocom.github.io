@@ -575,10 +575,13 @@ function chartPool(e,d,g,st,l){
     return true;
   });
 }
-/* One chip per style in a pool, most songs first. Several can be on at once; the first chip clears them. */
-function styleChips(pool,labels,cur,allLabel,act){
+/* One chip per style in a pool: genre g's own styles in the vocab's order (most important first, scripts/vocab.mjs), then
+   styles from other genres its songs carry, most songs first. Several can be on at once; the first chip clears them. */
+function styleChips(pool,labels,cur,allLabel,act,g){
   var n={};pool.forEach(function(x){(x.st||[]).forEach(function(k){if(labels[k])n[k]=(n[k]||0)+1})});
-  var ks=Object.keys(n).sort(function(a,b){return n[b]-n[a]}).slice(0,14);
+  var own=function(k){return labels[k][1]===g};
+  var ks=Object.keys(labels).filter(function(k){return n[k]&&own(k)})
+    .concat(Object.keys(n).filter(function(k){return !own(k)}).sort(function(a,b){return n[b]-n[a]})).slice(0,14);
   cur.slice().reverse().forEach(function(k){if(ks.indexOf(k)<0&&labels[k])ks.unshift(k)});
   if(!ks.length)return '';
   var lab=function(k){var v=labels[k];return typeof v==='string'?v:v[0]};
@@ -603,7 +606,7 @@ function viewCharts(){
   var gs=GORDER.filter(function(k){return !base||k===g||base.some(function(x){return x.g===k})});
   var chipsG='<div class="chips hs" role="group" aria-label="Genre"><button class="cb" data-a="cg:all" aria-pressed="'+(g==='all')+'">All genres</button>'+gs.map(function(k){return '<button class="cb" data-a="cg:'+k+'" aria-pressed="'+(g===k)+'">'+G[k]+'</button>'}).join('')+'</div>';
   // Styles sit under a genre, so they show once a genre is picked.
-  var chipsS=g==='all'?'':styleChips(chartPool(e,d,g,null,l),V.styles,st,'All '+G[g],'cs');
+  var chipsS=g==='all'?'':styleChips(chartPool(e,d,g,null,l),V.styles,st,'All '+G[g],'cs',g);
   var what=(d.length?DECS.filter(function(k){return d.indexOf(k)>=0}).map(function(k){return DECL[k]}).join(' + '):(e==='all'?'':ERAL[e]))+(g!=='all'?(d.length||e!=='all'?' ':'')+G[g]:'');
   var tag=st.map(function(k){return V.styles[k]?V.styles[k][0]:''}).filter(Boolean).join(', ');
   var sub=L.desc?L.desc+([what,tag].filter(Boolean).length?' · '+[what,tag].filter(Boolean).join(' · '):''):
@@ -675,11 +678,11 @@ function digFetch(g){
     crateUpdate();
   }).catch(function(){delete S.digApple[g]}); // the library still fills the list; the next tap tries again
 }
-/* one row of subgenres per picked genre, most songs first */
+/* one row of subgenres per picked genre, in the vocab's order (most important first, scripts/vocab.mjs) */
 function digStyles(g){
   var V=(CHARTS.vocab||{}).styles||{},n={},cur=S.digS[g]||[];
   SONGS.forEach(function(x){(x.st||[]).forEach(function(k){if(V[k]&&V[k][1]===g)n[k]=(n[k]||0)+1})});
-  var ks=Object.keys(n).sort(function(a,b){return n[b]-n[a]}); if(!ks.length) return '';
+  var ks=Object.keys(V).filter(function(k){return n[k]}); if(!ks.length) return '';
   return '<div class="chips hs" role="group" aria-label="'+esc(G[g])+' subgenres, pick any"><button class="cb" data-a="ds:'+g+':any" aria-pressed="'+(!cur.length)+'">All '+esc(G[g])+'</button>'+
     ks.map(function(k){return '<button class="cb" data-a="ds:'+g+':'+k+'" aria-pressed="'+(cur.indexOf(k)>=0)+'">'+esc(V[k][0])+'</button>'}).join('')+'</div>';
 }
@@ -1181,7 +1184,7 @@ function viewPopular(){
   var gs=GORDER.filter(function(k){return k===g||inGenre(k).length}), ds=['mix'].concat(DECS).filter(function(k){return all.some(function(x){return x.d.indexOf(k)>=0})});
   var chips=(ds.length?'<div class="chips hs" role="group" aria-label="Decades, pick any"><button class="cb" data-a="pd:any" aria-pressed="'+(!d.length)+'">Any decade</button>'+ds.map(function(k){return '<button class="cb" data-a="pd:'+k+'" aria-pressed="'+(d.indexOf(k)>=0)+'">'+POPD[k]+'</button>'}).join('')+'</div>':'')+
     '<div class="chips hs" role="group" aria-label="Genre"><button class="cb" data-a="pg:all" aria-pressed="'+(g==='all')+'">All genres</button>'+gs.map(function(k){return '<button class="cb" data-a="pg:'+k+'" aria-pressed="'+(g===k)+'">'+G[k]+'</button>'}).join('')+'</div>'+
-    (g==='all'?'':styleChips(inG,V.styles,st,'All '+G[g],'ps'));
+    (g==='all'?'':styleChips(inG,V.styles,st,'All '+G[g],'ps',g));
   var tag=[ds.filter(function(k){return d.indexOf(k)>=0}).map(function(k){return POPD[k]}).join(' + '),st.map(function(k){return tagLabel('st',k)}).join(', ')].filter(Boolean).join(' · ');
   var sub=g==='all'&&!d.length?'Every MixTape, most liked first.':ts.length+(g==='all'?'':' '+G[g])+' MixTape'+(ts.length===1?'':'s')+(tag?' · '+tag:'')+', most liked first.';
   return topbar('Hot MixTapes')+'<div class="pagehead" style="padding-top:4px"><p>'+esc(sub)+'</p></div>'+chips+

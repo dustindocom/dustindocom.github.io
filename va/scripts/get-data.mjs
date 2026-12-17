@@ -14,7 +14,7 @@ try { git('fetch', '--quiet', 'origin', 'charts:refs/remotes/origin/charts'); } 
 }
 await mkdir(new URL('library/', DATA), { recursive: true });
 // charts.json and crawl.json, plus the library split by genre (library/<genre>.json) once the branch has it
-const lib = String(git('ls-tree', '--name-only', ref, 'library/')).split('\n').filter((f) => f.endsWith('.json'));
+const lib = String(git('ls-tree', '--full-tree', '--name-only', ref, 'library/')).split('\n').filter((f) => f.endsWith('.json'));
 for (const f of ['charts.json', 'crawl.json', ...lib]) {
   await writeFile(new URL(f, DATA), git('show', `${ref}:${f}`));
 }

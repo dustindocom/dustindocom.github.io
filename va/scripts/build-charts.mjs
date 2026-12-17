@@ -51,6 +51,7 @@ const RECRAWL_DAYS = 90; // an artist is searched again after this long
 const RETAG_DAYS = 60; // a song's Last.fm tags and counts are refreshed after this long
 const LFM_REFRESH_DAYS = 7;
 const MAX_SONGS = 50000;
+const LATIN_HITS = 100; // how many Latin songs get the Latin hits style
 const ERA_CUTOFF = 2000;
 const DATA = new URL('../data/', import.meta.url);
 const STARTED = Date.now();
@@ -757,6 +758,17 @@ async function countKaraoke(lib, crawl, budget) {
 }
 
 /* ---------- 5. perennial scores ---------- */
+// Latin hits: the first Latin chip, the Latin songs with the most Last.fm listeners whatever their style. Last.fm leans
+// global, so it is mostly global hits, with the biggest Mexican ones (Peso Pluma, Fuerza Regida) making it too.
+// Worked out again each run, so a song that falls out loses it.
+function latinHits(lib, songs) {
+  for (const s of lib.byId.values()) if (s.st?.includes('latin-hits')) {
+    s.st = s.st.filter((k) => k !== 'latin-hits');
+    if (!s.st.length) delete s.st;
+  }
+  songs.filter((s) => s.g === 'lat' && s.ls > 0).sort((a, b) => b.ls - a.ls).slice(0, LATIN_HITS)
+    .forEach((s) => { s.st = [...(s.st || []), 'latin-hits']; });
+}
 // Evergreen: five or more years old and still pulling people back. Being on today's chart counts most, then days
 // on the chart and comebacks, then how often the song has been reissued.
 function scoreEvergreens(songs, hotSet) {
@@ -840,6 +852,7 @@ export async function build() {
   const rest = [...lib.byId.values()].filter((s) => !hotSet.has(s.id)).sort((a, b) => (a.r ?? 9) - (b.r ?? 9));
   const songs = [...hot.map((id) => lib.byId.get(id)), ...rest].slice(0, MAX_SONGS);
   scoreEvergreens(songs, hotSet);
+  latinHits(lib, songs);
 
   const byGenre = {};
   for (const g of GENRES) {
