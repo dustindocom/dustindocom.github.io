@@ -523,6 +523,9 @@ a.ddlinks { display: inline-block;
 .cs .cs-big { font-size: max(1.8rem, 3.3vw); line-height: 1.08; margin-bottom: 1em; max-width: 24ch; }
 /* "How might we": big serif italic */
 .cs-hmw { display: block; width: max-content; font: italic 500 min(5.5rem, 15vw)/1 "EB Garamond", Georgia, serif; letter-spacing: -.015em; margin: 0 0 .16em .025em; }
+/* VA: the whole statement at 70% of the sizes above */
+[data-theme="va"] .cs .cs-big { font-size: max(1.26rem, 2.31vw); }
+[data-theme="va"] .cs-hmw { font-size: min(3.85rem, 10.5vw); }
 .cs-big mark { background: none; color: var(--accent); }
 .cs-stats { display: grid; gap: 24px clamp(24px, 4vw, 72px); margin: clamp(32px, 5vw, 72px) 0 0; padding-top: 28px; border-top: 1px solid var(--rule); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .cs-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
@@ -713,6 +716,7 @@ a.ddlinks { display: inline-block;
 .cs-plays blockquote { margin: 1em 0 0; font-size: 1.15em; line-height: 1.35; color: var(--accent); }
 .cs-sample { display: inline-block; vertical-align: middle; margin-left: .4em; padding: .4em .8em; border: 2px dashed currentColor; border-radius: 999px; font: 600 1rem/1 var(--font-body); letter-spacing: 0; }
 @media (min-width: 900px) { .cs-row--poster { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.btm-links { padding-top: 3em; text-align: center; width: 100%; }
 
 /* section dots, wide windows only; the name shows on hover and for the current section */
 .cs-rail { display: none; }
