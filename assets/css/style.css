@@ -402,6 +402,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .work__copy h2 a { text-decoration: none; }
 @media (min-width: 900px) {
   .work { grid-template-columns: 1.6fr 1fr; }
+  .work--flip { grid-template-columns: 1fr 1.6fr; }   /* mirrored, so the picture keeps the wide column */
   .work--flip .work__figure { order: 2; }
 }
 a.ddlinks { display: inline-block; 
