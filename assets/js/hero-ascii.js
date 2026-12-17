@@ -39,12 +39,13 @@
     loop: 60,             // seconds until the sky repeats; every layer loops without a seam
     phrase: "Don't think!", // what the typewriter layer types
     /* birds (when one of the sky layers is birds) */
-    birdWait: 2.5,        // seconds after the page opens before the first group flies in, 0 to 20
+    birdWait: 4,          // seconds after the page opens before the first group flies in, -5 to 20; below 0 it is already that many seconds into its flight
     birdEvery: 5,         // seconds between one group arriving and the next (at least one group per sky loop)
     birdEveryVary: 0.81,  // 0 = like clockwork, 1 = bunched up and spread out at random
     birdGroup: 7,         // birds in a group
     birdGroupVary: 0.7,   // how much that number differs between groups: 0 = all the same, 1 = from a lone bird up to double, 10 = up to eleven times
     birdShapeVary: 1,     // formations: 0 = every group flies in a V, 1 = wide, narrow, one-sided, single file, crescents, clusters
+    birdScatter: 0.5,     // how far some groups break formation: 0 = every group holds its shape, 1 = some groups are a loose, random scatter
     birdSpacing: 2.85,    // room between birds in a group
     birdDistance: 2.85,   // how far away they are: 0.3 = close, 6 = far off (smaller, paler, slower across the sky)
     birdDistanceVary: 0.94, // how much distance differs between groups: 0 = all the same, 1 = from four times closer to four times farther
@@ -316,8 +317,9 @@
       // This group's formation. Big flocks always bunch up; small ones fly in a V unless shape variance gives them something else.
       var odd = S.birdShapeVary, form = hash(g, 61), cloud = count > 11 || form < odd * 0.3, file = !cloud && form > 1 - odd * 0.25;
       var width = Math.pow(2.4, (hash(g, 62) * 2 - 1) * odd), slant = (hash(g, 63) * 2 - 1) * odd, bend = hash(g, 64) * odd, ragged = 1 + hash(g, 65) * odd * 1.6;
+      var loose = S.birdScatter * smooth(0.3, 1, hash(g, 66)) * 1.4;                                          // scatter: some groups stay tidy, others break up
       var half = (cloud ? Math.sqrt(count) * 1.2 / Math.sqrt(width) : file ? count * 0.65 : count / 4 * 1.5) * gap;      // half the group's length
-      var length = Math.abs(W * hx) + Math.abs(H * hy) + 2 * (half * 2 + gap) + size * 5;                      // out of sight at both ends
+      var length = Math.abs(W * hx) + Math.abs(H * hy) + 2 * (half * 2 + gap * (1 + loose * 3)) + size * 5;                      // out of sight at both ends
       var takes = length / (W * (0.09 + 0.056 * near) * S.birdSpeed / Math.sqrt(far));              // seconds to cross
       var early = (0.5 - (Math.abs(W * hx) + Math.abs(H * hy)) / 2 / length - half / length) * takes;      // time spent reaching the edge of the window
       var due = (g + (g ? S.birdEveryVary * (hash(g, 91) - 0.5) * 1.8 : 0)) / groups;                          // the first group is always on time
@@ -343,6 +345,10 @@
             side = (arm * 1.15 * width * breath + (b - 0.5) * 0.8 * ragged) * gap;
           }
           side += (half - back) * slant * 0.8;                                                                 // trailing off to one side
+          if (loose) {                                                                                         // out of formation, each bird drifting on its own
+            back += ((hash(n, g + 303) - 0.5) * 3 + Math.sin(wave * 0.7 + a * TAU) * 0.6) * loose * gap;
+            side += ((hash(n, g + 404) - 0.5) * 3 + Math.cos(wave * 0.9 + b * TAU) * 0.6) * loose * gap;
+          }
           back += along; side += across;
           list.push({
             x: W / 2 + hx * back - hy * side, y: H * 0.37 + hy * back + hx * side, near: near, far: far,

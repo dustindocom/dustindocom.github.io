@@ -20,8 +20,8 @@
       ['scene', 'Layer 1', 'select'], ['scene2', 'Layer 2', 'select'], ['sceneInk', 'Strength', 0, 1.5, 0.01], ['sceneSize', 'Scale', 0.4, 2.5, 0.05],
       ['loop', 'Loop length (seconds)', 8, 180, 1], ['phrase', 'Typewriter phrase', 'text'], ['skyFill', 'Sky fill', 0, 1, 0.01]]],
     ['Birds', [
-      ['birdWait', 'Wait for first group (seconds)', 0, 20, 0.5],
-      ['birdEvery', 'Group frequency (every … seconds)', 1, 60, 0.5], ['birdEveryVary', 'Frequency variance', 0, 1, 0.01], ['birdGroup', 'Birds per group', 1, 16, 1], ['birdGroupVary', 'Group size variance', 0, 10, 0.1], ['birdShapeVary', 'Group shape variance', 0, 1, 0.01], ['birdSpacing', 'Spacing in group', 0.4, 3, 0.05],
+      ['birdWait', 'Wait for first group (seconds; below 0 = already flying)', -5, 20, 0.5],
+      ['birdEvery', 'Group frequency (every … seconds)', 1, 60, 0.5], ['birdEveryVary', 'Frequency variance', 0, 1, 0.01], ['birdGroup', 'Birds per group', 1, 16, 1], ['birdGroupVary', 'Group size variance', 0, 10, 0.1], ['birdShapeVary', 'Group shape variance', 0, 1, 0.01], ['birdScatter', 'Group scatter', 0, 1, 0.01], ['birdSpacing', 'Spacing in group', 0.4, 3, 0.05],
       ['birdDistance', 'Distance from camera', 0.3, 6, 0.05], ['birdDistanceVary', 'Distance variance', 0, 1, 0.01], ['birdSize', 'Bird size', 0.3, 4, 0.05], ['birdSizeVary', 'Bird size variance', 0, 0.9, 0.01],
       ['birdHeading', 'Direction (0 right, 90 up, 180 left)', 0, 360, 1], ['birdSpeed', 'Flight speed', 0.2, 4, 0.05], ['birdFlap', 'Wingbeat speed', 0.3, 2.5, 0.05],
       ['birdCamera', 'Camera: below to above', -90, 90, 1], ['birdLens', 'Perspective strength', 0, 0.5, 0.01],
@@ -132,7 +132,7 @@
       opacity: r(0.45, 1, 0.05), color: Math.random() < 0.25 ? 0 : r(0.5, 1, 0.05), contrast: r(1.3, 2, 0.05), density: r(0.7, 1, 0.05),
       leaves: r(0.7, 1.7, 0.05), scene: any(), scene2: any(), sceneInk: r(0.5, 1.1, 0.05), sceneSize: r(0.7, 1.6, 0.1), loop: r(20, 90, 5), skyFill: Math.random() < 0.6 ? 0 : r(0.2, 0.8, 0.05),
       vignette: r(0.1, 0.7, 0.05), vignetteSoft: r(0.4, 1, 0.05), vignetteFocus: r(0, 1, 0.05),
-      wind: r(3, 24, 1), windSpeed: r(0.5, 1.8, 0.1), shimmer: r(0, 0.8, 0.05), falling: r(0, 35, 1), birdEvery: r(3, 15, 1), birdEveryVary: r(0, 1, 0.05), birdGroup: r(1, 8, 1), birdGroupVary: r(0, 3, 0.1), birdShapeVary: r(0, 1, 0.05), birdDistance: r(0.6, 2.5, 0.05), birdDistanceVary: r(0, 0.8, 0.05), birdSize: r(0.6, 1.6, 0.05), birdHeading: one([180, 180, 0, 160, 200, 20]), birdCamera: r(-60, 10, 5), shuffle: r(0, 0.8, 0.05), shuffleSpeed: r(1, 10, 0.5), shuffleRange: Math.random() < 0.7 ? r(0, 0.3, 0.05) : r(0.3, 1, 0.05),
+      wind: r(3, 24, 1), windSpeed: r(0.5, 1.8, 0.1), shimmer: r(0, 0.8, 0.05), falling: r(0, 35, 1), birdEvery: r(3, 15, 1), birdEveryVary: r(0, 1, 0.05), birdGroup: r(1, 8, 1), birdGroupVary: r(0, 3, 0.1), birdShapeVary: r(0, 1, 0.05), birdScatter: r(0, 1, 0.05), birdDistance: r(0.6, 2.5, 0.05), birdDistanceVary: r(0, 0.8, 0.05), birdSize: r(0.6, 1.6, 0.05), birdHeading: one([180, 180, 0, 160, 200, 20]), birdCamera: r(-60, 10, 5), shuffle: r(0, 0.8, 0.05), shuffleSpeed: r(1, 10, 0.5), shuffleRange: Math.random() < 0.7 ? r(0, 0.3, 0.05) : r(0.3, 1, 0.05),
       shuffleStyle: one(A.options.shuffleStyle), shuffleWhere: one(A.options.shuffleWhere), look: r(0.3, 1.2, 0.05), breathe: r(0.3, 1.2, 0.05)
     });
   }
@@ -156,8 +156,44 @@
   var output = el('textarea', { id: 'tune-output', rows: 6, spellcheck: false });
   var undo = button('Undo', function () { if (history.length) set(history.pop()); undo.disabled = !history.length; });
   undo.disabled = true;
-  var preset = el('select', { 'aria-label': 'Presets' }, [el('option', { value: '', textContent: 'Presets…' })].concat(Object.keys(PRESETS).map(function (p) { return el('option', { value: p, textContent: p }); })));
-  preset.addEventListener('change', function () { if (preset.value) replaceAll(PRESETS[preset.value]); preset.value = ''; });
+  var preset = el('select', { 'aria-label': 'Presets' });
+  preset.addEventListener('change', function () {
+    var v = preset.value, yours = v.slice(0, 2) === 'y:', name = v.slice(2);
+    if (v) replaceAll(yours ? mine()[name] : PRESETS[name]);
+    if (yours) naming.value = name;                     // so Save updates the one you just loaded
+    preset.value = ''; naming.dispatchEvent(new Event('input'));
+  });
+
+  // Your own presets: named, kept in this browser only. Copy settings to put one in the file for good.
+  var MINE = 'hero-ascii-tuner-presets';
+  function mine() { try { return JSON.parse(localStorage.getItem(MINE) || '{}'); } catch (e) { return {}; } }
+  function keep(own) { try { localStorage.setItem(MINE, JSON.stringify(own)); return true; } catch (e) { return false; } }
+  function has(own, name) { return Object.prototype.hasOwnProperty.call(own, name); }
+  function fillPresets() {
+    var own = mine(), names = Object.keys(own);
+    preset.replaceChildren(el('option', { value: '', textContent: 'Presets…' }),
+      el('optgroup', { label: 'Built in' }, Object.keys(PRESETS).map(function (p) { return el('option', { value: 'b:' + p, textContent: p }); })));
+    if (names.length) preset.append(el('optgroup', { label: 'Yours' }, names.map(function (p) { return el('option', { value: 'y:' + p, textContent: p }); })));
+  }
+  var naming = el('input', { type: 'text', placeholder: 'Name this look', maxLength: 40, 'aria-label': 'Preset name' });
+  var save = button('Save', function () {
+    var name = naming.value.trim(), own = mine();
+    if (!name) { naming.focus(); return; }
+    own[name] = changed();
+    if (!keep(own)) { save.textContent = 'Can’t save here'; return; }
+    fillPresets(); save.textContent = 'Saved'; setTimeout(function () { naming.dispatchEvent(new Event('input')); }, 1400);
+  });
+  var drop = button('Delete', function () {
+    var name = naming.value.trim(), own = mine();
+    if (!has(own, name) || !confirm('Delete your preset “' + name + '”?')) return;
+    delete own[name]; keep(own); fillPresets(); naming.value = ''; naming.dispatchEvent(new Event('input'));
+  });
+  naming.addEventListener('input', function () {
+    var name = naming.value.trim(), there = has(mine(), name);
+    save.textContent = there ? 'Update' : 'Save'; save.disabled = !name; drop.hidden = !there;
+  });
+  naming.addEventListener('keydown', function (e) { if (e.key === 'Enter') save.click(); });
+  fillPresets(); naming.dispatchEvent(new Event('input'));
   output.addEventListener('input', function () {       // pasting settings in loads them
     var v = null;
     try { v = JSON.parse(output.value); } catch (e) { /* still typing */ }
@@ -191,7 +227,8 @@
   toggle.setAttribute('aria-expanded', 'true');
   var panel = el('section', { className: 'tune', 'aria-label': 'Background sliders' }, [
     el('header', {}, [el('strong', { textContent: 'ASCII background' }), toggle]),
-    el('div', { className: 'tune__bar' }, [preset, button('Surprise me', surprise), undo]),
+    el('div', { className: 'tune__bar tune__top' }, [preset, button('Surprise me', surprise), undo]),
+    el('div', { className: 'tune__bar' }, [naming, save, drop]),
     body,
     el('footer', {}, [
       meter, el('label', { htmlFor: 'tune-output', textContent: 'Your settings (only what you changed)' }), output,
@@ -207,7 +244,7 @@
 .tune button, .tune select, .tune input[type=text] { font: inherit; color: inherit; background: #f5ece4; border: 1px solid #d9c7b8; border-radius: 7px; padding: 6px 9px; min-width: 0; }
 .tune button { cursor: pointer; white-space: nowrap; } .tune button:hover { background: #ecdccd; } .tune button:disabled { opacity: .45; cursor: default; }
 .tune .tune__main { background: #30221a; color: #fff; border-color: #30221a; } .tune .tune__main:hover { background: #46301f; }
-.tune > .tune__bar select { flex: 1; }
+.tune > .tune__bar select, .tune > .tune__bar input[type=text] { flex: 1; } .tune > .tune__top { padding-bottom: 6px; border-bottom: 0; }
 .tune__body { overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 60px; padding: 0 14px; }
 .tune__note { margin: 10px 0; padding: 8px 10px; background: #f9edd3; border-radius: 7px; }
 .tune details { border-bottom: 1px solid #eadfd5; padding: 9px 0; } .tune details:last-child { border: 0; }
