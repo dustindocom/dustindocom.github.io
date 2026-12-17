@@ -42,7 +42,7 @@
       ['glint', 'Glasses glint', 0, 1.5, 0.01],
       ['mouse', 'Pointer push', -80, 80, 1], ['fps', 'Frames per second', 4, 30, 1]]],
     ['Framing', [
-      ['zoom', 'Zoom', 0.6, 2, 0.01], ['phoneZoom', 'Size on upright phones', 0.4, 1.2, 0.01], ['shiftX', 'Left / right', -60, 40, 0.5], ['shiftY', 'Up / down', -40, 40, 0.5]]]
+      ['zoom', 'Zoom', 0.6, 2, 0.01], ['phoneZoom', 'Size on upright phones', 0.4, 1.2, 0.01], ['phoneShiftX', 'Right shift on upright phones', 0, 50, 0.5], ['shiftX', 'Left / right', -60, 40, 0.5], ['shiftY', 'Up / down', -40, 40, 0.5]]]
   ];
   var PRESETS = {
     'Default': {},

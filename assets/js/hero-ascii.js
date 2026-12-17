@@ -82,7 +82,8 @@
     fps: 12,
     /* framing */
     zoom: 1,
-    phoneZoom: 0.75,      // size of the portrait on a phone held upright; smaller leaves more open space on its left
+    phoneZoom: 0.9,       // size of the portrait on a phone held upright; smaller leaves more open space on its left
+    phoneShiftX: 15,      // on a phone held upright, how far right the portrait sits, in % of the window; more leaves more room in front of the face
     shiftX: 0,            // % of the window; minus is left
     shiftY: 0,            // % of the window; minus is up
     clearText: 0.85,      // how much the picture fades out behind the headline
@@ -207,7 +208,8 @@
 
     // Wide windows show the whole photo; tall ones (phones) close in on the portrait. The head always clears the nav.
     scale = Math.min(Math.max(W / PW, Math.min(W / 620, H / PH)), H * 1.35 / PH);
-    if (W < 700 && H > W) scale *= S.phoneZoom;
+    var phone = W < 700 && H > W;
+    if (phone) scale *= S.phoneZoom;
     oy = Math.min(0, Math.max(H - PH * scale, 100 - 258 * scale));
     // Short windows (a phone on its side): if the tabs or the headline would cover the chin, move the head up, then shrink it, until it fits.
     var box = text && text.offsetParent, roof = nav ? nav.offsetHeight + 4 : 80, chin = 770;
@@ -220,7 +222,7 @@
       }
     }
     scale *= S.zoom;
-    ox = W - PW * scale + S.shiftX / 100 * W;
+    ox = W - PW * scale + ((phone ? S.phoneShiftX : 0) + S.shiftX) / 100 * W;
     oy += S.shiftY / 100 * H;
 
     var n = cols * rows, bottom = oy + PH * scale, short = bottom < H - 4;
