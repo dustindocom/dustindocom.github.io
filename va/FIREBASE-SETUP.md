@@ -17,7 +17,7 @@ Do these in order. Nothing here needs a credit card.
    - Document ID `guestdj` in `usernames`: `name` `GuestDJ`, `protected` false, `premium` false.
 8. **Allow your site.** Authentication → Settings → Authorized domains → add `yourname.github.io`.
 9. **Make sure charts exist.** Actions → Refresh charts → Run workflow (see README). The Music catalog panel at the top of `admin.html` shows the song count once it has run.
-10. **Load the starter data.** Open `https://yourname.github.io/yourrepo/admin.html`, enter the DJDustin password, click **Check setup**, then **Load starter data**. This creates the 50 starter DJs (11 are premium) in `starterDjs`, 540 premade MixTapes with real Apple songs in `starterMixtapes`, and the Home lists (6 Hot MixTapes, 8 DJs on the Rise).
+10. **Load the starter data.** Open `https://yourname.github.io/yourrepo/admin.html`, enter the DJDustin password (the page shows nothing else until you do), click **Check setup**, then **Load starter data**. This creates the 80 starter DJs (24 are premium) in `starterDjs`, 840 premade MixTapes with real Apple songs in `starterMixtapes`, and the Home lists (6 Hot MixTapes, 8 DJs on the Rise).
 11. **Try it.** Open the site, sign in with a new name, like a MixTape, create one, reload.
 
 ## What is in the database
@@ -37,9 +37,9 @@ Starter content used to sit among people's. Do these in order; the site keeps wo
 ## How editing works
 - A name with no password is open: anyone who signs in as that name can edit its MixTapes.
 - Guest DJ is the exception: it is the default every new visitor starts from. Its liked MixTapes are all of DJDustin's own plus the ones DJDustin likes, with DJDustin's pins, read from that account on every load, so to change them just use the app as DJDustin. Its avatar, banner, liked songs and any MixTapes of its own are separate: sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu), and everything they haven't changed keeps following DJDustin.
-- A name with a password is locked to its owner. The 50 starter DJs are not accounts: nobody can sign in as one or take its name.
+- A name with a password is locked to its owner. The 80 starter DJs are not accounts: nobody can sign in as one or take its name.
 - Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document (or `starterDjs` for a starter DJ) to raise that name to 20.
-- When DJs, MixTapes or songs have been added to the starter files (`js/seed-data.js`, `js/seed-tapes.js`), press **Add new starter content** on the admin page. It only adds what the database is missing; **Load starter data** would also reset names, descriptions and the Home lists.
+- When DJs, MixTapes or songs have been added to the starter files (`js/seed-data.js`, `js/seed-tapes.js`), press **Add new starter content** on the admin page. It only adds what the database is missing, and updates a starter MixTape name that differs from the file only by emoji; **Load starter data** would also reset names, descriptions and the Home lists.
 - Only DJDustin can upload MixTape cover art. Covers are stored in the `covers` collection (600px JPEGs, one document per MixTape), so they survive re-loading the starter data.
 - Only DJDustin can change `featured/home` (the Hot MixTapes and DJs on the Rise). Edit it in the console, or re-run "Load starter data".
 

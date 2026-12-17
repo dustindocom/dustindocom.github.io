@@ -3,7 +3,7 @@
 77 Bob Marley & The Wailers - Jamming; 77 Bob Marley & The Wailers - One Love / People Get Ready; 77 Althea & Donna - Uptown Top Ranking; 76 Max Romeo - Chase the Devil; 73 Bob Marley & The Wailers - Stir It Up; 70 Desmond Dekker - You Can Get It If You Really Want; 72 Jimmy Cliff - The Harder They Come; 68 Toots & The Maytals - 54-46 Was My Number; 82 Musical Youth - Pass the Dutchie; 80 Bob Marley & The Wailers - Could You Be Loved; 78 Dennis Brown - Money in My Pocket
 
 # selecta.marcia | party | afro | Wheel It Up And Come Again
-> If mi hear one more request for a love song before midnight...
+> If mi hear one more request for a love song before midnight... 😤
 85 Wayne Smith - Under Me Sleng Teng; 92 Chaka Demus & Pliers - Murder She Wrote; 92 Super Cat - Ghetto Red Hot; 95 Buju Banton - Champion; 93 Shaggy - Oh Carolina; 94 Ini Kamoze - Here Comes the Hotstepper; 97 Beenie Man - Who Am I (Sim Simma); 98 Mr. Vegas - Heads High; 00 Beenie Man - Girls Dem Sugar; 02 Wayne Wonder - No Letting Go; 02 Sean Paul - Get Busy; 03 Elephant Man - Pon de River, Pon de Bank
 
 # selecta.marcia | love | afro | Rub-A-Dub, Nuh Rush It
@@ -11,7 +11,7 @@
 75 Susan Cadogan - Hurt So Good; 79 Janet Kay - Silly Games; 82 Dennis Brown - Love Has Found Its Way; 82 Gregory Isaacs - Night Nurse; 89 Maxi Priest - Wild World; 90 Maxi Priest - Close to You; 85 Sugar Minott - Good Thing Going; 88 Sanchez - Loneliness; 89 Foxy Brown - Sorry; 93 UB40 - (I Can't Help) Falling in Love With You; 78 Bob Marley & The Wailers - Is This Love
 
 # selecta.marcia | chill,feel-good | afro | Sunday, Ackee On The Stove
-> Radio low, window open, nobody leaving hungry.
+> Radio low, window open, nobody leaving hungry. 🇯🇲
 72 Johnny Nash - I Can See Clearly Now; 71 The Melodians - Rivers of Babylon; 70 Jimmy Cliff - Many Rivers to Cross; 69 Jimmy Cliff - Wonderful World, Beautiful People; 74 Ken Boothe - Everything I Own; 77 Bob Marley & The Wailers - Three Little Birds; 80 Bob Marley & The Wailers - Redemption Song; 67 Alton Ellis - I'm Still in Love with You; 70 Bob & Marcia - Young, Gifted and Black; 04 Buju Banton - Wanna Be Loved; 13 Chronixx - Smile Jamaica
 
 # selecta.marcia | party,summer | afro | Roadblock On A Friday 🔊
@@ -51,7 +51,7 @@
 13 EXO - Growl; 18 Stray Kids - District 9; 20 Stray Kids - God's Menu; 22 Stray Kids - MANIAC; 18 ATEEZ - Pirate King; 23 ATEEZ - BOUNCY (K-HOT CHILLI PEPPERS); 23 SEVENTEEN - Super; 17 BTS - MIC Drop; 21 ENHYPEN - Drunk-Dazed; 19 MONSTA X - Alligator; 20 BLACKPINK - How You Like That
 
 # biasgroup.bea | love | pop | confession scene in the rain (ep 16)
-> HE HAD AN UMBRELLA THE WHOLE TIME
+> HE HAD AN UMBRELLA THE WHOLE TIME 😭
 16 CHANYEOL & Punch - Stay With Me; 16 Ailee - I Will Go to You Like the First Snow; 16 Crush - Beautiful; 14 Park Bo Ram - Beautiful; 20 Gaho - Start Over; 11 IU - Good Day; 17 IU - Through the Night; 13 Roy Kim - Bom Bom Bom; 18 Paul Kim - Every Day, Every Moment; 22 BIG Naughty - Beyond Love
 
 # biasgroup.bea | chill | pop | studying with the ot7 poster watching
@@ -69,11 +69,11 @@
 14 SISTAR - Touch My Body; 17 Red Velvet - Red Flavor; 18 Red Velvet - Power Up; 18 TWICE - Dance the Night Away; 20 SSAK3 - Beach Again; 17 IOI - Very Very Very; 22 NewJeans - Attention; 23 NewJeans - Super Shy; 17 KARD - Hola Hola; 17 Brave Girls - Rollin'; 23 STAYC - Bubble
 
 # biasgroup.bea | party,feel-good | pop | locals at the function (they know 3 songs)
-> im turning them one by one
+> im turning them one by one 🫡
 12 PSY - Gangnam Style; 20 BLACKPINK & Selena Gomez - Ice Cream; 19 BLACKPINK - Kill This Love; 22 BLACKPINK - Pink Venom; 23 Jung Kook - Seven; 24 ROSÉ & Bruno Mars - APT.; 21 LISA - MONEY; 24 Jimin - Who; 23 JENNIE - You & Me; 25 HUNTR/X - Golden; 18 Dua Lipa & BLACKPINK - Kiss and Make Up
 
 # biasgroup.bea | heartbreak | pop | DISBANDMENT ANNIVERSARY (DON'T TALK TO ME)
-> it's been 84 years
+> it's been 84 years 💔
 12 BIGBANG - BLUE; 22 BIGBANG - Still Life; 17 2NE1 - Goodbye; 13 2NE1 - Missing You; 17 Wonder Girls - Draw Me; 18 Wanna One - Spring Breeze; 18 MAMAMOO - Starry Night; 17 SISTAR - Lonely; 15 GOT7 - If You Do
 
 # biasgroup.bea | holiday | pop | FIRST SNOW = U HAVE TO CONFESS ❄️
@@ -85,7 +85,7 @@
 70 Black Sabbath - Paranoid; 80 AC/DC - Back In Black; 80 Motörhead - Ace of Spades; 82 Iron Maiden - Run to the Hills; 80 Judas Priest - Breaking the Law; 86 Metallica - Master of Puppets; 91 Metallica - Enter Sandman; 92 Pantera - Walk; 96 Rage Against the Machine - Bulls On Parade; 01 System of a Down - Chop Suey!; 99 Slipknot - Wait and Bleed
 
 # grandma_riff | feel-good | rock | Saw Them In '74, Still Can't Hear
-> What?
+> What? 🦻
 69 Led Zeppelin - Whole Lotta Love; 71 Led Zeppelin - Black Dog; 70 Deep Purple - Black Night; 72 Deep Purple - Highway Star; 73 Aerosmith - Dream On; 73 ZZ Top - La Grange; 75 Aerosmith - Walk This Way; 75 KISS - Rock and Roll All Nite; 75 Nazareth - Love Hurts; 70 Black Sabbath - Iron Man; 71 Black Sabbath - Sweet Leaf
 
 # grandma_riff | chill | rock | Tea's On, Amps Off
@@ -108,7 +108,7 @@
 76 AC/DC - T.N.T.; 79 AC/DC - Highway to Hell; 80 Ozzy Osbourne - Crazy Train; 82 Iron Maiden - The Number of the Beast; 83 Dio - Holy Diver; 82 Judas Priest - You've Got Another Thing Comin'; 84 Scorpions - Rock You Like a Hurricane; 97 Rammstein - Du hast; 04 Nightwish - Nemo; 10 Ghost - Ritual; 08 Sabaton - Ghost Division; 18 Ghost - Dance Macabre
 
 # grandma_riff | holiday | rock | Ugly Sweater, Uglier Riffs
-> I made the sweater. The skull is meant to be smiling.
+> I made the sweater. The skull is meant to be smiling. 💀
 73 Slade - Merry Xmas Everybody; 75 Greg Lake - I Believe in Father Christmas; 77 The Kinks - Father Christmas; 90 AC/DC - Mistress for Christmas; 99 blink-182 - I Won't Be Home for Christmas; 98 The Brian Setzer Orchestra - Jingle Bells; 03 The Darkness - Christmas Time (Don't Let the Bells End); 06 Twisted Sister - Oh Come All Ye Faithful; 75 Bruce Springsteen - Santa Claus Is Comin' to Town
 
 # grandma_riff | chill,feel-good | rock | Prog Rock And A Very Long Scarf
@@ -142,7 +142,7 @@
 95 2Pac - Dear Mama; 96 Bone Thugs-N-Harmony - Tha Crossroads; 95 Method Man - I'll Be There for You/You're All I Need to Get By; 98 Outkast - Da Art of Storytellin' (Pt. 1); 02 Atmosphere - Modern Man's Hustle; 02 Eminem - Sing for the Moment; 08 Kanye West - Street Lights; 08 Kid Cudi - Day 'N' Nite (Nightmare); 13 J. Cole - Power Trip; 16 Mac Miller - Dang!; 18 Mac Miller - Self Care
 
 # beat.tape.bilal | summer | hip | corner store, two dollars, one aux
-> arizona and a bag of hot fries. balanced meal
+> arizona and a bag of hot fries. balanced meal 🔥
 92 Pete Rock & C.L. Smooth - They Reminisce Over You (T.R.O.Y.); 92 EPMD - Crossover; 92 Redman - Time 4 Sum Aksion; 93 Onyx - Slam; 93 KRS-One - Sound of da Police; 93 Black Moon - Who Got da Props?; 95 AZ - Sugar Hill; 97 Busta Rhymes - Put Your Hands Where My Eyes Could See; 98 Cam'ron - Horse & Carriage; 02 Cam'ron - Oh Boy; 12 Joey Bada$$ - Waves
 
 # beat.tape.bilal | party | hip | cypher in the parking lot
@@ -169,7 +169,7 @@
 03 Idina Menzel & Kristin Chenoweth - Defying Gravity; 03 Kristin Chenoweth - Popular; 96 Adam Pascal - Seasons of Love; 15 Lin-Manuel Miranda - My Shot; 17 Ben Platt - Waving Through a Window; 17 Hugh Jackman - The Greatest Show; 17 Keala Settle - This Is Me; 08 Meryl Streep - Mamma Mia; 64 Barbra Streisand - Don't Rain on My Parade; 06 Jennifer Hudson - And I Am Telling You I'm Not Going; 16 Auli'i Cravalho - How Far I'll Go
 
 # understudy.em | heartbreak | pop | Didn't get the callback
-> "We went another direction." The direction was Ashley.
+> "We went another direction." The direction was Ashley. 🙃
 12 Samantha Barks - On My Own; 12 Anne Hathaway - I Dreamed a Dream; 17 Laura Dreyfuss - Requiem; 18 Lady Gaga - I'll Never Love Again; 17 Loren Allred - Never Enough; 73 Barbra Streisand - The Way We Were; 93 Whitney Houston - I Have Nothing; 88 Bette Midler - Wind Beneath My Wings; 97 Céline Dion - My Heart Will Go On; 08 Adele - Make You Feel My Love; 16 Emma Stone - Audition (The Fools Who Dream)
 
 # understudy.em | party | pop | Cast party, strike is tomorrow
@@ -203,5 +203,5 @@
 78 Frankie Valli - Grease; 69 The 5th Dimension - Aquarius / Let the Sunshine In (The Flesh Failures); 71 Godspell Cast - Day by Day; 70 Murray Head - Superstar; 77 Bee Gees - Stayin' Alive; 80 Olivia Newton-John - Xanadu; 86 Rick Moranis - Suddenly, Seymour; 72 Frankie Avalon - Beauty School Dropout; 10 Anna Kendrick - Cups (Pitch Perfect's "When I'm Gone"); 21 Anthony Ramos - In the Heights; 21 Carolina Gaitán - We Don't Talk About Bruno
 
 # understudy.em | holiday | pop | Nutcracker trauma (I was a mouse)
-> Fourth mouse from the left. Three seasons. Ask me anything.
+> Fourth mouse from the left. Three seasons. Ask me anything. 🐭
 54 Bing Crosby - White Christmas; 92 Ghost of Christmas Present - It Feels Like Christmas; 93 Danny Elfman - What's This?; 94 Mariah Carey - Joy to the World; 98 *NSYNC - Merry Christmas, Happy Holidays; 03 Zooey Deschanel - Baby, It's Cold Outside; 11 Michael Bublé - It's Beginning to Look a Lot Like Christmas; 14 Ariana Grande - Santa Tell Me; 17 Sia - Snowman; 16 Pentatonix - Mary, Did You Know?; 66 Thurl Ravenscroft - You're a Mean One, Mr. Grinch

@@ -33,7 +33,7 @@
 56 Duke Ellington - In a Sentimental Mood; 59 The Dave Brubeck Quartet - Strange Meadow Lark; 62 Oscar Peterson Trio - Hymn to Freedom; 64 Horace Silver - Song for My Father; 62 Bill Evans Trio - Waltz for Debby; 66 Ramsey Lewis Trio - Wade in the Water; 76 Billy Joel - New York State of Mind; 73 Elton John - Goodbye Yellow Brick Road; 78 Keith Jarrett - My Song
 
 # miss_opal | holiday | jazz | Blue Christmas, red lipstick
-> Santa can use the front door like everybody else.
+> Santa can use the front door like everybody else. 💋
 57 Elvis Presley - Blue Christmas; 56 Louis Armstrong - Cool Yule; 60 Charles Brown - Merry Christmas Baby; 60 B.B. King - Christmas Celebration; 58 Chuck Berry - Run Rudolph Run; 63 Darlene Love - Christmas (Baby Please Come Home); 68 Clarence Carter - Back Door Santa; 60 Ella Fitzgerald - Sleigh Ride; 64 Dean Martin - Baby, It's Cold Outside
 
 # miss_opal | feel-good | jazz | Kids these days got the blues too
@@ -142,7 +142,7 @@
 65 Simon & Garfunkel - April Come She Will; 68 Simon & Garfunkel - America; 71 Nick Drake - Northern Sky; 69 The Band - The Night They Drove Old Dixie Down; 70 George Harrison - My Sweet Lord; 71 Carole King - So Far Away; 07 Iron & Wine - Flightless Bird, American Mouth; 08 Fleet Foxes - Blue Ridge Mountains; 11 City and Colour - The Girl; 16 The Head and the Heart - All We Ever Knew
 
 # cabin_cal | summer,chill | rock | Canoe's Got A Slow Leak
-> So we paddle faster on the chorus.
+> So we paddle faster on the chorus. 🛶
 67 Van Morrison - Brown Eyed Girl; 68 Otis Redding - (Sittin' On) The Dock of the Bay; 71 Cat Stevens - Moonshadow; 92 Neil Young - Harvest Moon; 74 John Denver - Sunshine on My Shoulders; 75 Fleetwood Mac - Rhiannon; 01 Jack Johnson - Flake; 02 Jack Johnson - Bubble Toes; 08 Jason Mraz - I'm Yours; 16 Kaleo - Way Down We Go; 12 Milky Chance - Stolen Dance
 
 # cabin_cal | workout | rock | Uphill Both Ways
@@ -187,7 +187,7 @@
 88 Inner City - Good Life; 96 Underworld - Pearl's Girl; 92 The Prodigy - Out of Space; 01 Daft Punk - Harder, Better, Faster, Stronger; 05 Hot Chip - Over and Over; 06 Justice vs Simian - We Are Your Friends; 07 Justice - D.A.N.C.E.; 08 The Ting Tings - That's Not My Name; 09 La Roux - Bulletproof; 10 Underworld - Always Loved a Film; 20 Bicep - Atlas
 
 # nightbus.ola | feel-good | elec | sunrise from the 24 hour caff
-> egg, chips, two sugars. best meal of my life every time
+> egg, chips, two sugars. best meal of my life every time ☕
 89 A Guy Called Gerald - Voodoo Ray; 90 The KLF - Last Train to Trancentral; 91 Primal Scream - Movin' On Up; 91 Saint Etienne - Only Love Can Break Your Heart; 95 Leftfield - Release the Pressure; 99 The Chemical Brothers - Hey Boy Hey Girl; 99 Groove Armada - I See You Baby; 02 Röyksopp - Remind Me; 15 Jamie xx - I Know There's Gonna Be (Good Times); 22 Barry Can't Swim - Sunsleeper
 
 # nightbus.ola | heartbreak | elec | someone's crying downstairs

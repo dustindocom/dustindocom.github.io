@@ -11,13 +11,22 @@ var busy=function(on){['#go','#check','#seed','#unseed','#move','#clean','#addso
 var run=function(fn){busy(true);return Promise.resolve().then(fn).catch(function(e){log('Failed: '+(e&&e.code?e.code+' · ':'')+(e&&e.message||e),'bad')}).then(function(){busy(false)})};
 var snap=function(s){return {trackId:s.id,title:s.t,artist:s.a,artworkUrl:s.art||'',genre:s.g||'pop'}};
 
-$('#go').onclick=function(){run(function(){
-  return S.fb().then(function(x){
+/* the page shows only the password box until it signs in as DJDustin. The same sign-in is what the app uses, so Open VA needs no second login */
+var say=function(m){var p=$('#gatemsg');p.textContent=m||'';p.hidden=!m};
+$('#go').onclick=function(){
+  if(!$('#pw').value){say('Enter the password.');$('#pw').focus();return}
+  say('');busy(true);
+  S.fb().then(function(x){
     return x.A.signInWithEmailAndPassword(x.auth,S.emailFor('djdustin'),$('#pw').value).then(function(){
-      X=x;log('Signed in as DJDustin ('+x.auth.currentUser.uid+').','ok');$('#tools').hidden=false;$('#openva').hidden=false;
+      X=x;$('#pw').value='';$('#box').hidden=true;$('#admin').hidden=false;
+      log('Signed in as DJDustin ('+x.auth.currentUser.uid+').','ok');
     });
-  });
-})};
+  }).catch(function(e){
+    var c=e&&e.code||'';
+    say(/invalid-credential|wrong-password|user-not-found|missing-password/.test(c)?'Wrong password.':/too-many-requests/.test(c)?'Too many tries. Wait a few minutes, then try again.':'Could not sign in: '+(e&&e.message||e));
+    $('#pw').select();
+  }).then(function(){busy(false)});
+};
 $('#pw').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&!$('#go').disabled){e.preventDefault();$('#go').click()}});
 
 $('#check').onclick=function(){run(function(){
@@ -115,9 +124,10 @@ $('#clean').onclick=function(){run(function(){
 /* after songs or DJs are added to the starter files: put them in the database too. First the songs. Only the song list changes, and only on MixTapes that
    still hold nothing but songs from the file; names, descriptions, likes, covers and the Home lists stay. Copies not moved yet get them as well.
    Then DJs the database doesn't have, each with all their MixTapes. The DJ is written last, so a run that stops halfway can be repeated, and
-   a MixTape you deleted from a DJ who is already there never comes back */
+   a MixTape you deleted from a DJ who is already there never comes back. A starter MixTape whose name differs from the file only by emoji takes the file's name */
+var noEmoji=function(s){return String(s||'').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim()};
 $('#addsongs').onclick=function(){run(function(){
-  var F=X.F,db=X.db,by={};VASeed.SONGS.forEach(function(s){by[s.id]=s});
+  var F=X.F,db=X.db,by={},names=[];VASeed.SONGS.forEach(function(s){by[s.id]=s});
   return Promise.all([readAll('starterMixtapes').catch(function(){return {}}),oldStarter(),readAll('starterDjs').catch(function(){return {}})]).then(function(r){
     var old={},todo=[],kept=[],found=0,there={},now=Date.now();r[1].djs.forEach(function(d){there[d.id]=1});r[1].tapes.forEach(function(t){old[t.id]=t.data});
     VASeed.SPEC.forEach(function(sp){
@@ -125,6 +135,7 @@ $('#addsongs').onclick=function(){run(function(){
       [['starterMixtapes',r[0][id]],['playlists',old[id]]].forEach(function(c){
         if(!c[1]) return;
         hit=true;
+        if(c[1].name!==sp[1]&&noEmoji(c[1].name)===noEmoji(sp[1])) names.push({c:c[0],id:id,name:sp[1]});
         var has=(c[1].songs||[]).map(function(s){return String(s.trackId)});
         if(!has.every(function(x){return want.indexOf(x)>=0})){if(want.length>has.length)kept.push(c[1].name)}
         else if(want.length>has.length) todo.push({c:c[0],id:id,n:want.length-has.length,songs:want.map(function(x){return snap(by[x])})});
@@ -137,12 +148,14 @@ $('#addsongs').onclick=function(){run(function(){
     var djs=missing.filter(function(d){return taken.indexOf(d)<0}),isNew={};djs.forEach(function(d){isNew[d.id]=1});
     var tapes=VASeed.SPEC.map(function(sp,i){return {sp:sp,at:now-i}}).filter(function(t){return isNew[t.sp[2]]});
     if(taken.length) log('Skipped, because someone signed up with the name: '+taken.map(function(d){return d.name}).join(', '),'warn');
-    if(!todo.length&&!djs.length){log('Nothing to add: every starter DJ and song is in the database.','ok');return}
-    return inTurns(todo,function(t){return F.setDoc(F.doc(db,t.c,t.id),{songs:t.songs},{merge:true})}).then(function(){
+    if(!todo.length&&!djs.length&&!names.length){log('Nothing to add: every starter DJ and song is in the database.','ok');return}
+    return inTurns(names,function(t){return F.setDoc(F.doc(db,t.c,t.id),{name:t.name},{merge:true})}).then(function(){
+      if(names.length) log('Updated the emoji in '+names.length+' starter MixTape names.','ok');
+      return inTurns(todo,function(t){return F.setDoc(F.doc(db,t.c,t.id),{songs:t.songs},{merge:true})}).then(function(){
       if(!todo.length) return;
       var one={};todo.forEach(function(t){one[t.id]=t.n});var ids=Object.keys(one);
       log('Added '+ids.reduce(function(a,id){return a+one[id]},0)+' songs to '+ids.length+' starter MixTapes.','ok');
-    }).then(function(){
+    })}).then(function(){
       if(!djs.length) return;
       log('Adding '+djs.length+' DJs and '+tapes.length+' MixTapes\u2026');
       return inTurns(tapes,function(t){

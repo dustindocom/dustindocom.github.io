@@ -1,0 +1,118 @@
+// Starter MixTapes for the 30 DJs added on 2026-12-17 (premium), read by scripts/tapes/add-djs.mjs. Same format as a-premium.txt.
+
+# vinylvince | party | rock | Side One, Track One
+> The first song on the record is the one they wanted you to hear. Here's sixteen of them.
+66 The Beach Boys - Wouldn't It Be Nice; 67 The Doors - Break On Through (To the Other Side); 69 Led Zeppelin - Good Times Bad Times; 69 The Beatles - Come Together; 69 The Rolling Stones - Gimme Shelter; 71 The Who - Baba O'Riley; 71 The Rolling Stones - Brown Sugar; 72 Deep Purple - Highway Star; 75 Bruce Springsteen - Thunder Road; 76 Boston - More Than a Feeling; 76 Eagles - Hotel California; 77 Meat Loaf - Bat Out of Hell; 78 Van Halen - Runnin' with the Devil; 79 The Clash - London Calling; 80 AC/DC - Hells Bells; 91 Nirvana - Smells Like Teen Spirit
+
+# vinylvince | chill | rock | Needle Drop At Midnight
+> Headphones on, lights off, wife asleep. Side two of everything.
+67 The Velvet Underground - Sunday Morning; 69 Simon & Garfunkel - The Boxer; 69 The Beatles - Something; 70 Neil Young - Only Love Can Break Your Heart; 70 Crosby, Stills, Nash & Young - Our House; 71 The Rolling Stones - Wild Horses; 71 Led Zeppelin - Going to California; 72 Nick Drake - Pink Moon; 72 Neil Young - Old Man; 73 Pink Floyd - Us and Them; 73 Elton John - Goodbye Yellow Brick Road; 75 Pink Floyd - Wish You Were Here; 77 Fleetwood Mac - Dreams; 97 Radiohead - No Surprises
+
+# vinylvince | feel-good | rock | Records My Dad Wouldn't Let Me Touch
+> Now they're mine and I don't let my kids touch them. Circle of life.
+64 The Kinks - You Really Got Me; 65 The Rolling Stones - (I Can't Get No) Satisfaction; 65 Bob Dylan - Like a Rolling Stone; 66 The Beatles - Paperback Writer; 67 Cream - Sunshine of Your Love; 68 Steppenwolf - Born to Be Wild; 69 Creedence Clearwater Revival - Fortunate Son; 70 The Guess Who - American Woman; 70 Santana - Black Magic Woman; 71 Janis Joplin - Me and Bobby McGee; 72 Stealers Wheel - Stuck in the Middle with You; 73 The Allman Brothers Band - Ramblin' Man; 74 Bad Company - Can't Get Enough; 75 Aerosmith - Walk This Way; 77 Tom Petty and the Heartbreakers - American Girl
+
+# vinylvince | party | rock | Garage Sale Finds, $1 Each
+> Best dollar I ever spent was a scratched copy of Rumours. Still plays. Mostly.
+73 Grand Funk Railroad - We're an American Band; 76 Kansas - Carry On Wayward Son; 76 Steve Miller Band - Rock'n Me; 77 Fleetwood Mac - Go Your Own Way; 77 Electric Light Orchestra - Mr. Blue Sky; 77 Styx - Come Sail Away; 78 Foreigner - Hot Blooded; 78 Toto - Hold the Line; 78 The Cars - Just What I Needed; 78 Cheap Trick - Surrender; 79 The Knack - My Sharona; 79 Supertramp - The Logical Song; 80 Pat Benatar - Hit Me with Your Best Shot; 81 Journey - Don't Stop Believin'; 81 Joan Jett & The Blackhearts - I Love Rock 'n' Roll; 84 Bryan Adams - Summer of '69
+
+# vinylvince | heartbreak | rock | Divorce Rock, 1977 Edition
+> Fleetwood Mac broke up and made the best record ever. There's a lesson in there somewhere.
+70 Derek & The Dominos - Layla; 71 Rod Stewart - Maggie May; 71 Carole King - It's Too Late; 71 Harry Nilsson - Without You; 73 Eagles - Desperado; 74 Linda Ronstadt - You're No Good; 75 10cc - I'm Not in Love; 77 Fleetwood Mac - The Chain; 77 Fleetwood Mac - Silver Springs; 77 Foreigner - Cold as Ice; 77 Meat Loaf - Two Out of Three Ain't Bad; 81 Journey - Who's Crying Now; 87 Heart - Alone; 92 Eric Clapton - Tears in Heaven
+
+# vinylvince | summer | rock | Windows Down, AM Radio
+> Back when the radio picked the songs and nobody complained.
+65 The Beach Boys - California Girls; 66 The Lovin' Spoonful - Summer in the City; 69 Norman Greenbaum - Spirit in the Sky; 70 Mungo Jerry - In the Summertime; 71 The Hollies - Long Cool Woman (In a Black Dress); 72 America - A Horse with No Name; 73 Jim Croce - Bad, Bad Leroy Brown; 74 Bachman-Turner Overdrive - Takin' Care of Business; 74 Lynyrd Skynyrd - Sweet Home Alabama; 75 War - Low Rider; 76 Thin Lizzy - The Boys Are Back in Town
+
+# vinylvince | love | rock | For Linda, Still
+> 41 years. She picks the restaurant, I pick the record. It works ❤️
+64 The Beatles - And I Love Her; 66 The Beach Boys - God Only Knows; 70 Van Morrison - Crazy Love; 70 Elton John - Your Song; 73 Paul McCartney & Wings - My Love; 73 Jim Croce - Time in a Bottle; 76 Wings - Silly Love Songs; 77 Eric Clapton - Wonderful Tonight; 77 Billy Joel - Just the Way You Are; 78 Bob Seger & The Silver Bullet Band - We've Got Tonight; 84 Bruce Springsteen - I'm on Fire
+
+# vinylvince | party | rock | Guitar Solos You Played In The Mirror
+> Admit it.
+68 The Jimi Hendrix Experience - All Along the Watchtower; 69 Led Zeppelin - Whole Lotta Love; 70 Black Sabbath - Paranoid; 70 Santana - Oye Como Va; 71 Led Zeppelin - Stairway to Heaven; 72 Deep Purple - Smoke on the Water; 73 ZZ Top - La Grange; 73 Lynyrd Skynyrd - Free Bird; 75 Queen - Bohemian Rhapsody; 78 Dire Straits - Sultans of Swing; 78 Van Halen - Eruption; 80 AC/DC - Back in Black; 84 Van Halen - Panama; 87 Guns N' Roses - Sweet Child o' Mine
+
+# vinylvince | holiday | rock | Christmas Without The Crooners
+> Nothing against Bing. I just need a guitar in there.
+57 Elvis Presley - Blue Christmas; 58 Chuck Berry - Run Rudolph Run; 71 John Lennon - Happy Xmas (War Is Over); 73 Slade - Merry Xmas Everybody; 73 Elton John - Step into Christmas; 73 Wizzard - I Wish It Could Be Christmas Everyday; 75 Greg Lake - I Believe in Father Christmas; 77 The Kinks - Father Christmas; 78 Eagles - Please Come Home for Christmas; 79 Paul McCartney - Wonderful Christmastime; 81 The Waitresses - Christmas Wrapping; 83 The Pretenders - 2000 Miles; 85 Bruce Springsteen - Santa Claus Is Comin' to Town; 87 The Pogues - Fairytale of New York
+
+# vinylvince | feel-good | rock | Before Americana Was A Category
+68 The Band - The Weight; 69 Creedence Clearwater Revival - Proud Mary; 69 The Band - Up on Cripple Creek; 69 Bob Dylan - Lay Lady Lay; 70 Van Morrison - Into the Mystic; 70 Grateful Dead - Truckin'; 70 The Allman Brothers Band - Midnight Rider; 70 Creedence Clearwater Revival - Lookin' Out My Back Door; 72 The Rolling Stones - Tumbling Dice; 72 Neil Young - Heart of Gold; 73 Little Feat - Dixie Chicken; 75 Bob Dylan - Tangled Up in Blue; 75 Bruce Springsteen - Born to Run
+
+# brunchbabe.tay | party,feel-good | pop | bottomless mimosas, bottomless bops 🥂
+> we said one drink. we always say one drink
+99 Christina Aguilera - Genie in a Bottle; 00 Destiny's Child - Jumpin', Jumpin'; 01 Jennifer Lopez - Love Don't Cost a Thing; 02 Nelly - Hot in Herre; 03 Beyoncé - Crazy in Love; 04 Usher - Yeah!; 06 Nelly Furtado - Promiscuous; 07 Rihanna - Umbrella; 08 Katy Perry - Hot n Cold; 10 Kesha - TiK ToK; 11 LMFAO - Party Rock Anthem; 14 Iggy Azalea - Fancy; 17 Cardi B - Bodak Yellow; 19 Lizzo - Juice; 20 Doja Cat - Say So; 22 Lizzo - About Damn Time; 23 Doja Cat - Paint The Town Red
+
+# brunchbabe.tay | love | rnb | soft launch szn
+> not posting his face until at least month 3 🤫
+94 Brandy - I Wanna Be Down; 96 Toni Braxton - You're Makin' Me High; 97 Usher - You Make Me Wanna...; 99 Mariah Carey - Heartbreaker; 01 Alicia Keys - Fallin'; 02 Ashanti - Foolish; 04 Ciara - 1, 2 Step; 06 Beyoncé - Irreplaceable; 08 Beyoncé - Halo; 12 Miguel - Adorn; 16 Bruno Mars - Versace on the Floor; 17 SZA - The Weekend; 18 Ella Mai - Boo'd Up; 21 Silk Sonic - Leave the Door Open; 23 Victoria Monét - On My Mama; 24 Tyla - Water
+
+# brunchbabe.tay | heartbreak | pop | he watched my story but won't text back
+> respectfully, block button exists
+04 Kelly Clarkson - Since U Been Gone; 05 Mariah Carey - We Belong Together; 06 Beyoncé - Irreplaceable; 07 Rihanna - Take a Bow; 08 Leona Lewis - Bleeding Love; 10 Taylor Swift - Back to December; 11 Adele - Someone Like You; 13 Ariana Grande - The Way; 14 Sam Smith - Stay With Me; 16 Beyoncé - Sorry; 18 Ariana Grande - thank u, next; 19 Lizzo - Truth Hurts; 21 Olivia Rodrigo - drivers license; 23 Miley Cyrus - Flowers; 24 Sabrina Carpenter - Please Please Please
+
+# brunchbabe.tay | summer | pop | rooftop at golden hour ☀️🍹
+> the lighting was so good i took 400 pics and posted 1
+85 Whitney Houston - How Will I Know; 96 Spice Girls - Wannabe; 97 Will Smith - Gettin' Jiggy Wit It; 99 Smash Mouth - All Star; 03 Beyoncé - Naughty Girl; 06 Rihanna - SOS; 08 Katy Perry - I Kissed a Girl; 09 Black Eyed Peas - I Gotta Feeling; 12 Carly Rae Jepsen - Call Me Maybe; 13 Daft Punk - Get Lucky; 14 Ariana Grande - Problem; 17 Dua Lipa - New Rules; 19 Lizzo - Good as Hell; 20 Dua Lipa - Levitating; 23 Dua Lipa - Dance The Night; 24 Sabrina Carpenter - Espresso
+
+# brunchbabe.tay | party | rnb | girls trip, no husbands allowed 💅
+> what happens in nola stays in the group chat
+92 En Vogue - Free Your Mind; 96 Lil' Kim - Not Tonight; 97 Missy Elliott - The Rain (Supa Dupa Fly); 98 Lauryn Hill - Doo Wop (That Thing); 99 TLC - No Scrubs; 00 Destiny's Child - Independent Women, Pt. 1; 01 Missy Elliott - Get Ur Freak On; 02 Ashanti - Happy; 05 Mariah Carey - Shake It Off; 08 Beyoncé - Single Ladies (Put a Ring on It); 13 Beyoncé - Drunk in Love; 16 Rihanna - Work; 17 SZA - Love Galore; 18 City Girls - Act Up; 21 Doja Cat - Kiss Me More; 22 Beyoncé - CUFF IT
+
+# brunchbabe.tay | chill | rnb | sunday reset: candle, face mask, ignore everyone 🕯️
+> do not disturb is ON
+97 Erykah Badu - On & On; 98 Lauryn Hill - Ex-Factor; 00 Jill Scott - A Long Walk; 03 Floetry - Say Yes; 08 Jazmine Sullivan - Need U Bad; 12 Frank Ocean - Thinkin Bout You; 16 Solange - Cranes in the Sky; 17 SZA - Garden (Say It Like Dat); 17 H.E.R. - Focus; 18 Snoh Aalegra - I Want You Around; 19 Summer Walker - Girls Need Love; 20 Giveon - Heartbreak Anniversary; 21 Jazmine Sullivan - Pick Up Your Feelings; 22 SZA - Kill Bill
+
+# brunchbabe.tay | workout | pop | hot girl walk 3 miles minimum
+> it's a lifestyle not a workout
+96 Spice Girls - Say You'll Be There; 03 Christina Aguilera - Fighter; 04 Britney Spears - Toxic; 07 Britney Spears - Gimme More; 10 Beyoncé - Run the World (Girls); 13 Katy Perry - Roar; 14 Taylor Swift - Shake It Off; 15 Rihanna - Bitch Better Have My Money; 17 Cardi B - Bodak Yellow; 19 Megan Thee Stallion - Hot Girl Summer; 20 Megan Thee Stallion - Savage; 22 Beyoncé - BREAK MY SOUL; 23 Tate McRae - greedy; 24 Chappell Roan - HOT TO GO!
+
+# brunchbabe.tay | feel-good | pop | karaoke at the bachelorette 🎤👰‍♀️
+86 Cyndi Lauper - Girls Just Want to Have Fun; 87 Whitney Houston - I Wanna Dance with Somebody (Who Loves Me); 97 Shania Twain - Man! I Feel Like a Woman!; 98 Britney Spears - ...Baby One More Time; 99 Backstreet Boys - I Want It That Way; 00 *NSYNC - Bye Bye Bye; 04 Kelly Clarkson - Since U Been Gone; 06 Beyoncé - Irreplaceable; 08 Lady Gaga - Just Dance; 14 Meghan Trainor - All About That Bass; 17 Ed Sheeran - Shape of You; 23 Taylor Swift - Cruel Summer
+
+# brunchbabe.tay | love | rnb | wedding guest era (again)
+> 6th wedding this year. the electric slide hits different every time
+76 Marvin Gaye - I Want You; 79 Michael Jackson - Rock with You; 80 Frankie Beverly & Maze - Before I Let Go; 85 Whitney Houston - Saving All My Love for You; 99 Donell Jones - U Know What's Up; 03 Beyoncé - Crazy in Love; 06 Ne-Yo - So Sick; 13 John Legend - All of Me; 16 Bruno Mars - That's What I Like; 21 Silk Sonic - Leave the Door Open; 22 Beyoncé - CUFF IT
+
+# brunchbabe.tay | holiday | pop | it's giving christmas 🎄✨
+94 Mariah Carey - All I Want for Christmas Is You; 84 Wham! - Last Christmas; 63 The Ronettes - Sleigh Ride; 58 Brenda Lee - Rockin' Around the Christmas Tree; 53 Eartha Kitt - Santa Baby; 11 Justin Bieber - Mistletoe; 14 Ariana Grande - Santa Tell Me; 17 Kelly Clarkson - Underneath the Tree; 70 Donny Hathaway - This Christmas; 00 *NSYNC - Merry Christmas, Happy Holidays; 13 Ariana Grande - Last Christmas; 19 Gwen Stefani - You Make It Feel Like Christmas; 23 Sabrina Carpenter - A Nonsense Christmas; 84 Band Aid - Do They Know It's Christmas?
+
+# kwame.selects | party | afro | Owambe Starter Pack 🎉
+> Aunties in matching aso ebi. Uncles spraying money. The DJ never sits down.
+77 Fela Kuti - Zombie; 05 2face Idibia - African Queen; 10 D'banj - Oliver Twist; 17 Davido - Fall; 13 P-Square - Personally; 15 Yemi Alade - Johnny; 15 Wizkid - Ojuelegba; 16 Wizkid - Come Closer; 17 Davido - If; 17 Tiwa Savage - All Over; 18 Mr Eazi - Leg Over; 19 Burna Boy - Anybody; 19 Rema - Dumebi; 20 Omah Lay - Bad Influence; 22 Burna Boy - Last Last; 22 Asake - Sungba; 23 Rema & Selena Gomez - Calm Down
+
+# kwame.selects | chill | afro | Log Drum Sunset
+> Amapiano is a long conversation. Let it talk.
+19 Kabza De Small - Sponono; 20 Focalistic - Ke Star; 20 Master KG - Jerusalema; 21 Mellow & Sleazy - Bopha; 21 Uncle Waffles - Tanzania; 22 DBN Gogo - Khuza Gogo; 22 Young Stunna - Adiwele; 23 Tyler ICU - Mnike; 23 Tyla - Water; 23 Libianca - People; 23 Asake - Lonely At The Top; 24 Tems - Love Me JeJe; 24 Uncle Waffles - Wadibusa; 23 Davido - UNAVAILABLE
+
+# kwame.selects | love | afro | Slow Wine For Two
+> Don't rush it. Nobody's rushing anything.
+14 Wizkid - Ojuelegba; 16 Wizkid - Come Closer; 17 Burna Boy - Gbona; 18 Tiwa Savage - Lova Lova; 19 Burna Boy - On the Low; 20 Wizkid - Essence; 21 CKay - love nwantiti (ah ah ah); 21 Fireboy DML - Peru; 22 Oxlade - KU LO SA; 22 Rema - Calm Down; 23 Ayra Starr - Rush; 23 Asake - Amapiano; 24 Tems - Me & U; 24 Ayra Starr - Commas
+
+# kwame.selects | feel-good | afro | From Highlife To Afrobeats
+> My grandfather danced to the first half. I dance to all of it.
+59 E.T. Mensah - All for You; 77 Fela Kuti - Zombie; 73 Fela Kuti - Gentleman; 81 King Sunny Adé - Ja Funmi; 86 Miriam Makeba - Pata Pata; 87 Paul Simon - Diamonds on the Soles of Her Shoes; 89 Angelique Kidjo - Agolo; 15 Sarkodie - Adonai; 18 Kuami Eugene - Angela; 12 R2Bees - Kiss Your Hand; 14 Shatta Wale - Dancehall King; 17 Stonebwoy - Go Higher; 19 Burna Boy - Ye; 21 Wizkid - Essence; 23 Black Sherif - Kwaku the Traveller
+
+# kwame.selects | workout | afro | Afro Cardio, No Excuses
+> If your waist isn't moving, it's not cardio.
+10 D'banj - Oliver Twist; 12 Davido - Skelewu; 13 Davido - Aye; 15 Wizkid - Ojuelegba; 16 Mr Eazi - Skin Tight; 17 Davido - If; 18 Burna Boy - Ye; 19 Rema - Dumebi; 19 Zlatan - Zanku (Leg Work); 20 Master KG - Jerusalema; 21 Kizz Daniel - Buga; 22 Asake - Terminator; 23 Seyi Vibez - Chance (Na Ham); 24 Shallipopi - Cast
+
+# kwame.selects | summer | afro | Detty December In Accra 🇬🇭
+> Flights booked in March. Liver booked till January 😅
+16 Shatta Wale - My Level; 17 Sarkodie - Pain Killer; 18 Kuami Eugene - Angela; 19 King Promise - CCTV; 19 Burna Boy - Anybody; 17 Shatta Wale - Ayoo; 21 Kizz Daniel - Buga; 22 Black Sherif - Kwaku the Traveller; 22 Asake - Sungba; 23 King Promise - Terminator; 23 Burna Boy - City Boys; 24 Davido - Funds; 24 Ayra Starr - Commas; 23 Tyla - Water
+
+# kwame.selects | party | afro | Jollof Wars Are Settled On The Dance Floor
+> Nigeria vs Ghana. Let the music decide. (Ghana wins.)
+17 Wizkid - Manya; 18 Davido - Assurance; 19 Burna Boy - Killin Dem; 19 Sarkodie - Can't Let You Go; 20 Burna Boy - Wonderful; 21 King Promise - Tokyo; 21 Joeboy - Baby; 22 Ruger - Asiwaju; 22 Black Sherif - Second Sermon; 23 Asake - Lonely At The Top; 23 Kizz Daniel - Twe Twe; 24 Shallipopi - Cast
+
+# kwame.selects | heartbreak | afro | She Said Wahala, I Said Okay
+> Even the sad ones have a beat. That's how we heal.
+14 Wizkid - Ojuelegba; 17 Simi - Joromi; 19 Burna Boy - Dangote; 20 Omah Lay - Bad Influence; 21 Omah Lay - Understand; 21 Fireboy DML - Peru; 22 Burna Boy - Last Last; 22 Oxlade - KU LO SA; 23 Libianca - People; 23 Black Sherif - Oh Paradise; 24 Tems - Love Me JeJe
+
+# kwame.selects | feel-good | afro | Cooking Jollof, Big Speaker On 🍲
+> If the rice burns a little at the bottom, that's the best part. Same with the bass.
+87 Miriam Makeba - Pata Pata; 77 Fela Kuti - Zombie; 05 2face Idibia - African Queen; 10 D'banj - Oliver Twist; 19 Davido - Risky; 14 Mafikizolo - Khona; 15 Yemi Alade - Johnny; 17 Davido - Fall; 18 Mr Eazi - Leg Over; 19 Wizkid - Joro; 20 Master KG - Jerusalema; 21 Wizkid - Essence; 22 Asake - Sungba; 23 Rema - Calm Down; 24 Tems - Love Me JeJe
+
+# kwame.selects | holiday | afro | Christmas In Lagos Traffic
+> Six hours to go ten kilometres. Thank God for this playlist.
+16 Wizkid - Daddy Yo; 17 Davido - IF; 18 Teni - Case; 19 Burna Boy - Gbona; 20 Fireboy DML - Vibration; 21 Kizz Daniel - Buga; 22 Burna Boy - Last Last; 22 Asake - Terminator; 23 Davido - UNAVAILABLE; 23 Asake - Amapiano; 24 Tems - Love Me JeJe; 24 Davido - Funds; 24 Ayra Starr - Commas; 19 Rema - Iron Man

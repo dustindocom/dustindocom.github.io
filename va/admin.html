@@ -39,6 +39,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 .bt{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bt i{display:block;height:100%;background:var(--text)}
 .bn{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .note{font-size:13px;margin:6px 0 0}.note a{color:inherit}
+.help{margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--muted)}.help div{margin:0}.help b{color:var(--text);font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.bar{grid-template-columns:96px 1fr 44px}}
 </style>
@@ -46,43 +47,69 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
 <body>
 <main>
 <h1>VA by DD admin</h1>
-<p>Check the music catalog, then sign in as DJDustin to check the database and load the starter MixTapes.</p>
+<section id="box">
+  <label for="pw" style="font-size:13px;color:var(--muted)">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" autofocus>
+  <button id="go">Enter</button>
+  <p id="gatemsg" class="note bad" hidden></p>
+</section>
+<section id="nocfg" hidden><h2>Firebase is not set up yet</h2><p>Paste your config into <code>js/firebase-config.js</code> and reload. See FIREBASE-SETUP.md.</p></section>
+<div id="admin" hidden>
+<p>Signed in as DJDustin. Everything here, and the app, uses this sign-in.</p>
 <section id="catalog" hidden>
   <h2>Music catalog</h2>
   <div id="catbody"></div>
   <a id="catrun" class="btn" target="_blank" rel="noopener">Run Refresh charts</a>
   <a id="cathist" class="btn ghost" target="_blank" rel="noopener">Update history</a>
   <button id="catreload" class="ghost">Reload</button>
+  <div class="help">
+    <div><b>Run Refresh charts</b> opens GitHub, where <i>Run workflow</i> starts a catalog refresh right away: Apple's latest charts, new songs and artwork. It already runs about every 3 hours on its own, so this is only for when you don't want to wait. The app picks up the result within about 5 minutes.</div>
+    <div><b>Update history</b> opens the list of past refreshes on GitHub.</div>
+    <div><b>Reload</b> reads the catalog again, to see the result of a refresh that just finished.</div>
+  </div>
 </section>
-<section id="nocfg" hidden><h2>Firebase is not set up yet</h2><p>Paste your config into <code>js/firebase-config.js</code> and reload. See FIREBASE-SETUP.md.</p></section>
-<section id="box">
-  <h2>1. Sign in</h2>
-  <label for="pw" style="font-size:13px;color:var(--muted)">DJDustin password</label>
-  <input id="pw" type="password" autocomplete="current-password">
-  <button id="go">Sign in</button>
-  <p>
-    <a id="openva" class="btn" href="index.html" hidden>Open VA as DJDustin</a>
-    <a id="tologin" class="btn ghost" href="index.html">Go to main login</a>
-  </p>
+<section>
+  <h2>1. App</h2>
+  <a id="openva" class="btn" href="index.html">Open VA as DJDustin</a>
+  <a id="tologin" class="btn ghost" href="index.html">Go to main login</a>
+  <div class="help">
+    <div><b>Open VA as DJDustin</b> opens the app under your own name, already signed in.</div>
+    <div><b>Go to main login</b> signs out and opens the app's login screen.</div>
+  </div>
 </section>
-<section id="tools" hidden>
+<section id="tools">
   <h2>2. Database</h2>
   <p>Seeding needs <code>data/charts.json</code> (see Music catalog above).</p>
   <button id="check" class="ghost">Check setup</button>
   <button id="seed">Load starter data</button>
   <button id="unseed" class="ghost">Remove starter MixTapes</button>
+  <div class="help">
+    <div><b>Check setup</b> only reads: it counts the starter DJs, starter MixTapes, people and their MixTapes, and makes sure this account can write. Safe to press anytime.</div>
+    <div><b>Load starter data</b> writes every starter DJ and MixTape from the app's files, plus the Home lists (Hot MixTapes, DJs on the Rise). For a new database. On a live one it resets starter names, songs and descriptions you changed, and the Home lists. People's own MixTapes aren't touched.</div>
+    <div><b>Remove starter MixTapes</b> deletes every starter MixTape and empties the Home lists. The starter DJs' names stay. Asks first.</div>
+  </div>
   <h3>New starter DJs and songs</h3>
-  <p>When DJs, MixTapes or songs have been added to the app's starter files, this adds the missing ones to the database. Nothing is removed, and MixTapes whose songs you changed yourself are left alone.</p>
   <button id="addsongs">Add new starter content</button>
+  <div class="help">
+    <div><b>Add new starter content</b> is the one to use after new DJs, MixTapes or songs are added to the files. It adds new DJs with all their MixTapes, adds new songs to existing MixTapes, and updates names that only changed by emoji. Nothing is removed, and MixTapes whose songs you changed yourself are left alone. Safe to press again.</div>
+  </div>
   <h3>Separate starter content from people</h3>
-  <p>Only for a database loaded before the two were split. Move copies the starter DJs and MixTapes into their own collections and checks them. Once the site looks right, delete the old copies.</p>
+  <p>Only for a database loaded before starter content got its own collections. Use the two buttons in order.</p>
   <button id="move">Move starter content</button>
   <button id="clean" class="ghost">Delete the old copies</button>
+  <div class="help">
+    <div><b>Move starter content</b> copies starter DJs and MixTapes out of people's collections into their own, then checks the copies. Nothing is deleted. If the log says there's nothing to move, you're already done.</div>
+    <div><b>Delete the old copies</b>: once the site looks right, removes the originals, but only those with a matching copy. Asks first, and can't be undone.</div>
+  </div>
   <h2 style="margin-top:22px">3. Guest DJ default</h2>
   <p>Every visitor who joins as Guest DJ sees your MixTapes, the ones you like and your pins, always up to date. Change those as DJDustin. Edit here for Guest DJ's avatar, banner, liked songs and own MixTapes. Visitors' changes stay on their device.</p>
   <a id="editguest" class="btn" href="index.html">Edit the Guest DJ default</a>
+  <div class="help">
+    <div><b>Edit the Guest DJ default</b> opens the app as Guest DJ. Whatever you change there becomes what every new guest starts with.</div>
+  </div>
 </section>
 <section><h2>Log</h2><div id="log" aria-live="polite">Waiting.</div></section>
+</div>
 </main>
 <script src="js/admin-catalog.js"></script>
 <script src="js/firebase-config.js"></script>

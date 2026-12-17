@@ -50,10 +50,10 @@ A dropdown of matching artists and songs as you type, always on. The ones that s
 - Developer knobs live in `js/app.js`: `MINC` (characters before suggestions start, default 2) and the 900 ms delay in `suggestSoon`.
 
 ## Files
-- `index.html`, `css/app.css` (`--ts` at the top scales all text), `js/app.js` (the app), `js/api.js` (Apple), `js/store.js` (Firebase or local), `js/seed-data.js` (starter DJs and Home lists), `js/seed-tapes.js` (the 540 starter MixTapes and their songs; `scripts/tapes/` builds new ones from `drafts/new-tapes/`, and `add-djs.mjs` there adds DJs with their MixTapes from `drafts/new-djs/`), `js/firebase-config.js` (your config)
-- `drafts/premium-extra.txt`, `scripts/tapes/extend-tapes.mjs`: songs added to premium DJs' starter MixTapes, so 64 of their 80 hold more than 12, and the script that matches them to Apple and adds them
+- `index.html`, `css/app.css` (`--ts` at the top scales all text), `js/app.js` (the app), `js/api.js` (Apple), `js/store.js` (Firebase or local), `js/seed-data.js` (starter DJs and Home lists), `js/seed-tapes.js` (the 840 starter MixTapes and their songs; `scripts/tapes/` builds new ones from `drafts/new-tapes/`, and `add-djs.mjs` there adds DJs with their MixTapes from `drafts/new-djs/`), `js/firebase-config.js` (your config)
+- `drafts/premium-extra.txt`, `scripts/tapes/extend-tapes.mjs`: songs added to premium DJs' starter MixTapes, so most of them hold more than 12 (192 of the 240 premium starter MixTapes, counting those from `add-djs.mjs`), and the script that matches them to Apple and adds them
 - `drafts/original-art.json`, `scripts/tapes/original-art.mjs`: the original album covers found for starter MixTape songs, and the script that looks them up (it can stop and resume) and saves them to `js/seed-tapes.js`
-- `admin.html`, `js/admin.js` (check setup, load starter data and add new songs to it), `js/admin-catalog.js` (Music catalog panel)
+- `admin.html`, `js/admin.js` (only a password box until you sign in as DJDustin; then check setup, load starter data and add new songs to it), `js/admin-catalog.js` (Music catalog panel)
 - `scripts/build-charts.mjs`, `.github/workflows/charts.yml` (chart refresh, commits to the `charts` branch)
 - `scripts/get-data.mjs` (copies the `charts` branch data into `va/data/` for working offline)
 - `firebase/firestore.rules`, `FIREBASE-SETUP.md`
