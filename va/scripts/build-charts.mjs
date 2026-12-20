@@ -783,11 +783,34 @@ function scoreEvergreens(songs, hotSet) {
 
 /* ---------- build ---------- */
 const readJSON = async (name, fallback) => {
-  try { return JSON.parse(await readFile(new URL(name, DATA), 'utf8')); } catch { return fallback; }
+  try { return unpackSongs(JSON.parse(await readFile(new URL(name, DATA), 'utf8'))); } catch { return fallback; }
 };
 
+/* The song files list one song per line, in the overall order, so a git diff shows only the songs that were added,
+   moved or changed. A song's place in the overall order (o) is kept out of its line, because most of those numbers
+   shift whenever the hot chart moves: `order` holds them, one line, with order[i] the place of songs[i].
+   Files from before this change carry o on each song instead, and have no `order`. js/api.js reads both the same way. */
+const packSongs = (list) => ({ order: list.map((s) => s.o), songs: list.map(({ o, ...s }) => s) });
+export function unpackSongs(d) {
+  if (d && Array.isArray(d.order) && Array.isArray(d.songs)) { d.songs.forEach((s, i) => { s.o = d.order[i]; }); delete d.order; }
+  return d;
+}
+
+/* JSON with one entry per line: each top-level field, each key of a top-level object, and each item of a top-level
+   list of objects (the songs). Anything deeper stays on its entry's line. It parses to the same data as JSON.stringify. */
+export function jsonLines(d) {
+  const one = (v) => JSON.stringify(v) ?? 'null';
+  const keep = (o) => Object.entries(o).filter(([, v]) => v !== undefined && typeof v !== 'function');
+  const field = (v) => {
+    if (Array.isArray(v) && v.some((x) => x && typeof x === 'object')) return '[\n' + v.map((x) => '  ' + one(x)).join(',\n') + '\n ]';
+    if (v && typeof v === 'object' && !Array.isArray(v) && keep(v).length) return '{\n' + keep(v).map(([k, x]) => '  ' + JSON.stringify(k) + ':' + one(x)).join(',\n') + '\n }';
+    return one(v);
+  };
+  return '{\n' + keep(d).map(([k, v]) => ' ' + JSON.stringify(k) + ':' + field(v)).join(',\n') + '\n}\n';
+}
+
 // The library is split by genre into library/<genre>.json; charts.json holds only what the app shows first (see CORE_LIST).
-// Each library song carries o, its place in the overall order. Older data kept every song in charts.json.
+// readJSON has put o, each song's place in the overall order, back on every song. Older data kept every song in charts.json.
 async function readLibrary(prev) {
   const parts = await Promise.all(GENRES.map((g) => readJSON(`library/${g}.json`, null)));
   const songs = parts.flatMap((p) => p?.songs || []).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9));
@@ -907,9 +930,10 @@ export function split(data) {
   };
   const parts = Object.fromEntries(GENRES.map((g) => [g, songs.filter((s) => s.g === g)]));
   for (const s of songs) if (!parts[s.g]) parts.pop.push(s); // a genre outside the list still gets saved
+  const { songs: _, ...rest } = data; // songs go last, so the short fields sit at the top of the file
   return {
-    core: { ...data, v: 2, stats, top, parts: Object.fromEntries(GENRES.map((g) => [g, parts[g].length])), songs: songs.filter((s) => want.has(s.id)) },
-    parts: Object.fromEntries(GENRES.map((g) => [g, { updated: data.updated, g, songs: parts[g] }])),
+    core: { ...rest, v: 3, stats, top, parts: Object.fromEntries(GENRES.map((g) => [g, parts[g].length])), ...packSongs(songs.filter((s) => want.has(s.id))) },
+    parts: Object.fromEntries(GENRES.map((g) => [g, { updated: data.updated, g, ...packSongs(parts[g]) }])),
   };
 }
 
@@ -918,9 +942,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (data.songs.length < 10) throw new Error('Too few songs, keeping the previous charts.json');
   const { core, parts } = split(data);
   await mkdir(new URL('library/', DATA), { recursive: true });
-  for (const [g, p] of Object.entries(parts)) await writeFile(new URL(`library/${g}.json`, DATA), JSON.stringify(p));
-  await writeFile(new URL('charts.json', DATA), JSON.stringify(core));
-  await writeFile(new URL('crawl.json', DATA), JSON.stringify(crawl));
+  for (const [g, p] of Object.entries(parts)) await writeFile(new URL(`library/${g}.json`, DATA), jsonLines(p));
+  await writeFile(new URL('charts.json', DATA), jsonLines(core));
+  await writeFile(new URL('crawl.json', DATA), jsonLines(crawl));
   console.log(`split: charts.json ${core.songs.length} songs, library ` + GENRES.map((g) => `${g} ${parts[g].songs.length}`).join(', '));
   const S = data.songs, c = (f) => S.filter(f).length;
   console.log(`charts.json: ${S.length} songs, ${data.all.length} in the hot chart, ${c((s) => s.e)} explicit`);

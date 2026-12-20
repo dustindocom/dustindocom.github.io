@@ -28,6 +28,13 @@ function mapTrack(r){
   return {id:String(r.trackId),t:r.trackName,a:r.artistName,art:bigArt(r.artworkUrl100),prev:r.previewUrl||'',url:r.trackViewUrl||'',g:genreKey(r.primaryGenreName),e:r.trackExplicitness==='explicit'?1:0,y:yr(r),aid:r.artistId||0,al:r.collectionId||0,an:r.collectionName||''};
 }
 function yr(r){return +String(r.releaseDate||'').slice(0,4)||0}
+/* The chart files keep each song's place in the overall order (o) in a separate `order` list, so a song's own line only
+   changes when its data does (see packSongs in scripts/build-charts.mjs). This puts o back on each song. Older files
+   carry o on each song and have no `order`, so they pass through as they are. */
+function unpackSongs(d){
+  if(d&&d.order&&d.songs){d.songs.forEach(function(s,i){s.o=d.order[i]});delete d.order}
+  return d;
+}
 function find(q,ms){return jsonp('https://itunes.apple.com/lookup?country=US&'+q,ms||12000).then(function(d){return d.results||[]})}
 function mapAlbum(r){return {id:r.collectionId,t:r.collectionName,a:r.artistName,aid:r.artistId,art:bigArt(r.artworkUrl100),y:yr(r),n:r.trackCount||0,e:r.collectionExplicitness==='explicit'?1:0}}
 var ok=function(r){return r&&r.kind==='song'&&r.trackId&&r.previewUrl};
@@ -47,11 +54,11 @@ w.VAApi={
   dataBase:'',
   loadCharts:function(){
     var A=w.VAApi,get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('charts '+r.status);return r.json()})};
-    var from=function(u){return get(u).then(function(d){A.dataBase=u.replace(/charts\.json$/,'');return d})};
+    var from=function(u){return get(u).then(function(d){A.dataBase=u.replace(/charts\.json$/,'');return unpackSongs(d)})};
     return from(A.CHARTS_URL).catch(function(){return from('data/charts.json')});
   },
   loadPart:function(g){
-    return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()});
+    return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()}).then(unpackSongs);
   },
   /* byGenre: term is a genre name and only songs Apple files under it come back */
   search:function(term,byGenre){
