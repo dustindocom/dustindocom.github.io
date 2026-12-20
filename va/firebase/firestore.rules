@@ -42,14 +42,55 @@ service cloud.firestore {
         && request.resource.data.get('premium', false) == false
         && (request.resource.data.protected == false
             || request.resource.data.ownerUid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      // Delete account in the app: whoever can edit a name can delete it (the owner of a locked one, anyone for an open one).
+      // The app deletes the name's MixTapes and profile first, because those rules read this document.
+      allow delete: if isAdmin() || (name != 'djdustin' && canEditAs(name));
     }
 
     match /profiles/{name} {
       allow read: if true;
       allow create, update: if exists(/databases/$(db)/documents/usernames/$(name))
         && canEditAs(name);
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || canEditAs(name);
+    }
+
+    // Reports of a MixTape or a DJ name. Anyone signed in can send one; only an admin reads them, on admin.html
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'target', 'owner', 'title', 'reason', 'note', 'by', 'at'])
+        && request.resource.data.kind in ['mixtape', 'dj']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 100
+        && request.resource.data.reason in ['offensive', 'sexual', 'harassment', 'spam', 'other']
+        && request.resource.data.get('owner', '').size() <= 40
+        && request.resource.data.get('title', '').size() <= 120
+        && request.resource.data.get('note', '').size() <= 300
+        && request.resource.data.get('by', '').size() <= 40;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Requests for Premium, one per DJ name. They hold a real name and email, so only the admin and whoever sent it can read one:
+    // not everyone who can edit the name, because an open name is anyone's. The admin grants Premium on usernames, above.
+    function premiumAskOk(name) {
+      let d = request.resource.data;
+      return canEditAs(name)
+        && d.keys().hasOnly(['name', 'real', 'email', 'reason', 'locked', 'uid', 'at'])
+        && d.name.lower() == name
+        && d.real is string && d.real.size() > 0 && d.real.size() <= 80
+        && d.email is string && d.email.size() <= 120 && d.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && d.reason is string && d.reason.size() > 0 && d.reason.size() <= 500
+        && d.locked == userDoc(name).protected
+        && d.uid == request.auth.uid
+        && d.at is number;
+    }
+    match /premiumRequests/{name} {
+      allow list: if isAdmin();
+      allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow create: if isAdmin() || premiumAskOk(name);
+      allow update: if isAdmin() || (premiumAskOk(name) && resource.data.uid == request.auth.uid);
+      // Delete account removes the request too, so whoever can delete the name can delete this
+      allow delete: if isAdmin() || canEditAs(name);
     }
 
     function descOk() { return request.resource.data.get('description', '').size() <= 150; }

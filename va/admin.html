@@ -77,6 +77,16 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute
     <div><b>Go to main login</b> signs out and opens the app's login screen.</div>
   </div>
 </section>
+<section>
+  <h2>Reports <span id="repcount" class="muted"></span></h2>
+  <div id="reports" class="muted">Loading…</div>
+  <button id="repreload" class="ghost">Reload</button>
+  <div class="help">
+    <div>MixTapes and DJ names people reported from the app, newest first. Apple expects reports to be acted on within 24 hours.</div>
+    <div><b>Dismiss</b> deletes the report and nothing else. <b>Delete MixTape</b> and <b>Delete DJ</b> delete what was reported, then the report. Delete DJ removes the name, its profile and all its MixTapes; a locked name's login stays in Firebase Authentication until you delete it there.</div>
+    <div>Starter MixTapes and starter DJs live in the app's files: change those in <code>js/seed-tapes.js</code> and <code>js/seed-data.js</code>.</div>
+  </div>
+</section>
 <section id="tools">
   <h2>2. Database</h2>
   <p>Seeding needs <code>data/charts.json</code> (see Music catalog above).</p>

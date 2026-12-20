@@ -20,6 +20,7 @@ $('#go').onclick=function(){
     return x.A.signInWithEmailAndPassword(x.auth,S.emailFor('djdustin'),$('#pw').value).then(function(){
       X=x;$('#pw').value='';$('#box').hidden=true;$('#admin').hidden=false;
       log('Signed in as DJDustin ('+x.auth.currentUser.uid+').','ok');
+      loadReports();
     });
   }).catch(function(e){
     var c=e&&e.code||'';
@@ -27,6 +28,49 @@ $('#go').onclick=function(){
     $('#pw').select();
   }).then(function(){busy(false)});
 };
+/* Reports sent from the app, newest first. Built with textContent, since everything in them was typed by someone else */
+var WHY={offensive:'Hateful or offensive',sexual:'Sexual or graphic',harassment:'Harassment or bullying',spam:'Spam or misleading',other:'Something else'};
+var el=function(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+function loadReports(){
+  var F=X.F,db=X.db,box=$('#reports');
+  box.textContent='Loading…';box.className='muted';
+  return F.getDocs(F.collection(db,'reports')).then(function(s){
+    var list=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (b.at||0)-(a.at||0)});
+    $('#repcount').textContent=list.length?'('+list.length+')':'';
+    box.textContent='';box.className='';
+    if(!list.length){box.appendChild(el('p','No reports. Nothing to review.','muted'));return}
+    list.forEach(function(r){box.appendChild(reportRow(r))});
+  }).catch(function(e){box.textContent='Could not read reports: '+(e&&e.code||e&&e.message||e)+'. Publish the current firebase/firestore.rules.';box.className='bad'});
+}
+function reportRow(r){
+  var F=X.F,db=X.db,d=el('div',null),tape=r.kind==='mixtape',starter=/^premade-/.test(r.target)||VASeed.DJS.some(function(x){return x.id===(tape?r.owner:r.target)});
+  d.style.cssText='border-top:1px solid var(--line);padding:10px 0';
+  var h=el('div',null);
+  h.appendChild(el('b',(tape?'MixTape ':'DJ ')+'"'+(r.title||r.target)+'"'));
+  if(tape&&r.owner)h.appendChild(el('span',' by '+r.owner,'muted'));
+  if(tape){var a=el('a',' Open');a.href='index.html?tape='+encodeURIComponent(r.target);a.target='_blank';a.rel='noopener';a.style.color='inherit';h.appendChild(a)}
+  d.appendChild(h);
+  d.appendChild(el('div',(WHY[r.reason]||r.reason)+' · reported by '+(r.by||'someone')+' · '+(r.at?new Date(r.at).toLocaleString():''),'note muted'));
+  if(r.note)d.appendChild(el('div','"'+r.note+'"','note'));
+  var btn=function(label,ghost,fn){var b=el('button',label,ghost?'ghost':'');b.onclick=function(){run(function(){return fn().then(function(){return F.deleteDoc(F.doc(db,'reports',r.id))}).then(loadReports)})};d.appendChild(b)};
+  btn('Dismiss',true,function(){log('Dismissed the report on "'+(r.title||r.target)+'".');return Promise.resolve()});
+  if(starter){d.appendChild(el('div','Starter content: change it in the app\'s files.','note muted'));return d}
+  if(tape)btn('Delete MixTape',false,function(){
+    if(!confirm('Delete the MixTape "'+(r.title||r.target)+'" for good?')) return Promise.reject(new Error('Nothing was deleted.'));
+    return F.deleteDoc(F.doc(db,'playlists',r.target)).then(function(){log('Deleted the MixTape "'+(r.title||r.target)+'".','ok')});
+  });
+  var who=tape?r.owner:r.target;
+  if(who&&who!=='djdustin'&&who!=='guestdj')btn('Delete DJ '+who,false,function(){
+    if(!confirm('Delete the DJ name "'+who+'", its profile and all its MixTapes for good?')) return Promise.reject(new Error('Nothing was deleted.'));
+    return F.getDocs(F.query(F.collection(db,'playlists'),F.where('ownerName','==',who))).then(function(s){
+      return Promise.all(s.docs.map(function(x){return F.deleteDoc(x.ref)})).then(function(){return s.size});
+    }).then(function(n){
+      return F.deleteDoc(F.doc(db,'profiles',who)).then(function(){return F.deleteDoc(F.doc(db,'usernames',who))}).then(function(){log('Deleted DJ '+who+' and '+n+' MixTape'+(n===1?'':'s')+'.','ok')});
+    });
+  });
+  return d;
+}
+$('#repreload').onclick=function(){run(loadReports)};
 $('#pw').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&!$('#go').disabled){e.preventDefault();$('#go').click()}});
 
 $('#check').onclick=function(){run(function(){

@@ -26,6 +26,10 @@ Do these in order. Nothing here needs a credit card.
 | `starterDjs`, `starterMixtapes` | The app's own DJs and MixTapes. Only the admin can change them. |
 | `usernames`, `profiles`, `playlists` | People who sign up and what they make, plus DJDustin and Guest DJ. |
 | `covers`, `featured`, `admins` | Uploaded cover art, the Home lists, and who is an admin. |
+| `reports` | MixTapes and DJ names people reported. Only an admin reads them, in the Reports panel on `admin.html`. |
+| `premiumRequests` | Who asked for Premium, with their name, email and reason. Only an admin and the sender can read one. DJDustin answers them in the app, under the avatar. |
+
+After updating the site, publish the current `firebase/firestore.rules` again (step 5). Reports, Premium requests, and deleting an account from the app, need these rules.
 
 ### Moving an older database to this layout
 Starter content used to sit among people's. Do these in order; the site keeps working throughout.
@@ -38,7 +42,7 @@ Starter content used to sit among people's. Do these in order; the site keeps wo
 - A name with no password is open: anyone who signs in as that name can edit its MixTapes.
 - Guest DJ is the exception: it is the default every new visitor starts from. Its liked MixTapes are all of DJDustin's own plus the ones DJDustin likes, with DJDustin's pins, read from that account on every load, so to change them just use the app as DJDustin. Its avatar, banner, liked songs and any MixTapes of its own are separate: sign in on `admin.html`, then click **Edit the Guest DJ default**; the app opens as Guest DJ and saves to the database. Visitors' changes stay in their own browser (they can use "Reset to default" in the account menu), and everything they haven't changed keeps following DJDustin.
 - A name with a password is locked to its owner. The 80 starter DJs are not accounts: nobody can sign in as one or take its name.
-- Free names hold 12 songs per MixTape. Set `premium` to true on a `usernames` document (or `starterDjs` for a starter DJ) to raise that name to 20.
+- Free names hold 12 songs per MixTape. To raise a name to 20, upgrade it from its Premium request in the app, or set `premium` to true on its `usernames` document (`starterDjs` for a starter DJ).
 - When DJs, MixTapes or songs have been added to the starter files (`js/seed-data.js`, `js/seed-tapes.js`), press **Add new starter content** on the admin page. It only adds what the database is missing, and updates a starter MixTape name that differs from the file only by emoji; **Load starter data** would also reset names, descriptions and the Home lists.
 - Only DJDustin can upload MixTape cover art. Covers are stored in the `covers` collection (600px JPEGs, one document per MixTape), so they survive re-loading the starter data.
 - Only DJDustin can change `featured/home` (the Hot MixTapes and DJs on the Rise). Edit it in the console, or re-run "Load starter data".
