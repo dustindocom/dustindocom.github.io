@@ -11,7 +11,7 @@
      - Change the text and HTML between the backtick ( ` ) marks below.
      - Never type a backtick or the two characters  $ {  inside the HTML.
      - {{root}} is replaced with the right path back to the top folder of the site, so links work
-       from any page. {{home}} is the link to the home page. {{name}}, {{email}}, {{domain}}
+       from any page. {{home}} is the link to the home page. {{name}}, {{owner}}, {{email}}, {{domain}}
        and {{year}} come from the settings just below.
      - To add a nav link, copy one <li> line in the header, then change its words, its
        href, and its data-nav word (data-nav lights up the link on its own page).
@@ -24,6 +24,7 @@
      --------------------------------------------------------------------------- */
   var SITE = {
     name: 'Dustin Do - Creative. Designer.',
+    owner: 'Dustin Do',               // the person: used in the copyright lines and as the site's author
     domain: 'https://dustindo.com',    // your real address, with no slash at the end
     email: 'me@dustindo.com',
     startYear: 2026                    // the footer shows 2026, and later 2026-2028
@@ -45,7 +46,7 @@
 <meta property="og:description" content="{{description}}">
 <meta property="og:image" content="{{domain}}/assets/img/social-share.svg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"{{name}}","url":"{{domain}}/","email":"{{email}}"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"{{owner}}","url":"{{domain}}/","email":"{{email}}"}</script>
 `;
 
   /* ---------------------------------------------------------------------------
@@ -104,8 +105,8 @@
     </div>
   </div>
   <div class="site-footer__legal">
-    <p>&copy; {{year}} {{name}}. All rights reserved.</p>
-    <p>All work, images and text on this site are the property of {{name}} unless noted otherwise. Do not copy, reproduce or redistribute without written permission.</p>
+    <p>&copy; {{year}} {{owner}}. All rights reserved.</p>
+    <p>All work, images and text on this site are the property of {{owner}} unless noted otherwise. Do not copy, reproduce or redistribute without written permission.</p>
     <p>This site does not use cookies, analytics or trackers.</p>
     <p class="site-footer__credit">Designed by Dustin Do. <a class="to-top" href="#top">Back to top</a></p>
   </div>
@@ -136,7 +137,7 @@
   }
   var descTag = document.querySelector('meta[name="description"]');
   var VARS = {
-    root: ROOT, home: HOME, name: SITE.name, domain: SITE.domain, email: SITE.email, year: year,
+    root: ROOT, home: HOME, name: SITE.name, owner: SITE.owner, domain: SITE.domain, email: SITE.email, year: year,
     title: esc(document.title), description: esc(descTag ? descTag.getAttribute('content') : '')
   };
   function fill(template) {

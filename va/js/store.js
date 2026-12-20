@@ -52,6 +52,11 @@ var Local=(function(){
     saveTape:function(t){t.updatedAt=Date.now();state.mine[t.id]=t;flush();return Promise.resolve()},
     deleteTape:function(id){delete state.mine[id];flush();return Promise.resolve()},
     saveProfile:function(p){state.profile=p;flush();return Promise.resolve()},
+    deleteAccount:function(){ls.del(key());ls.del('va.localuser');cur=null;return Promise.resolve()},
+    report:function(){return Promise.resolve()}, // nowhere to send it without the database
+    askPremium:function(r){return Promise.resolve(Object.assign({at:Date.now()},r))},
+    myPremium:function(){return Promise.resolve(null)},
+    watchPremium:function(){return function(){}},
     isAdmin:function(){return Promise.resolve(false)},
     loadCovers:function(){return Promise.resolve({})}
   };
@@ -63,7 +68,10 @@ var Fire=(function(){
   function boot(){
     if(m) return m;
     m=Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]).then(function(r){
-      var app=r[0].initializeApp(CFG), auth=r[1].getAuth(app), db=r[2].getFirestore(app);
+      /* In the iOS app getAuth() never finishes: it waits on a sign-in iframe that can't load from capacitor://, so the app sets its own storage and skips that */
+      var C=window.Capacitor, A=r[1], app=r[0].initializeApp(CFG),
+          auth=C&&C.isNativePlatform&&C.isNativePlatform()?A.initializeAuth(app,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence]}):A.getAuth(app),
+          db=r[2].getFirestore(app);
       return auth.authStateReady().then(function(){return {app:app,auth:auth,db:db,A:r[1],F:r[2]}});
     });
     return m;
@@ -300,6 +308,65 @@ var Fire=(function(){
         return sboxSave(sb);
       }
       return boot().then(function(x){var d=Object.assign({},p,{updatedAt:Date.now()});return x.F.setDoc(x.F.doc(x.db,'profiles',lo),d,{merge:true})});
+    },
+    /* Delete account: the name's MixTapes, then its profile, then the name, each its own write, because the rules read the name to allow
+       the others. A failure partway can just be tried again. A locked name also needs its password, to delete its login. */
+    deleteAccount:function(pw){
+      if(!cur||guest) return Promise.reject(err('no-delete','Guest DJ isn\'t an account, so there is nothing to delete.'));
+      var lo=cur.name.toLowerCase(),locked=cur.protected;
+      if(lo===HOST) return Promise.reject(err('no-delete','DJDustin can\'t be deleted from the app.'));
+      if(locked&&!pw) return Promise.reject(err('need-password','Enter your password to delete this name.'));
+      return boot().then(function(x){
+        var F=x.F,db=x.db;
+        var re=locked?x.A.reauthenticateWithCredential(x.auth.currentUser,x.A.EmailAuthProvider.credential(emailFor(lo),pw)):Promise.resolve();
+        return re.then(function(){return F.getDocs(F.query(F.collection(db,'playlists'),F.where('ownerName','==',lo)))})
+          .then(function(s){return Promise.all(s.docs.map(function(d){return F.deleteDoc(d.ref)}))})
+          .then(function(){return F.deleteDoc(F.doc(db,'profiles',lo))})
+          .then(function(){return F.deleteDoc(F.doc(db,'premiumRequests',lo))})
+          .then(function(){return F.deleteDoc(F.doc(db,'usernames',lo))})
+          .then(function(){return locked?x.A.deleteUser(x.auth.currentUser):null})
+          .then(function(){ls.del('va.name');cur=null;guest=null;return x.A.signOut(x.auth).catch(function(){})});
+      });
+    },
+    /* r: {kind:'mixtape'|'dj', target: its id, owner, title, reason, note} */
+    report:function(r){
+      return boot().then(function(x){return ensureAuth(x).then(function(){
+        return x.F.addDoc(x.F.collection(x.db,'reports'),{kind:r.kind,target:String(r.target).slice(0,100),owner:String(r.owner||'').slice(0,40),
+          title:String(r.title||'').slice(0,120),reason:r.reason,note:String(r.note||'').slice(0,300),by:cur?cur.name.toLowerCase().slice(0,40):'',at:Date.now()});
+      })});
+    },
+    /* Premium requests, one document per DJ name. r: {real, email, reason} */
+    askPremium:function(r){
+      if(!cur||cur.name.toLowerCase()==='guestdj') return Promise.reject(err('no-premium','Guest DJ is shared, so it can\'t have Premium. Make your own DJ name first.'));
+      return boot().then(function(x){return ensureAuth(x).then(function(){
+        var d={name:cur.name,real:r.real.slice(0,80),email:r.email.slice(0,120),reason:r.reason.slice(0,500),locked:!!cur.protected,uid:x.auth.currentUser.uid,at:Date.now()};
+        return x.F.setDoc(x.F.doc(x.db,'premiumRequests',cur.name.toLowerCase()),d).then(function(){return d});
+      })});
+    },
+    /* the request this person has waiting, or null. One sent by someone else using the same open name can't be read, and counts as none */
+    myPremium:function(){
+      return boot().then(function(x){return x.F.getDoc(x.F.doc(x.db,'premiumRequests',cur.name.toLowerCase()))})
+        .then(function(s){return s.exists()?s.data():null}).catch(function(){return null});
+    },
+    /* admin only: calls back with every request, oldest first, now and whenever one comes or goes. Returns a function that stops it */
+    watchPremium:function(cb){
+      var off=null,done=false;
+      boot().then(function(x){
+        if(done) return;
+        off=x.F.onSnapshot(x.F.collection(x.db,'premiumRequests'),function(s){
+          if(!done)cb(s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})}).sort(function(a,b){return (a.at||0)-(b.at||0)}));
+        },function(e){console.warn('Premium requests did not load',e)});
+      }).catch(function(e){console.warn('Premium requests did not load',e)});
+      return function(){done=true;if(off)off()};
+    },
+    /* admin only. yes: give the name Premium; either way the request goes. undo puts both back. Both writes happen or neither does */
+    answerPremium:function(r,yes,undo){
+      return boot().then(function(x){
+        var F=x.F,b=F.writeBatch(x.db),req=F.doc(x.db,'premiumRequests',r.id),d=Object.assign({},r);delete d.id;
+        if(yes) b.update(F.doc(x.db,'usernames',r.id),{premium:!undo});
+        if(undo) b.set(req,d); else b.delete(req);
+        return b.commit();
+      });
     },
     /* custom MixTape covers: small JPEGs kept as text in Firestore (Cloud Storage needs a paid plan). The rules let only an admin write them */
     isAdmin:function(){return boot().then(adminCheck).catch(function(){return false})},
