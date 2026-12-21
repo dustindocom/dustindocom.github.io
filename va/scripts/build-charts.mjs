@@ -4,9 +4,12 @@
 // charts.json is a growing library, not a snapshot. Each run:
 //   1. loads the previous charts.json, so no song is ever lost
 //   2. refreshes the hot chart from Apple's "most played" top 100 and logs each song's days on the chart
-//   3. crawls a batch of artists: the hand-picked SEEDS by decade and genre, plus artists discovered from the hot
+//   3. goes through the artists: the hand-picked SEEDS by decade and genre, plus artists discovered from the hot
 //      chart, other countries' Apple charts, Last.fm top and similar artists, ListenBrainz and Billboard year-end lists.
-//      Billboard year-end Hot 100 songs (read from Wikipedia) are also added directly.
+//      With LASTFM_KEY, each artist's songs are ranked by Last.fm listeners, with no fixed count per artist: every song
+//      above LISTENER_FLOOR joins one queue across all artists, and each run adds the most-listened ones first. Without
+//      the key, each artist gets Apple's top PER_ARTIST songs. Billboard year-end Hot 100 songs (from Wikipedia) are also
+//      added directly.
 //   4. with LASTFM_KEY: tags songs with a style and mood (see vocab.mjs), and records listeners and plays per listener
 //   5. counts karaoke and tribute versions of the biggest songs (a sign people love to sing them)
 //   6. gives songs the artwork of the artist's own album they're on, before a soundtrack, a single or a hits set
@@ -33,9 +36,23 @@ const FOREIGN_PER_RUN = 4;
 const FOREIGN_REFRESH_DAYS = 7;
 const YEAR_END_BUDGET = +process.env.YEAR_END_BUDGET || 80; // iTunes searches per run for Billboard year-end hits
 const YEAR_END_FIRST = 1959; // the first Year-End Hot 100
-const SIMILAR_PER_RUN = 15; // Last.fm similar-artist lookups per run
+// Artist discovery. The artist list only grows through these, so they are wide: every known artist's similar artists, and
+// the top artists of every genre, decade and style tag, plus the extra tags below.
+const SIMILAR_PER_RUN = +process.env.SIMILAR_PER_RUN || 300; // Last.fm similar-artist lookups per run, most-listened artists first
+const SIMILAR_LIMIT = 20; // similar artists read per lookup
+const SIMILAR_MATCH = 0.3; // Last.fm's similarity score (0 to 1) an artist needs to be kept
+const SIMILAR_DAYS = 90; // an artist's similar artists are asked for again after this long
 const DISCOVER_REFRESH_DAYS = 7; // Last.fm and ListenBrainz top lists
-const MAX_FOUND = 8000; // discovered artists kept in crawl.json
+const TAG_ARTISTS = 200; // top artists read per Last.fm genre and decade tag
+const STYLE_TAG_ARTISTS = 100; // top artists read for each style in vocab.mjs (its first Last.fm tag)
+// Scenes the genre and style tags reach too little of: their top artists are read deeper. Tag → genre.
+const EXTRA_TAGS = {
+  'underground hip-hop': 'hip', 'turntablism': 'hip', 'abstract hip-hop': 'hip', 'experimental hip hop': 'hip',
+  'instrumental hip-hop': 'hip', 'jazz rap': 'hip', 'boom bap': 'hip', 'horrorcore': 'hip',
+};
+const EXTRA_TAG_ARTISTS = 500;
+const LB_PAGES = 3; // pages of 1,000 ListenBrainz all-time top artists
+const MAX_FOUND = 40000; // discovered artists kept in crawl.json; past this the ones on the fewest lists go
 const KV_BUDGET = +process.env.KV_BUDGET || 40; // karaoke searches per run
 const ART_CHECK = +process.env.ART_CHECK || 3000; // songs per run whose album's date is checked, 150 to a request
 const ART_RULE = 3; // raise it after changing how the original album is picked: every song is checked again
@@ -45,12 +62,21 @@ const TRACK_BUDGET = +process.env.TRACK_BUDGET || 3000; // Last.fm song lookups 
 const ARTIST_TAG_BUDGET = 1000;
 const LFM_TAGS_PER_RUN = 4;
 const LFM_TAG_TRACKS = 100; // top tracks read per Last.fm genre or decade tag
-const PER_ARTIST = 6;
+const PER_ARTIST = 6; // without Last.fm only: songs taken from each artist's Apple search
 const PER_GENRE = 15;
-const RECRAWL_DAYS = 90; // an artist is searched again after this long
+const RECRAWL_DAYS = 90; // a song Apple doesn't have is asked about again after this long; without Last.fm, an artist too
+// The popularity crawl (rankArtists, addQueued). Last.fm allows about 4 requests a second, Apple about 18 a minute.
+const LISTENER_FLOOR = +process.env.LISTENER_FLOOR || 50000; // songs with fewer Last.fm listeners aren't queued
+// except an artist's best few: so smaller artists (underground, regional) still get their best-known songs in
+const ARTIST_MIN_SONGS = 3;
+const ARTIST_MIN_LISTENERS = 5000;
+const RANK_BUDGET = +process.env.RANK_BUDGET || 2000; // Last.fm requests per run for artists' song rankings
+const RANK_EVERY_RUN = 100; // the most-listened artists are checked again every run, for their new songs
+const RANK_PAGE = 100; // songs per Last.fm page; an artist's next page is read while songs are still above the floor
+const ADD_BUDGET = +process.env.ADD_BUDGET || 300; // Apple requests per run for adding queued songs, about 3.4 seconds each
 const RETAG_DAYS = 60; // a song's Last.fm tags and counts are refreshed after this long
 const LFM_REFRESH_DAYS = 7;
-const MAX_SONGS = 50000;
+const MAX_SONGS = +process.env.MAX_SONGS || 150000; // the least-listened songs past this are dropped
 const LATIN_HITS = 100; // how many Latin songs get the Latin hits style
 const ERA_CUTOFF = 2000;
 const DATA = new URL('../data/', import.meta.url);
@@ -405,7 +431,7 @@ const SEEDS = {
   '80s pop': 'Michael Jackson|Madonna|Prince|Whitney Houston|Cyndi Lauper|Wham!|Lionel Richie',
   '80s rock': 'Bon Jovi|Guns N\' Roses|U2|The Police|Journey|Def Leppard|Mötley Crüe',
   '80s rnb': 'Luther Vandross|Janet Jackson|Anita Baker|Sade|New Edition',
-  '80s hip': 'Run-DMC|LL Cool J|Public Enemy|Beastie Boys|Salt-N-Pepa|Eric B. & Rakim',
+  '80s hip': 'Run-DMC|LL Cool J|Public Enemy|Beastie Boys|Salt-N-Pepa|Eric B. & Rakim|Ultramagnetic MCs',
   '80s elec': 'New Order|Depeche Mode|Pet Shop Boys|Eurythmics|a-ha',
   '80s lat': 'Gloria Estefan|Juan Gabriel|Julio Iglesias|Los Lobos',
   '80s afro': 'UB40|Yellowman|Peter Tosh|Steel Pulse',
@@ -413,7 +439,10 @@ const SEEDS = {
   '90s pop': 'Mariah Carey|Backstreet Boys|Britney Spears|Spice Girls|Celine Dion|TLC',
   '90s rock': 'Nirvana|Pearl Jam|Red Hot Chili Peppers|Oasis|Green Day|Radiohead',
   '90s rnb': 'Boyz II Men|Lauryn Hill|Aaliyah|Mary J. Blige|Destiny\'s Child|Brandy',
-  '90s hip': '2Pac|The Notorious B.I.G.|Dr. Dre|Snoop Dogg|OutKast|A Tribe Called Quest',
+  '90s hip': '2Pac|The Notorious B.I.G.|Dr. Dre|Snoop Dogg|OutKast|A Tribe Called Quest|' +
+    // underground and turntablism
+    'Dr. Octagon|Kool Keith|Gang Starr|Pete Rock & C.L. Smooth|The Pharcyde|Del the Funky Homosapien|Souls of Mischief|Hieroglyphics|' +
+    'Company Flow|Freestyle Fellowship|Organized Konfusion|Black Star|DJ Shadow|Invisibl Skratch Piklz|Rob Swift',
   '90s elec': 'Daft Punk|The Prodigy|Fatboy Slim|Moby|Robin S.',
   '90s lat': 'Selena|Ricky Martin|Shakira|Marc Anthony|Enrique Iglesias',
   '90s afro': 'Shaggy|Shabba Ranks|Beenie Man|Chaka Demus & Pliers',
@@ -422,7 +451,9 @@ const SEEDS = {
   '00s pop': 'Beyoncé|Kelly Clarkson|Justin Timberlake|Rihanna|Lady Gaga|Christina Aguilera',
   '00s rock': 'Coldplay|Linkin Park|The Killers|Foo Fighters|Kings of Leon|The White Stripes',
   '00s rnb': 'Alicia Keys|Ne-Yo|Usher|Ciara|John Legend|Amy Winehouse',
-  '00s hip': 'Eminem|Kanye West|JAY-Z|50 Cent|Missy Elliott|Lil Wayne',
+  '00s hip': 'Eminem|Kanye West|JAY-Z|50 Cent|Missy Elliott|Lil Wayne|' +
+    'Kutmasta Kurt|Motion Man|The X-Ecutioners|MF DOOM|Madvillain|Madlib|Deltron 3030|Aesop Rock|Atmosphere|Jurassic 5|' +
+    'Blackalicious|Cannibal Ox|El-P|J Dilla|Little Brother|Mos Def|Talib Kweli|Dilated Peoples|People Under the Stairs|Cut Chemist',
   '00s elec': 'David Guetta|Basement Jaxx|The Chemical Brothers|Justice',
   '00s lat': 'Daddy Yankee|Juanes|Don Omar|Wisin & Yandel|Aventura',
   '00s afro': 'Sean Paul|Damian Marley|Sizzla',
@@ -431,7 +462,8 @@ const SEEDS = {
   '10s pop': 'Taylor Swift|Adele|Bruno Mars|Ed Sheeran|Katy Perry|Ariana Grande',
   '10s rock': 'Imagine Dragons|Arctic Monkeys|Twenty One Pilots|Tame Impala|Florence + The Machine',
   '10s rnb': 'The Weeknd|Frank Ocean|SZA|H.E.R.|Miguel',
-  '10s hip': 'Drake|Kendrick Lamar|J. Cole|Travis Scott|Nicki Minaj|Post Malone',
+  '10s hip': 'Drake|Kendrick Lamar|J. Cole|Travis Scott|Nicki Minaj|Post Malone|' +
+    'Run the Jewels|Danny Brown|Earl Sweatshirt|Freddie Gibbs|Joey Bada$$|Open Mike Eagle|billy woods|Armand Hammer',
   '10s elec': 'Avicii|Calvin Harris|Marshmello|Kygo|Disclosure|Zedd',
   '10s lat': 'J Balvin|Bad Bunny|Ozuna|Luis Fonsi|Maluma',
   '10s afro': 'Wizkid|Burna Boy|Davido|Mr Eazi',
@@ -440,7 +472,7 @@ const SEEDS = {
   '20s pop': 'Dua Lipa|Olivia Rodrigo|Harry Styles|Doja Cat|Billie Eilish|Sabrina Carpenter',
   '20s rock': 'Måneskin|Hozier|Paramore|Turnstile',
   '20s rnb': 'Summer Walker|Giveon|Victoria Monét|Brent Faiyaz|Jorja Smith',
-  '20s hip': 'Lil Baby|Megan Thee Stallion|Jack Harlow|Ice Spice|Doechii',
+  '20s hip': 'Lil Baby|Megan Thee Stallion|Jack Harlow|Ice Spice|Doechii|Westside Gunn|Conway the Machine|Boldy James|Navy Blue',
   '20s elec': 'Fred again..|Peggy Gou|FISHER|Charli xcx',
   '20s lat': 'KAROL G|Peso Pluma|Rauw Alejandro|Feid',
   '20s afro': 'Tems|Rema|Tyla|Asake',
@@ -473,14 +505,16 @@ function discover(crawl, name, src, w, g) {
   if (g && !f.g) f.g = g;
 }
 function crawlQueue(crawl) {
-  const found = Object.entries(crawl.found).map(([k, f]) => ({ artist: f.a, g: f.g, id: '@' + k, score: fscore(f) }))
+  // a discovered artist that has since been added to SEEDS is only listed once, as a seed
+  const found = Object.entries(crawl.found).filter(([k]) => !seedKeys.has(k)).map(([k, f]) => ({ artist: f.a, g: f.g, id: '@' + k, score: fscore(f) }))
     .sort((a, b) => b.score - a.score);
   return { seeds: seedQueue(), found };
 }
 const isDue = (crawl) => (s) => TODAY - (crawl.seeds[s.id] ?? -1e9) >= RECRAWL_DAYS;
 // Three discovered artists for every hand-picked seed, best first; whichever list runs dry, the other fills the batch.
-function pickDue(crawl) {
-  const { seeds, found } = crawlQueue(crawl), due = isDue(crawl);
+// only: which artists may be picked (with Last.fm, only the ones it doesn't know)
+function pickDue(crawl, only = () => true) {
+  const { seeds, found } = crawlQueue(crawl), due = (s) => isDue(crawl)(s) && only(s);
   const a = found.filter(due), b = seeds.filter(due).map((s) => ({ ...s, score: SEED_SCORE })), out = [];
   while (out.length < BUDGET && (a.length || b.length)) {
     for (let i = 0; i < 3 && a.length && out.length < BUDGET; i++) out.push(a.shift());
@@ -492,7 +526,7 @@ function pruneFound(crawl) {
   const ks = Object.keys(crawl.found);
   if (ks.length <= MAX_FOUND) return;
   ks.sort((x, y) => fscore(crawl.found[x]) - fscore(crawl.found[y]) || crawl.found[x].d - crawl.found[y].d)
-    .slice(0, ks.length - MAX_FOUND).forEach((k) => { delete crawl.found[k]; delete crawl.seeds['@' + k]; });
+    .slice(0, ks.length - MAX_FOUND).forEach((k) => { delete crawl.found[k]; delete crawl.seeds['@' + k]; delete crawl.rk['@' + k]; });
 }
 
 // Other countries' Apple charts: a few countries per run, each refreshed every few days. One feed read and one US-store
@@ -523,7 +557,8 @@ async function foreignCharts(lib, crawl) {
   }
 }
 
-// Last.fm global top artists and tracks, top artists per genre and decade tag, and artists similar to the best-known ones.
+// Last.fm global top artists and tracks; top artists per genre, decade and style tag and per EXTRA_TAGS; and the
+// artists similar to every known artist.
 async function lastfmDiscover(crawl) {
   if (TODAY - (crawl.disc.lfm ?? -1e9) >= DISCOVER_REFRESH_DAYS) {
     try {
@@ -531,27 +566,35 @@ async function lastfmDiscover(crawl) {
       for (const x of a.artists?.artist || []) discover(crawl, x.name, 'lfm', W.lfm);
       const t = await lastfm('method=chart.gettoptracks&limit=300');
       for (const x of t.tracks?.track || []) discover(crawl, x.artist?.name, 'lfm', W.lfm);
-      for (const [g, tag] of [...Object.entries(TAGS), ...DECADE_TAGS.map((x) => [null, x])]) {
-        const d = await lastfm(`method=tag.gettopartists&tag=${encodeURIComponent(tag)}&limit=60`);
-        for (const x of d.topartists?.artist || []) discover(crawl, x.name, 'tag:' + tag, W.tag, g);
+      const tags = [
+        ...Object.entries(TAGS).map(([g, tag]) => [tag, g, TAG_ARTISTS]),
+        ...DECADE_TAGS.map((tag) => [tag, null, TAG_ARTISTS]),
+        ...Object.values(STYLES).map(([, g, tag]) => [tag, g, STYLE_TAG_ARTISTS]),
+        ...Object.entries(EXTRA_TAGS).map(([tag, g]) => [tag, g, EXTRA_TAG_ARTISTS]),
+      ];
+      let n = 0;
+      for (const [tag, g, limit] of tags) {
+        try {
+          const d = await lastfm(`method=tag.gettopartists&tag=${encodeURIComponent(tag)}&limit=${limit}`);
+          for (const x of d.topartists?.artist || []) { discover(crawl, x.name, 'tag:' + tag, W.tag, g); n++; }
+        } catch (e) { if (!e.lfm) throw e; } // a tag Last.fm doesn't have: skip it
       }
       crawl.disc.lfm = TODAY;
-      console.log('Last.fm top artists: done');
+      console.log(`Last.fm top artists: done, ${tags.length} tags, ${n} artists listed`);
     } catch (e) { console.warn('Last.fm top artists failed:', e.message); }
   }
-  // Similar artists, from seeds and well-scored discoveries not asked about in the last 180 days.
-  const from = [...seedKeys].map((k) => ({ k, score: SEED_SCORE }))
-    .concat(Object.entries(crawl.found).map(([k, f]) => ({ k, a: f.a, score: fscore(f) })).filter((x) => x.score >= 5))
-    .filter((x) => TODAY - (crawl.sim[x.k] ?? -1e9) >= RECRAWL_DAYS * 2)
-    .sort((a, b) => b.score - a.score).slice(0, SIMILAR_PER_RUN);
-  const names = new Map(Object.values(SEEDS).flatMap((l) => l.split('|')).map((a) => [nk(a), a]));
+  // Similar artists for every known artist, most-listened first, each asked again after SIMILAR_DAYS. This is how the
+  // list reaches artists no chart or tag list has, one step at a time (Kool Keith → Dr. Octagon → Kutmasta Kurt).
+  const { seeds, found } = crawlQueue(crawl), listened = (x) => crawl.rk[x.id]?.t || 0;
+  const from = [...seeds.map((s) => ({ ...s, k: nk(s.artist), score: SEED_SCORE })), ...found.map((f) => ({ ...f, k: f.id.slice(1) }))]
+    .filter((x) => TODAY - (crawl.sim[x.k] ?? -1e9) >= SIMILAR_DAYS)
+    .sort((a, b) => listened(b) - listened(a) || b.score - a.score).slice(0, SIMILAR_PER_RUN);
   let n = 0;
   for (const x of from) {
-    const name = x.a || names.get(x.k);
     try {
-      const d = await lastfm(`method=artist.getsimilar&autocorrect=1&limit=10&artist=${encodeURIComponent(name)}`);
-      for (const s of d.similarartists?.artist || []) if (+s.match >= 0.3) { discover(crawl, s.name, 'sim', W.sim); n++; }
-    } catch (e) { if (!e.lfm) { console.warn('Last.fm similar stopped:', e.message); break; } }
+      const d = await lastfm(`method=artist.getsimilar&autocorrect=1&limit=${SIMILAR_LIMIT}&artist=${encodeURIComponent(x.artist)}`);
+      for (const s of d.similarartists?.artist || []) if (+s.match >= SIMILAR_MATCH) { discover(crawl, s.name, 'sim', W.sim, x.g); n++; }
+    } catch (e) { if (!e.lfm || e.lfm === 29) { console.warn('Last.fm similar stopped:', e.message); break; } }
     crawl.sim[x.k] = TODAY;
   }
   if (from.length) console.log(`Last.fm similar: ${from.length} artists asked, ${n} similar found`);
@@ -561,8 +604,11 @@ async function lastfmDiscover(crawl) {
 async function listenbrainzDiscover(crawl) {
   if (TODAY - (crawl.disc.lb ?? -1e9) < DISCOVER_REFRESH_DAYS) return;
   try {
-    for (const [range, count, src] of [['all_time', 1000, 'lb'], ['month', 150, 'lbm']]) {
-      const d = await J(`https://api.listenbrainz.org/1/stats/sitewide/artists?count=${count}&range=${range}`);
+    const lists = [['all_time', 0, 'lb'], ['month', 0, 'lbm']];
+    for (let p = 1; p < LB_PAGES; p++) lists.push(['all_time', p * 1000, 'lb']);
+    for (const [range, offset, src] of lists) {
+      const count = src === 'lbm' ? 150 : 1000;
+      const d = await J(`https://api.listenbrainz.org/1/stats/sitewide/artists?count=${count}&offset=${offset}&range=${range}`);
       for (const x of d.payload?.artists || []) discover(crawl, x.artist_name, src, W[src]);
     }
     crawl.disc.lb = TODAY;
@@ -644,6 +690,111 @@ async function crawlArtist(lib, seed) {
     rank++;
   }
   return added;
+}
+
+/* ---------- 2c. the popularity crawl: each artist's songs, most-listened first, with no fixed count ---------- */
+// crawl.rk[artist id] = { d: day its Last.fm ranking was last read, t: listeners of its most-listened song (0: Last.fm doesn't know it) }
+// crawl.q[song key] = [artist, title, listeners, genre, day queued, place in the artist's ranking]: songs above the floor
+//   that the library doesn't have yet, from every artist
+// crawl.cat[artist key] = the day Apple's list of the artist's songs was last read
+// Each run reads the most-listened artists again (for their new songs), then artists never read, then the ones read
+// longest ago, each at most once a day. Last.fm is quick, so every artist comes round every day or two.
+async function rankArtists(lib, crawl) {
+  const { seeds, found } = crawlQueue(crawl), rk = crawl.rk;
+  const all = [...seeds.map((s) => ({ ...s, score: SEED_SCORE })), ...found];
+  const top = all.filter((x) => rk[x.id]?.t).sort((a, b) => rk[b.id].t - rk[a.id].t).slice(0, RANK_EVERY_RUN);
+  const topIds = new Set(top.map((x) => x.id));
+  const never = all.filter((x) => !rk[x.id]).sort((a, b) => b.score - a.score);
+  const stale = all.filter((x) => rk[x.id] && !topIds.has(x.id) && rk[x.id].d < TODAY)
+    .sort((a, b) => rk[a.id].d - rk[b.id].d || rk[b.id].t - rk[a.id].t);
+  let used = 0, checked = 0, queued = 0, filled = 0;
+  for (const x of [...top, ...never, ...stale]) {
+    if (used >= RANK_BUDGET) break;
+    const tracks = [];
+    try {
+      for (let page = 1; ; page++) {
+        used++;
+        const d = await lastfm(`method=artist.gettoptracks&autocorrect=1&limit=${RANK_PAGE}&page=${page}&artist=${encodeURIComponent(x.artist)}`);
+        const list = d.toptracks?.track || [];
+        tracks.push(...list);
+        const pages = +d.toptracks?.['@attr']?.totalPages || 1;
+        // Last.fm orders them by plays: the next page is only worth reading while this one still had songs above the floor
+        if (list.length < RANK_PAGE || page >= pages || !list.some((t) => +t.listeners >= LISTENER_FLOOR) || used >= RANK_BUDGET) break;
+      }
+    } catch (e) {
+      if (!e.lfm || e.lfm === 29) { console.warn('Last.fm rankings stopped:', e.message); break; } // no connection, or too many requests
+      if (e.lfm !== 6) continue; // a passing error: this artist waits for the next run. 6: Last.fm doesn't know the artist
+    }
+    let best = 0, rank = 0;
+    const seen = new Set();
+    for (const t of tracks) {
+      const title = t.name || '', a = t.artist?.name || x.artist, k = keyOf(a, title);
+      if (!nk(title) || JUNK_TRACK.test(title) || seen.has(k)) continue; // a live or remixed take: its studio song has its own line
+      seen.add(k);
+      const ls = +t.listeners || 0, pc = +t.playcount || 0, place = rank++;
+      best = Math.max(best, ls);
+      const s = lib.get(k);
+      if (s) { // a song the library has: it gets a listener count now, if it had none (tagSongs keeps them fresh)
+        if (!s.ls && ls) { s.ls = ls; if (pc) s.rp = Math.round((pc / ls) * 10) / 10; filled++; }
+        continue;
+      }
+      const best3 = place < ARTIST_MIN_SONGS && ls >= ARTIST_MIN_LISTENERS; // one of a smaller artist's best few
+      if ((ls < LISTENER_FLOOR && !best3) || crawl.miss[k]) continue;
+      if (crawl.q[k]) crawl.q[k][2] = ls;
+      else { crawl.q[k] = [a, title, ls, x.g || null, TODAY, place]; queued++; }
+    }
+    rk[x.id] = { d: TODAY, t: best };
+    checked++;
+  }
+  console.log(`Last.fm rankings: ${checked} artists in ${used} requests, ${queued} songs queued, ${filled} library songs given listeners`);
+  return checked;
+}
+
+// Adds queued songs to the library, most listeners first, whoever the artist. One Apple search returns up to 200 of an
+// artist's songs, and every queued song of theirs found there is added at once. A song it misses, or one queued after
+// that search, gets a search of its own; one Apple doesn't have is asked about again after RECRAWL_DAYS.
+async function addQueued(lib, crawl) {
+  for (const k of Object.keys(crawl.q)) if (lib.has(k) || crawl.miss[k]) delete crawl.q[k]; // found another way meanwhile
+  const queue = Object.entries(crawl.q).sort((a, b) => b[1][2] - a[1][2]);
+  const mine = new Map(); // artist key → that artist's queued songs
+  for (const e of queue) {
+    const ak = nk(primaryArtist(e[1][0]));
+    if (!mine.has(ak)) mine.set(ak, []);
+    mine.get(ak).push(e);
+  }
+  const put = ([, , ls, g, , place], { r, y }) => {
+    const s = lib.put(toSong(r, { g: g || undefined, r: Math.min(9, place ?? 9), y: y || undefined }));
+    if (!s.ls) s.ls = ls;
+  };
+  const before = lib.added;
+  let budget = ADD_BUDGET, lists = 0, searches = 0;
+  for (const [k, q] of queue) {
+    if (budget <= 0) break;
+    if (!crawl.q[k]) continue; // added with its artist's list
+    const ak = nk(primaryArtist(q[0]));
+    try {
+      if ((crawl.cat[ak] ?? -1) < q[4]) {
+        budget--; lists++;
+        const d = await itunes(`search?media=music&entity=song&attribute=artistTerm&country=${COUNTRY}&limit=200&term=${encodeURIComponent(primaryArtist(q[0]))}`);
+        crawl.cat[ak] = TODAY;
+        const groups = groupByKey((d.results || []).filter(usable));
+        for (const [qk, qq] of mine.get(ak)) {
+          const group = crawl.q[qk] && groups.get(qk);
+          if (group && group.some(clean)) { put(qq, pickVersion(group)); delete crawl.q[qk]; }
+        }
+        if (!crawl.q[k] || budget <= 0) continue;
+      }
+      budget--; searches++;
+      const hit = await resolve({ a: q[0], t: q[1] });
+      if (hit) put(q, hit); else crawl.miss[k] = TODAY;
+      delete crawl.q[k];
+    } catch (e) {
+      console.warn(`  ${q[0]} - ${q[1]} failed:`, e.message);
+      if (isLimit(e)) break;
+    }
+  }
+  console.log(`queue: ${lists} artist lists and ${searches} song searches on Apple, +${lib.added - before} songs, ${Object.keys(crawl.q).length} still queued`);
+  return lib.added - before;
 }
 
 /* ---------- 3. Last.fm: listeners, plays per listener, styles and moods ---------- */
@@ -809,10 +960,11 @@ export function jsonLines(d) {
   return '{\n' + keep(d).map(([k, v]) => ' ' + JSON.stringify(k) + ':' + field(v)).join(',\n') + '\n}\n';
 }
 
-// The library is split by genre into library/<genre>.json; charts.json holds only what the app shows first (see CORE_LIST).
-// readJSON has put o, each song's place in the overall order, back on every song. Older data kept every song in charts.json.
+// The library is split by genre into library/<genre>.json and library/deep-<genre>.json (see split); charts.json holds only
+// what the app shows first (see CORE_LIST). readJSON has put o, each song's place in the overall order, back on every song.
+// Older data kept every song in charts.json, and had no deep files.
 async function readLibrary(prev) {
-  const parts = await Promise.all(GENRES.map((g) => readJSON(`library/${g}.json`, null)));
+  const parts = await Promise.all(GENRES.flatMap((g) => [`library/${g}.json`, `library/deep-${g}.json`]).map((f) => readJSON(f, null)));
   const songs = parts.flatMap((p) => p?.songs || []).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9));
   // A missing part falls back to whatever charts.json has, so a partial checkout never drops songs it can still see.
   return [...songs, ...(prev.songs || [])].map(({ o, ...s }) => s);
@@ -820,7 +972,7 @@ async function readLibrary(prev) {
 
 export async function build() {
   const prev = await readJSON('charts.json', {});
-  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {}, oa: {} },
+  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {}, oa: {}, rk: {}, q: {}, cat: {} },
     await readJSON('crawl.json', {}));
   const lib = new Library(await readLibrary(prev));
   console.log(`library: ${lib.byId.size} songs from the last run`);
@@ -841,7 +993,14 @@ export async function build() {
   await foreignCharts(lib, crawl);
   pruneFound(crawl);
 
-  const due = pickDue(crawl);
+  // With Last.fm: rank every artist's songs and add the queue, most listeners first. Artists Last.fm doesn't know, and
+  // every artist when there is no key, get Apple's top songs instead, searched again after RECRAWL_DAYS.
+  let ranked = 0, fromQueue = 0;
+  if (LASTFM_KEY) {
+    ranked = await rankArtists(lib, crawl);
+    fromQueue = await addQueued(lib, crawl);
+  }
+  const due = LASTFM_KEY ? pickDue(crawl, (s) => crawl.rk[s.id]?.t === 0) : pickDue(crawl);
   let crawled = 0;
   for (const seed of due) {
     try {
@@ -871,8 +1030,9 @@ export async function build() {
   hot = [...new Set(hot.map((id) => lib.id(id)).filter(Boolean))];
   if (hotFresh) logChart(lib, hot, crawl);
   const hotSet = new Set(hot);
-  // Song order: hot chart first, then the library by rank within its search, so every artist's biggest songs come first.
-  const rest = [...lib.byId.values()].filter((s) => !hotSet.has(s.id)).sort((a, b) => (a.r ?? 9) - (b.r ?? 9));
+  // Song order: hot chart first, then by Last.fm listeners. Songs with no count yet keep their place from the last run,
+  // behind the ones that have one (the sort is stable, and the library was read in the last run's order).
+  const rest = [...lib.byId.values()].filter((s) => !hotSet.has(s.id)).sort((a, b) => (b.ls || 0) - (a.ls || 0));
   const songs = [...hot.map((id) => lib.byId.get(id)), ...rest].slice(0, MAX_SONGS);
   scoreEvergreens(songs, hotSet);
   latinHits(lib, songs);
@@ -901,6 +1061,11 @@ export async function build() {
     seeds: sq.length, found: fq.length, foundDone: fq.filter(done).length, sources: src,
     countries: Object.keys(crawl.cc).length, years: Object.keys(crawl.ye).length,
     crawled, added: lib.added, lastfm: !!LASTFM_KEY, hotFresh,
+    // the popularity crawl: artists ranked this run, ranked in the last two days and ever, songs waiting and added
+    rank: {
+      run: ranked, fresh: Object.values(crawl.rk).filter((r) => r.d >= TODAY - 1).length, ever: Object.keys(crawl.rk).length,
+      queue: Object.keys(crawl.q).length, added: fromQueue, floor: LISTENER_FLOOR,
+    },
   };
   return {
     data: { updated: new Date().toISOString(), country: COUNTRY, eraCutoff: ERA_CUTOFF, status, decades, vocab: appVocab(), songs, all: hot, byGenre },
@@ -917,7 +1082,12 @@ const RANKS = {
   sing: [(s) => s.kv >= 3, (s) => s.kv],
 };
 // charts.json: the hot chart, hot by genre and the top of each list, plus counts for the admin page.
-// library/<genre>.json: every song of that genre, which the app loads after its first screen.
+// library/<genre>.json: that genre's core, which the app loads after its first screen: songs among the first CORE_SONGS
+//   in the overall order, or among the first CORE_CELL of their genre and decade, so every Charts filter opens full.
+// library/deep-<genre>.json: the rest of that genre, which the app loads when a view needs all of it (search, a tag, an
+//   artist, a filtered chart). Every song is in exactly one of the two.
+const CORE_SONGS = 30000;
+const CORE_CELL = 300;
 export function split(data) {
   const songs = data.songs.map((s, o) => ({ ...s, o }));
   const top = {};
@@ -928,24 +1098,34 @@ export function split(data) {
     songs: songs.length, explicit: count((s) => s.e), byGenre: tally((s) => s.g), byDecade: tally((s) => s.dec),
     tagged: { style: count((s) => s.st), mood: count((s) => s.md), ls: count((s) => s.ls), ev: count((s) => s.ev) },
   };
-  const parts = Object.fromEntries(GENRES.map((g) => [g, songs.filter((s) => s.g === g)]));
-  for (const s of songs) if (!parts[s.g]) parts.pop.push(s); // a genre outside the list still gets saved
+  const parts = {}, deep = {}, cell = {};
+  for (const g of GENRES) { parts[g] = []; deep[g] = []; }
+  songs.forEach((s, i) => {
+    const c = s.g + '|' + (s.dec || '');
+    cell[c] = (cell[c] || 0) + 1;
+    const g = parts[s.g] ? s.g : 'pop'; // a genre outside the list still gets saved
+    (i < CORE_SONGS || cell[c] <= CORE_CELL || want.has(s.id) ? parts : deep)[g].push(s);
+  });
+  const counts = (o) => Object.fromEntries(GENRES.map((g) => [g, o[g].length]));
+  const files = (o) => Object.fromEntries(GENRES.map((g) => [g, { updated: data.updated, g, ...packSongs(o[g]) }]));
   const { songs: _, ...rest } = data; // songs go last, so the short fields sit at the top of the file
   return {
-    core: { ...rest, v: 3, stats, top, parts: Object.fromEntries(GENRES.map((g) => [g, parts[g].length])), ...packSongs(songs.filter((s) => want.has(s.id))) },
-    parts: Object.fromEntries(GENRES.map((g) => [g, { updated: data.updated, g, ...packSongs(parts[g]) }])),
+    core: { ...rest, v: 3, stats, top, parts: counts(parts), deep: counts(deep), ...packSongs(songs.filter((s) => want.has(s.id))) },
+    parts: files(parts),
+    deep: files(deep),
   };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { data, crawl } = await build();
   if (data.songs.length < 10) throw new Error('Too few songs, keeping the previous charts.json');
-  const { core, parts } = split(data);
+  const { core, parts, deep } = split(data);
   await mkdir(new URL('library/', DATA), { recursive: true });
   for (const [g, p] of Object.entries(parts)) await writeFile(new URL(`library/${g}.json`, DATA), jsonLines(p));
+  for (const [g, p] of Object.entries(deep)) await writeFile(new URL(`library/deep-${g}.json`, DATA), jsonLines(p));
   await writeFile(new URL('charts.json', DATA), jsonLines(core));
   await writeFile(new URL('crawl.json', DATA), jsonLines(crawl));
-  console.log(`split: charts.json ${core.songs.length} songs, library ` + GENRES.map((g) => `${g} ${parts[g].songs.length}`).join(', '));
+  console.log(`split: charts.json ${core.songs.length} songs, library ` + GENRES.map((g) => `${g} ${parts[g].songs.length}+${deep[g].songs.length}`).join(', ') + ' (core+deep)');
   const S = data.songs, c = (f) => S.filter(f).length;
   console.log(`charts.json: ${S.length} songs, ${data.all.length} in the hot chart, ${c((s) => s.e)} explicit`);
   console.log('by decade: ' + data.decades.map((d) => `${d} ${c((s) => s.dec === d)}`).join(', '));

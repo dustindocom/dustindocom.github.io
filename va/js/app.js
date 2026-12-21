@@ -85,6 +85,14 @@ var DOTS='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" ar
 /* ---------- data (all names are made up) ---------- */
 var G={pop:'Pop / Indie',rock:'Rock / Alt',rnb:'R&B / Soul',elec:'Electronic',jazz:'Jazz / Funk / Blues',hip:'Hip-Hop',lat:'Latin',afro:'Afrobeats / Reggae',ctry:'Country / Folk'};
 var GORDER=['hip','rnb','elec','pop','rock','ctry','lat','jazz','afro'];
+/* Genre chips go most-listened first: the Last.fm listeners of all of a genre's songs in the library, added up. Worked out
+   again whenever the library grows. Ties, and the sample data (no counts), keep GORDER. */
+var GPOP={v:-1,list:GORDER};
+function genreOrder(){
+  if(GPOP.v===SONGS.length) return GPOP.list;
+  var l={};SONGS.forEach(function(x){l[x.g]=(l[x.g]||0)+(x.ls||0)});
+  return (GPOP={v:SONGS.length,list:GORDER.slice().sort(function(a,b){return (l[b]||0)-(l[a]||0)})}).list;
+}
 var TONE_G={pop:'rose',rock:'graphite',rnb:'clay',elec:'teal',jazz:'slate',hip:'ochre',lat:'mauve',afro:'sage',ctry:'sand'};
 var RAW=[
 ['pop','Marigold Static','Tin Cathedral'],['pop','Glass Hours','Oona Vale'],['rock','Low Tide Radio','The Quiet Parade'],
@@ -622,13 +630,14 @@ function chartPool(e,d,g,st,l){
     return true;
   });
 }
-/* One chip per style in a pool: genre g's own styles in the vocab's order (most important first, scripts/vocab.mjs), then
-   styles from other genres its songs carry, most songs first. Several can be on at once; the first chip clears them. */
+/* One chip per style in a pool: genre g's own styles, then styles from other genres its songs carry. Each group goes
+   most-listened first (the Last.fm listeners of the pool's songs in that style, added up), then most songs, then the
+   vocab's order (scripts/vocab.mjs). Several can be on at once; the first chip clears them. */
 function styleChips(pool,labels,cur,allLabel,act,g){
-  var n={};pool.forEach(function(x){(x.st||[]).forEach(function(k){if(labels[k])n[k]=(n[k]||0)+1})});
-  var own=function(k){return labels[k][1]===g};
-  var ks=Object.keys(labels).filter(function(k){return n[k]&&own(k)})
-    .concat(Object.keys(n).filter(function(k){return !own(k)}).sort(function(a,b){return n[b]-n[a]})).slice(0,14);
+  var n={},l={};pool.forEach(function(x){(x.st||[]).forEach(function(k){if(labels[k]){n[k]=(n[k]||0)+1;l[k]=(l[k]||0)+(x.ls||0)}})});
+  var own=function(k){return labels[k][1]===g},most=function(a,b){return l[b]-l[a]||n[b]-n[a]};
+  var ks=Object.keys(labels).filter(function(k){return n[k]&&own(k)}).sort(most)
+    .concat(Object.keys(n).filter(function(k){return !own(k)}).sort(most)).slice(0,14);
   cur.slice().reverse().forEach(function(k){if(ks.indexOf(k)<0&&labels[k])ks.unshift(k)});
   if(!ks.length)return '';
   var lab=function(k){var v=labels[k];return typeof v==='string'?v:v[0]};
@@ -647,10 +656,10 @@ function viewCharts(){
   var lists=LORDER.filter(function(k){return k==='hot'||k===l||SONGS.some(LISTS[k].has)});
   var segL=lists.length>1?'<div class="chips hs" role="group" aria-label="List">'+lists.map(function(k){return '<button class="cb" data-a="cl:'+k+'" aria-pressed="'+(l===k)+'">'+LISTS[k].label+'</button>'}).join('')+'</div>':'';
   var segE='<div style="padding:4px 20px 10px"><div class="seg" role="group" aria-label="Era">'+['all','classics','modern'].map(function(k){return '<button data-a="ce:'+k+'" aria-pressed="'+(e===k)+'">'+ERAL[k]+'</button>'}).join('')+'</div></div>';
-  var decs=(CHARTS.decades||[]).filter(function(k){return e==='all'||decEra(k)===e});
+  var decs=(CHARTS.decades||[]).filter(function(k){return e==='all'||decEra(k)===e}).reverse(); // newest first
   var chipsD=decs.length?'<div class="chips hs" role="group" aria-label="Decades, pick any"><button class="cb" data-a="cd:any" aria-pressed="'+(!d.length)+'">Any decade</button>'+decs.map(function(k){return '<button class="cb" data-a="cd:'+k+'" aria-pressed="'+(d.indexOf(k)>=0)+'">'+DECL[k]+'</button>'}).join('')+'</div>':'';
   var base=hotOnly?null:chartPool(e,d,'all',st,l);
-  var gs=GORDER.filter(function(k){return !base||k===g||base.some(function(x){return x.g===k})});
+  var gs=genreOrder().filter(function(k){return !base||k===g||base.some(function(x){return x.g===k})});
   var chipsG='<div class="chips hs" role="group" aria-label="Genre"><button class="cb" data-a="cg:all" aria-pressed="'+(g==='all')+'">All genres</button>'+gs.map(function(k){return '<button class="cb" data-a="cg:'+k+'" aria-pressed="'+(g===k)+'">'+G[k]+'</button>'}).join('')+'</div>';
   // Styles sit under a genre, so they show once a genre is picked.
   var chipsS=g==='all'?'':styleChips(chartPool(e,d,g,null,l),V.styles,st,'All '+G[g],'cs',g);
@@ -660,7 +669,7 @@ function viewCharts(){
     hotOnly?(g==='all'?'What\'s hot right now, across every genre':charting?'What\'s hot right now in '+G[g]+', then what\'s trending':'What\'s trending in '+G[g]):
     'The most played '+(what||'songs')+(tag?' · '+tag:'')+(e==='classics'&&!d.length?', before '+(CHARTS.eraCutoff||2000):e==='modern'&&!d.length?', '+(CHARTS.eraCutoff||2000)+' and later':'');
   // Only the hot chart and the top of each list come with the first load; filtered lists fill in once the library arrives.
-  if(CHARTS.live&&!CHARTS.full&&!(hotOnly&&g==='all'))sub+=' · Loading the full library…';
+  if(CHARTS.live&&(!CHARTS.full||CHARTS.deepAt===1)&&!(hotOnly&&g==='all'))sub+=' · Loading the full library…';
   var src=CHARTS.live?'. Updated '+new Date(CHARTS.updated).toLocaleDateString()+'.':'. Sample data: the live chart did not load.';
   var empty=!pool.length?'<div class="empty"><b>No songs here yet</b>'+(L.desc?'This list fills in as the library is tagged every few hours. Try fewer filters.':'The library grows every few hours. Try another decade or genre.')+'</div>':'';
   return '<div class="pagehead"><h1>Charts</h1><p>'+esc(sub)+src+'</p></div>'+segL+segE+chipsD+chipsG+chipsS+
@@ -725,11 +734,12 @@ function digFetch(g){
     crateUpdate();
   }).catch(function(){delete S.digApple[g]}); // the library still fills the list; the next tap tries again
 }
-/* one row of subgenres per picked genre, in the vocab's order (most important first, scripts/vocab.mjs) */
+/* one row of subgenres per picked genre, most-listened first (the Last.fm listeners of their songs, added up), then most
+   songs, then the vocab's order (scripts/vocab.mjs) */
 function digStyles(g){
-  var V=(CHARTS.vocab||{}).styles||{},n={},cur=S.digS[g]||[];
-  SONGS.forEach(function(x){(x.st||[]).forEach(function(k){if(V[k]&&V[k][1]===g)n[k]=(n[k]||0)+1})});
-  var ks=Object.keys(V).filter(function(k){return n[k]}); if(!ks.length) return '';
+  var V=(CHARTS.vocab||{}).styles||{},n={},l={},cur=S.digS[g]||[];
+  SONGS.forEach(function(x){(x.st||[]).forEach(function(k){if(V[k]&&V[k][1]===g){n[k]=(n[k]||0)+1;l[k]=(l[k]||0)+(x.ls||0)}})});
+  var ks=Object.keys(V).filter(function(k){return n[k]}).sort(function(a,b){return l[b]-l[a]||n[b]-n[a]}); if(!ks.length) return '';
   return '<div class="chips hs" role="group" aria-label="'+esc(G[g])+' subgenres, pick any"><button class="cb" data-a="ds:'+g+':any" aria-pressed="'+(!cur.length)+'">All '+esc(G[g])+'</button>'+
     ks.map(function(k){return '<button class="cb" data-a="ds:'+g+':'+k+'" aria-pressed="'+(cur.indexOf(k)>=0)+'">'+esc(V[k][0])+'</button>'}).join('')+'</div>';
 }
@@ -743,7 +753,7 @@ function digPanel(){
       '<button class="btn0" data-a="dg:'+g+'" aria-label="Remove '+esc(G[g])+'" title="Remove">'+ic('x',18,{sw:2.2})+'</button></div>'}).join('')+'</div></section>';
 }
 function viewCrate(){
-  var chips='<button class="cb" data-a="dg:all" aria-pressed="'+(!S.digG.length)+'">All genres</button>'+GORDER.map(function(k){return '<button class="cb" data-a="dg:'+k+'" aria-pressed="'+(S.digG.indexOf(k)>=0)+'">'+G[k]+'</button>'}).join('');
+  var chips='<button class="cb" data-a="dg:all" aria-pressed="'+(!S.digG.length)+'">All genres</button>'+genreOrder().map(function(k){return '<button class="cb" data-a="dg:'+k+'" aria-pressed="'+(S.digG.indexOf(k)>=0)+'">'+G[k]+'</button>'}).join('');
   return '<div class="pagehead"><h1>Search</h1><p>Dig for songs to put in your MixTapes. Pick up to two genres to mix.</p></div>'+
    '<div id="sw" style="padding:8px 20px 0;position:relative"><input id="q" class="field" type="search" placeholder="Songs, artists, genres" value="'+esc(S.crateQ)+'" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" aria-label="Search songs" style="padding-left:42px"><span style="position:absolute;left:34px;top:22px;color:var(--muted)">'+ic('crate',18)+'</span><div id="sugg" class="sugg" role="listbox" hidden></div></div>'+
    '<div class="chips hs" id="cchips" role="group" aria-label="Genres, pick up to two">'+chips+'</div>'+S.digG.map(digStyles).join('')+'<div id="cres">'+crateResults()+'</div>';
@@ -1238,7 +1248,7 @@ function viewPopular(){
   var inGenre=function(k){return tapesFor('g',k).filter(function(t){return inD.indexOf(t)>=0})};
   var inG=(g==='all'?inD:inGenre(g)).map(function(t){return {t:t,st:g==='all'?[]:tapeStyles(t)}});
   var ts=inG.filter(function(x){return !st.length||st.some(function(k){return hasStyle(x,k)})}).map(function(x){return x.t});
-  var gs=GORDER.filter(function(k){return k===g||inGenre(k).length}), ds=['mix'].concat(DECS).filter(function(k){return all.some(function(x){return x.d.indexOf(k)>=0})});
+  var gs=genreOrder().filter(function(k){return k===g||inGenre(k).length}), ds=['mix'].concat(DECS).filter(function(k){return all.some(function(x){return x.d.indexOf(k)>=0})});
   var chips=(ds.length?'<div class="chips hs" role="group" aria-label="Decades, pick any"><button class="cb" data-a="pd:any" aria-pressed="'+(!d.length)+'">Any decade</button>'+ds.map(function(k){return '<button class="cb" data-a="pd:'+k+'" aria-pressed="'+(d.indexOf(k)>=0)+'">'+POPD[k]+'</button>'}).join('')+'</div>':'')+
     '<div class="chips hs" role="group" aria-label="Genre"><button class="cb" data-a="pg:all" aria-pressed="'+(g==='all')+'">All genres</button>'+gs.map(function(k){return '<button class="cb" data-a="pg:'+k+'" aria-pressed="'+(g===k)+'">'+G[k]+'</button>'}).join('')+'</div>'+
     (g==='all'?'':styleChips(inG,V.styles,st,'All '+G[g],'ps',g));
@@ -1928,6 +1938,7 @@ function render(opts){
   waves();scrollTitles();Nav.sync();
   var nn=$('#newname'); if(nn&&drawn) setTimeout(function(){nn.focus();if(nn.value)nn.select()},60);
   wireSignin();
+  if(S.user&&CHARTS.deep&&CHARTS.full&&!CHARTS.deepAt&&wantsDeep())loadDeep(); // this view needs the deep cuts too
 }
 
 /* the playing song's title, in the mini-player and the full player: when it doesn't fit it waits, scrolls to its end, waits and scrolls back.
@@ -2768,6 +2779,7 @@ var DATA_READY=VAApi.loadCharts().then(function(d){
   CHARTS={all:d.all||d.songs.map(function(x){return x.id}),decades:d.decades||[],eraCutoff:d.eraCutoff||2000,vocab:d.vocab||null,hot:{},updated:d.updated,live:true};
   CHARTS.all.forEach(function(id,i){CHARTS.hot[id]=i+1});
   CHARTS.parts=d.parts||null;CHARTS.full=!d.parts; // older charts.json carried every song
+  CHARTS.deep=d.deep||null;CHARTS.deepAt=0; // songs past the core, by genre; deepAt: 1 loading, 2 loaded
   if(d.vocab&&d.vocab.genres)Object.keys(d.vocab.genres).forEach(function(k){if(G[k])G[k]=d.vocab.genres[k]});
 }).catch(function(){
   CHARTS={all:SAMPLE.map(function(x){return x.id}),hot:{},updated:null,live:false};
@@ -2790,6 +2802,35 @@ function loadLibrary(){
     }
     var top=S.stack[S.stack.length-1];
     if(S.user&&(top?top.type==='tag'||top.type==='popular':S.tab==='charts'||S.tab==='crate'))render({keep:true});
+    if(S.user&&wantsDeep())loadDeep();
+  });
+}
+/* Songs past the core (library/deep-<genre>.json) load the first time a view needs the whole library: search, a tag, an
+   artist, a list of popular songs or a filtered chart. render() asks for them. They join SONGS in build order (o), the
+   same way loadLibrary does; a file that fails is skipped. */
+function wantsDeep(){
+  var top=S.stack[S.stack.length-1];
+  if(top) return top.type==='tag'||top.type==='popular'||top.type==='artist';
+  return S.tab==='crate'||(S.tab==='charts'&&!(S.chartL==='hot'&&S.chartE==='all'&&!S.chartD.length&&!S.chartS.length&&S.chartG==='all'));
+}
+function loadDeep(){
+  if(!CHARTS.live||!CHARTS.full||!CHARTS.deep||CHARTS.deepAt) return;
+  CHARTS.deepAt=1;
+  var gs=Object.keys(CHARTS.deep).filter(function(g){return CHARTS.deep[g]>0}),got=[];
+  return Promise.all(gs.map(function(g){return VAApi.loadPart('deep-'+g).then(function(p){got=got.concat(p.songs||[])},function(){})})).then(function(){
+    CHARTS.deepAt=2;
+    if(got.length){
+      var have={},all=SONGS.slice();
+      all.forEach(function(x){have[x.id]=1});
+      got.forEach(function(x){
+        if(have[x.id])return;have[x.id]=1;
+        var c=CAT[x.id];if(c&&c.o!=null){all.push(c);return}
+        x.tone=TONE_G[x.g]||'graphite';CAT[x.id]=x;all.push(x);
+      });
+      all.sort(function(a,b){return (a.o==null?1e9:a.o)-(b.o==null?1e9:b.o)});
+      SONGS=all;originals();
+    }
+    if(S.user&&wantsDeep())render({keep:true});
   });
 }
 DATA_READY.then(loadLibrary);

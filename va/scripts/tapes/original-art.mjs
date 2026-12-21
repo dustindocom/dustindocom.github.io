@@ -27,9 +27,10 @@ if (process.argv[2] === 'save') {
   console.log(`${n} songs have their original album's artwork`);
 } else {
   const has = new Set();
-  for (const g of GENRES) {
-    const r = await fetch(LIBRARY + g + '.json');
-    if (!r.ok) throw new Error(`library ${g}: ${r.status}`);
+  for (const g of GENRES) for (const f of [g, 'deep-' + g]) { // each genre's core and deep files (older data had no deep ones)
+    const r = await fetch(LIBRARY + f + '.json');
+    if (r.status === 404 && f !== g) continue;
+    if (!r.ok) throw new Error(`library ${f}: ${r.status}`);
     for (const s of (await r.json()).songs) has.add(s.id);
   }
   const songs = Object.entries(D.S).filter(([id]) => !has.has(id)).map(([id, s]) => ({ id, t: s[0], a: s[1], y: year[id] || 0 }));

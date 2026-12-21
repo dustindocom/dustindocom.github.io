@@ -40,9 +40,16 @@ function render(d){
      '<div><b>'+(st?'+'+n(st.added):'–')+'</b><span>new last run</span></div>'+
      '<div><b>'+n((d.all||[]).length)+'</b><span>on the hot chart</span></div>'+
      '<div><b>'+n(explicit)+'</b><span>explicit</span></div></div>';
+  var rk=st&&st.rank;
+  if(rk&&st.lastfm){
+    // the popularity crawl: every artist's songs ranked by Last.fm listeners, one queue across all artists
+    h+='<h3>Popularity crawl</h3><div class="bar wide"><span class="bt"><i style="width:'+pct(rk.fresh,st.artists)+'%"></i></span><span class="bn">'+n(rk.fresh)+' / '+n(st.artists)+'</span></div>'+
+       '<p class="note">Artists whose songs Last.fm ranked in the last two days ('+n(rk.run)+' last run, '+n(rk.ever)+' ever). '+
+       n(rk.queue)+' songs with '+n(rk.floor)+' or more listeners are waiting to be added, most listened first; last run added '+n(rk.added)+'.</p>';
+  }
   if(st){
     h+='<h3>Artist crawl</h3><div class="bar wide"><span class="bt"><i style="width:'+pct(st.artistsDone,st.artists)+'%"></i></span><span class="bn">'+n(st.artistsDone)+' / '+n(st.artists)+'</span></div>'+
-       '<p class="note">Artists searched in the last 90 days. Each run searches up to 80 more.'+
+       '<p class="note">Artists searched on Apple in the last 90 days.'+(rk&&st.lastfm?' With Last.fm, only artists it doesn’t know are searched this way.':' Each run searches up to 80 more.')+
        (st.found!=null?' '+n(st.seeds)+' hand-picked, '+n(st.found)+' discovered ('+n(st.foundDone)+' searched so far)'+
          (st.sources?': '+[['hot','US hot chart'],['cc','other countries’ charts'],['lfm','Last.fm top'],['tag','Last.fm genres'],['sim','Last.fm similar'],['lb','ListenBrainz all-time'],['lbm','ListenBrainz this month'],['ye','Billboard year-end']]
            .filter(function(x){return st.sources[x[0]]}).map(function(x){return x[1]+' '+n(st.sources[x[0]])}).join(', '):'')+

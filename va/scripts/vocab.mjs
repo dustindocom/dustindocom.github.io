@@ -10,7 +10,8 @@ export const GENRES = {
 };
 
 // id: [label, genre, ...Last.fm tags that mean it (normalized: lowercase, & → and, punctuation → space)]
-// Within each genre, most important first: the app shows a genre's style chips in this order.
+// Within each genre, most important first. The app shows a genre's style chips most-listened first; this order only
+// breaks ties (and is the order before listener counts arrive).
 export const STYLES = {
   'dance-pop': ['Dance pop', 'pop', 'dance pop', 'dance'],
   'teen-pop': ['Teen pop & boy bands', 'pop', 'teen pop', 'boy band', 'boyband', 'boy bands', 'girl group'],
@@ -60,6 +61,7 @@ export const STYLES = {
   'gangsta-rap': ['Gangsta rap', 'hip', 'gangsta rap', 'gangsta'],
   'pop-rap': ['Pop rap', 'hip', 'pop rap'],
   'conscious': ['Conscious & alternative', 'hip', 'conscious hip hop', 'political hip hop', 'alternative hip hop', 'jazz rap', 'abstract hip hop'],
+  'underground-hip-hop': ['Underground & turntablism', 'hip', 'underground hip hop', 'underground rap', 'turntablism', 'experimental hip hop', 'instrumental hip hop', 'horrorcore'],
   'drill': ['Drill', 'hip', 'drill', 'uk drill', 'chicago drill'],
   'uk-rap': ['UK rap & grime', 'hip', 'grime', 'uk hip hop', 'uk rap'],
 
