@@ -95,6 +95,9 @@ h2{font-size:var(--t18);font-weight:600}
 .mp .t{font-size:var(--t14);font-weight:600}
 .mp .a{font-size:var(--t12);color:var(--muted)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* MixTape titles: up to two lines, then cut off */
+.ell2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25;overflow-wrap:anywhere}
+.hrow,.tgrid{align-items:start}   /* covers stay level when one title is longer than the next */
 /* the playing song's title while it scrolls (scrollTitles in app.js) */
 .ell.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
 .mq>span{display:inline-block;vertical-align:top}

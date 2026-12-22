@@ -9,7 +9,7 @@
   --bg: #fefcfc;            /* page background (stretches full window width) */
   --ink: #30221a;           /* main text */
   --ink-soft: #5d4838;      /* secondary text */
-  --nav-bg: #d5b399;        /* navigation bar color */
+  --nav-bg: #dbd4cd;      /* navigation bar color */
   --nav-ink: var(--ink);    /* navigation text color; override per page on <body style="--nav-bg:…; --nav-ink:…;"> */
   --footer-bg: #2a1c13;     /* dark brown footer */
   --footer-ink: #eadfd2;
@@ -246,12 +246,12 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 88px; background: var(--c); }   /* fills the corner the tilt would lift */
 
-/* tabs: one row across the content width, three equal slots. site.js lowers each tab to
+/* tabs: one row across the content width, three equal tabs with empty space on the right. site.js lowers each tab to
    the top of its divider, and docks it under the nav once the divider has scrolled up. */
 .tabrail {
   position: absolute; left: 0; right: 0; top: 0; height: 0;
   max-width: var(--content); margin: 0 auto; padding: 0 var(--gutter);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));   /* minmax(0, …) keeps the three slots equal even when a label is long */
+  display: grid; grid-template-columns: repeat(3, 25%); column-gap: 2.5%;   /* each tab is a quarter of the row; two 2.5% gaps leave 20% empty on the right */
   pointer-events: none;
 }
 .sheet__tab {
@@ -305,7 +305,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
    It is free to hang down into its own divider's content (sheet one) — the per-tab z-index above
    means the next divider (sheet two) still covers it wherever the two actually overlap. */
 @media (min-width: 900px) {
-  #tab1 { width: 92%; height: auto; top: -3px; transform: translateX(-50%) rotate(var(--sr, 0deg)); --sr: 0deg; }
+  #tab1 { width: 92%; height: auto; top: -12px; transform: translateX(-50%) rotate(var(--sr, 0deg)); --sr: 0deg; }
 }
 #tab2 {  margin-top: 2px; position: absolute;
 }

@@ -4,8 +4,13 @@
      1. the extras in the <head> (stylesheet, icons, share tags)
      2. the header and navigation
      3. the footer
-   Change it here and every page updates. Each page keeps only its own <title>,
-   its own <meta name="description"> and its own content.
+   Change it here and every page updates. Each page keeps its own <title>,
+   its own <meta name="description">, its own SEARCH AND SHARING block and its own content.
+
+   SEARCH AND SHARING TAGS (canonical, og:..., twitter:..., ld+json) are written straight into
+   each page's <head>, NOT added here. Link-preview robots (iMessage, Slack, LinkedIn, Facebook,
+   X) and some search engines never run JavaScript, so tags added by this file are invisible to them.
+   To make a new page, copy that block from a similar page and change the address, words and image.
 
    HOW TO EDIT
      - Change the text and HTML between the backtick ( ` ) marks below.
@@ -36,17 +41,10 @@
   var HEAD = `
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d5b399">
-<meta name="author" content="{{name}}">
+<meta name="author" content="{{owner}}">
 <link rel="icon" href="{{root}}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="{{root}}site.webmanifest">
 <link rel="stylesheet" href="{{root}}assets/css/style.css">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="{{name}}">
-<meta property="og:title" content="{{title}}">
-<meta property="og:description" content="{{description}}">
-<meta property="og:image" content="{{domain}}/assets/img/social-share.svg">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"{{owner}}","url":"{{domain}}/","email":"{{email}}"}</script>
 `;
 
   /* ---------------------------------------------------------------------------
@@ -135,23 +133,16 @@
   function esc(text) {
     return String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-  var descTag = document.querySelector('meta[name="description"]');
   var VARS = {
-    root: ROOT, home: HOME, name: SITE.name, owner: SITE.owner, domain: SITE.domain, email: SITE.email, year: year,
-    title: esc(document.title), description: esc(descTag ? descTag.getAttribute('content') : '')
+    root: ROOT, home: HOME, name: esc(SITE.name), owner: esc(SITE.owner), domain: SITE.domain, email: SITE.email, year: year
   };
   function fill(template) {
     return template.replace(/\{\{(\w+)\}\}/g, function (all, key) { return VARS.hasOwnProperty(key) ? VARS[key] : all; });
   }
 
   // Add the head extras right now, while the browser is still reading the <head>, so the page never flashes unstyled.
-  var extra = '';
-  if (location.protocol.indexOf('http') === 0) {       // addresses only make sense on a real web server
-    var url = SITE.domain + '/' + rel.replace(/index\.html?$/, '');
-    extra = '<link rel="canonical" href="' + url + '"><meta property="og:url" content="' + url + '">';
-  }
   document.documentElement.classList.add('js');
-  document.write(fill(HEAD) + extra);
+  document.write(fill(HEAD));
 
   // <site-header> and <site-footer> are filled in as the browser reads them.
   function register(tag, template) {

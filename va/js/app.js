@@ -63,6 +63,7 @@ var P={
   image:'M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01',
   share:'M13.5 4.5 21 11l-7.5 6.5v-4C8.5 13.5 5.3 15 3 19c.6-6 4-10.2 10.5-10.5z',
   tape:'M3 6h18v12H3zM8.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM15.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  tapes:'M4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9A2.5 2.5 0 0 1 4.5 5zM8 12.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM16 12.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM6.5 19l1.4-3h8.2l1.4 3', // the MixTapes tab
   link:'M9 15l6-6M11 6l.46-.54a5 5 0 0 1 7.07 7.07L18 13M13 18l-.4.53a5 5 0 0 1-7.13-7.07L6 11',
   chat:'M4 5h16v11H9.5L5 20v-4H4z',
   mail:'M3 6h18v12H3zM3.5 7l8.5 6 8.5-6',
@@ -479,7 +480,7 @@ function hotCard(t){
   var n=likeCount(t.id);
   return '<button class="hcard" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="hcover" style="'+coverStyle(t)+'"><div class="chip">'+t.songs.length+' songs</div>'+
    '<div class="chip lk" aria-label="'+n+(n===1?' like':' likes')+'">'+ic('heart',11,{fill:'currentColor',sw:0})+n+'</div></div>'+
-   '<div class="n ell">'+esc(t.title)+'</div><div class="b byl">'+ownerHtml(t,1)+'</div></button>';
+   '<div class="n ell2">'+esc(t.title)+'</div><div class="b byl">'+ownerHtml(t,1)+'</div></button>';
 }
 function songCount(id){var n=0;S.tapes.forEach(function(t){if(t.songs.indexOf(id)>=0)n++});return n}
 var curSong=function(){return S.playing?SB(S.playing.songId):null};
@@ -672,7 +673,7 @@ function viewCharts(){
   if(CHARTS.live&&(!CHARTS.full||CHARTS.deepAt===1)&&!(hotOnly&&g==='all'))sub+=' · Loading the full library…';
   var src=CHARTS.live?'. Updated '+new Date(CHARTS.updated).toLocaleDateString()+'.':'. Sample data: the live chart did not load.';
   var empty=!pool.length?'<div class="empty"><b>No songs here yet</b>'+(L.desc?'This list fills in as the library is tagged every few hours. Try fewer filters.':'The library grows every few hours. Try another decade or genre.')+'</div>':'';
-  return '<div class="pagehead"><h1>Charts</h1><p>'+esc(sub)+src+'</p></div>'+segL+segE+chipsD+chipsG+chipsS+
+  return '<div class="pagehead"><h1>Songs</h1><p>'+esc(sub)+src+'</p></div>'+segL+segE+chipsD+chipsG+chipsS+
    More.list(pool,n,50,function(s,i){return row(s,{rank:i+1,key:'ch',list:ids,note:L.note?esc(L.note(s)):''})},function(k){S.chartN=k})+empty;
 }
 
@@ -1021,7 +1022,7 @@ function moreBtn(a){return '<div style="padding:14px 20px 24px;text-align:center
 /* a MixTape in a grid, with its likes and its DJ */
 function likeTile(t){
   var n=likeCount(t.id);
-  return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b byl"><span class="lks">'+
+  return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell2">'+esc(t.title)+'</div><div class="b byl"><span class="lks">'+
      ic('heart',11,{fill:'currentColor',sw:0}).replace('<svg','<svg style="vertical-align:-1px;margin-right:3px"')+n+' ·</span>'+ownerHtml(t,1)+'</div></button>';
 }
 function viewMe(){
@@ -1029,7 +1030,7 @@ function viewMe(){
   var body;
   if(S.meTab==='tapes'){
     var mtCap=capped('mine',mt,35); // 35 and the New MixTape tile fill 12 rows of 3
-    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-drag="tape:'+t.id+'" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
+    body='<div class="tgrid">'+mtCap.items.map(function(t){return '<button class="tg" data-drag="tape:'+t.id+'" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell2">'+esc(t.title)+'</div><div class="b">'+t.songs.length+'/'+limitOf(t)+' songs</div></button>'}).join('')+
       '<div><button class="newt" data-a="newtape"><span>'+ic('plus',26)+'</span>New MixTape</button></div></div>'+mtCap.btn;
   }else if(S.meTab==='ltapes'){
     var lt=likedOthers();
@@ -1240,8 +1241,8 @@ function tapeDecs(t){
   return ds.length>4||!out.length?out.concat('mix'):out;
 }
 var POPD=Object.assign({mix:'Across the decades'},DECL);
-/* See More from Home: every MixTape, most liked first, with Charts' decade, genre and style filters */
-function viewPopular(){
+/* The MixTapes tab, and See More from Home: every MixTape, most liked first, with Charts' decade, genre and style filters */
+function viewPopular(isTab){
   var g=S.popG,d=S.popD,st=S.popS,V=CHARTS.vocab||{styles:{}};
   var all=popularTapes().filter(function(t){return t.songs.length}).map(function(t){return {t:t,d:tapeDecs(t)}});
   var inD=all.filter(function(x){return !d.length||d.some(function(k){return x.d.indexOf(k)>=0})}).map(function(x){return x.t});
@@ -1254,7 +1255,7 @@ function viewPopular(){
     (g==='all'?'':styleChips(inG,V.styles,st,'All '+G[g],'ps',g));
   var tag=[ds.filter(function(k){return d.indexOf(k)>=0}).map(function(k){return POPD[k]}).join(' + '),st.map(function(k){return tagLabel('st',k)}).join(', ')].filter(Boolean).join(' · ');
   var sub=g==='all'&&!d.length?'Every MixTape, most liked first.':ts.length+(g==='all'?'':' '+G[g])+' MixTape'+(ts.length===1?'':'s')+(tag?' · '+tag:'')+', most liked first.';
-  return topbar('Hot MixTapes')+'<div class="pagehead" style="padding-top:4px"><p>'+esc(sub)+'</p></div>'+chips+
+  return (isTab?'<div class="pagehead"><h1>MixTapes</h1>':topbar('Hot MixTapes')+'<div class="pagehead" style="padding-top:4px">')+'<p>'+esc(sub)+'</p></div>'+chips+
    (ts.length?'':'<div class="empty"><b>No MixTapes here yet</b>Try another decade, genre or style.</div>')+autoTiles(ts,'popular',24);
 }
 /* See More from Home's Most Mixed: every song in a MixTape, most MixTapes first */
@@ -1364,7 +1365,7 @@ function viewDj(id){
    '<div style="text-align:center;padding:4px 20px 0"><div class="av" style="'+AVK(d.av[0],d.av[1])+';width:96px;height:96px;margin:0 auto"></div><h1 style="font-size:var(--t24);font-weight:700;margin-top:12px">'+esc(dn(d.name))+'</h1><div class="muted" style="font-size:var(--t14);margin-top:2px">'+[d.style,isPrem(d)?CROWN+'Premium · up to 20 songs':''].filter(Boolean).join(' · ')+'</div></div>'+
    (bl?'<div class="empty"><b>You blocked this DJ</b>Their MixTapes are hidden from you.<div style="margin-top:14px"><button class="pill ghost" data-a="unblock:'+esc(id)+':keep">Unblock</button></div></div>':'')+
    (bl?'':'<div class="sh" style="padding-top:22px"><h2>MixTapes</h2><div class="cap">'+ts.length+'</div></div><div class="tgrid" style="padding-top:0">'+
-   tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn);
+   tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell2">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn);
 }
  
 function viewSettings(){
@@ -1724,7 +1725,7 @@ function sheetHtml(){
     var s2=SB(sh.id), ts=addTargets();
     var rows=ts.map(function(t){
       var has=t.songs.indexOf(s2.id)>=0, full=t.songs.length>=limitOf(t);
-      return '<button class="srow'+(full&&!has?' dis':'')+'" data-a="addto:'+t.id+':'+s2.id+'" title="'+esc(t.title)+'"><div class="sm" style="'+coverStyle(t)+'"></div><span class="ell" style="flex:1;min-width:0">'+esc(t.title)+'</span><span class="rt">'+(has?ic('check',20,{sw:2.4}).replace('<svg','<svg style="vertical-align:middle;color:var(--hi)"')+' Added':(full?'Full':t.songs.length+'/'+limitOf(t)))+'</span></button>';
+      return '<button class="srow'+(full&&!has?' dis':'')+'" data-a="addto:'+t.id+':'+s2.id+'" title="'+esc(t.title)+'"><div class="sm" style="'+coverStyle(t)+'"></div><span class="ell2" style="flex:1;min-width:0">'+esc(t.title)+'</span><span class="rt">'+(has?ic('check',20,{sw:2.4}).replace('<svg','<svg style="vertical-align:middle;color:var(--hi)"')+' Added':(full?'Full':t.songs.length+'/'+limitOf(t)))+'</span></button>';
     }).join('');
     var create=sh.creating?'<div style="padding:4px 20px 10px;display:flex;gap:8px"><input id="newname" class="field" maxlength="40" placeholder="MixTape name" style="height:44px"><button class="pill" data-a="create:'+s2.id+'" style="flex:none;height:44px">Create</button></div>':
       '<button class="srow" data-a="newfor:'+s2.id+'"><span class="ico" style="color:var(--text)">'+ic('plus',22,{sw:2.4})+'</span><b>New MixTape</b></button>';
@@ -1734,7 +1735,7 @@ function sheetHtml(){
   if(sh.type==='addliked'){
     var at=tapeBy(sh.id),alim=limitOf(at),afull=at.songs.length>=alim;
     var als=likedIds().filter(function(id){return SB(id)&&sh.had.indexOf(id)<0}),ac=capped('addliked',als,50);
-    return wrap('<h3>Add liked music</h3><div class="muted" style="padding:0 20px 8px;font-size:var(--t13);display:flex;gap:12px"><span class="ell" style="flex:1;min-width:0">'+esc(at.title)+'</span><span aria-live="polite" style="flex:none">'+at.songs.length+'/'+alim+' songs'+(afull?' · full':'')+'</span></div>'+
+    return wrap('<h3>Add liked music</h3><div class="muted" style="padding:0 20px 8px;font-size:var(--t13);display:flex;gap:12px"><span class="ell2" style="flex:1;min-width:0">'+esc(at.title)+'</span><span aria-live="polite" style="flex:none">'+at.songs.length+'/'+alim+' songs'+(afull?' · full':'')+'</span></div>'+
      (als.length?ac.items.map(function(id){
        var x=SB(id),has=at.songs.indexOf(id)>=0,off=afull&&!has;
        return '<button class="srow'+(off?' dis':'')+'"'+(off?' disabled':'')+' data-a="likedpick:'+at.id+':'+id+'" aria-pressed="'+has+'" title="'+esc(x.t)+'"><div class="sm" style="'+sart(x)+'"></div><span style="flex:1;min-width:0"><span class="ell" style="display:block">'+esc(x.t)+'</span><span class="ell muted" style="display:block;font-size:var(--t13);font-weight:400">'+esc(x.a)+'</span></span><span class="rt" style="'+(has?'color:var(--hi)':'')+'">'+ic(has?'check':'plus',20,{sw:2.4})+'</span></button>';
@@ -1910,7 +1911,7 @@ function render(opts){
   else if(top){
     html= top.type==='tape'?viewTape(top.id,top.hit): top.type==='dj'?viewDj(top.id): top.type==='settings'?viewSettings(): top.type==='tag'?viewTag(top.kind,top.key): top.type==='popular'?viewPopular(): top.type==='mixed'?viewMixed(): top.type==='song'?viewSong(top): top.type==='artist'?viewArtist(top): top.type==='album'?viewAlbum(top):'';
   }else{
-    html={home:viewHome,charts:viewCharts,x:viewX,crate:viewCrate,me:viewMe}[S.tab]();
+    html={home:viewHome,charts:viewCharts,x:viewX,tapes:function(){return viewPopular(1)},crate:viewCrate,me:viewMe}[S.tab]();
   }
   if(!nonav&&!isX&&(top||S.tab!=='me')) html=header()+html;
   if(!isX){xStop();xClear()}
@@ -1925,7 +1926,7 @@ function render(opts){
   $('#nav').classList.toggle('xnav',!!isX);
   $('#nav').classList.toggle('sx-navgo',!!isX&&Date.now()<X.navUntil);
   if(isX){xFit();xMuteBtn();xwStart()}
-  $('#nav').innerHTML=nonav?'':[['home','Home'],['charts','Charts'],['x','StudioX'],['crate','Search'],['me','Me']].filter(function(t){return SHOW_X||t[0]!=='x'}).map(function(t){
+  $('#nav').innerHTML=nonav?'':[['home','Home'],['tapes','MixTapes'],['charts','Songs'],['x','StudioX'],['crate','Search'],['me','Me']].filter(function(t){return SHOW_X||t[0]!=='x'}).map(function(t){
     var cur=S.tab===t[0]&&!(top&&0);
     return '<div class="tabw"><button class="tab" data-a="tab:'+t[0]+'" aria-current="'+(cur?'page':'false')+'"><div class="bar"></div>'+ic(t[0],24,{sw:t[0]==='x'?3.2:1.8})+'<div>'+t[1]+'</div></button></div>';
   }).join('');
@@ -2171,7 +2172,7 @@ function listFrom(key){
   if(key==='seed'||key==='ht') return {n:'Hot Tracks',a:'hottracks',p:[]};
   if(key==='mm'||key==='mx') return {n:'Most Mixed',a:'mixed',p:[]};
   if(key==='liked') return {n:'Liked music',set:{tab:'me',meTab:'liked'}};
-  if(key==='ch') return {l:'Charts',set:keep('charts',['chartL','chartE','chartD','chartG','chartS','chartN']),
+  if(key==='ch') return {l:'Songs',set:keep('charts',['chartL','chartE','chartD','chartG','chartS','chartN']),
     n:[LISTS[S.chartL].label,S.chartD.length?DECS.filter(function(x){return S.chartD.indexOf(x)>=0}).map(function(x){return DECL[x]}).join(' + '):S.chartE==='all'?'':ERAL[S.chartE],
       S.chartG==='all'?'':G[S.chartG],S.chartS.map(function(x){return tagLabel('st',x)}).join(', ')].filter(Boolean).join(' · ')};
   if(key==='cr0'||key==='cr1') return {l:'Search',set:keep('crate',['crateQ','digG','digS']),
@@ -2801,7 +2802,7 @@ function loadLibrary(){
       SONGS=all;originals();
     }
     var top=S.stack[S.stack.length-1];
-    if(S.user&&(top?top.type==='tag'||top.type==='popular':S.tab==='charts'||S.tab==='crate'))render({keep:true});
+    if(S.user&&(top?top.type==='tag'||top.type==='popular':S.tab==='charts'||S.tab==='tapes'||S.tab==='crate'))render({keep:true});
     if(S.user&&wantsDeep())loadDeep();
   });
 }
@@ -2811,7 +2812,7 @@ function loadLibrary(){
 function wantsDeep(){
   var top=S.stack[S.stack.length-1];
   if(top) return top.type==='tag'||top.type==='popular'||top.type==='artist';
-  return S.tab==='crate'||(S.tab==='charts'&&!(S.chartL==='hot'&&S.chartE==='all'&&!S.chartD.length&&!S.chartS.length&&S.chartG==='all'));
+  return S.tab==='crate'||S.tab==='tapes'||(S.tab==='charts'&&!(S.chartL==='hot'&&S.chartE==='all'&&!S.chartD.length&&!S.chartS.length&&S.chartG==='all'));
 }
 function loadDeep(){
   if(!CHARTS.live||!CHARTS.full||!CHARTS.deep||CHARTS.deepAt) return;

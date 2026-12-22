@@ -8,7 +8,8 @@ FOLDERS
   works/index.html        Works list
   works/one/index.html    Project pages (also two, three)
   contact/ and about/     Each has an index.html
-  assets/js/shell.js      THE SHARED PARTS: head extras, header + nav, footer (edit once, every page updates)
+  assets/js/shell.js      THE SHARED PARTS: head extras, header + nav, footer (edit once, every page updates).
+                          Search and link-preview tags are NOT here: they are in each page (see SEARCH AND SHARING)
   assets/css/style.css    All colors, sizes, breakpoints (see the top of the file)
   assets/js/site.js       Small script (accordion, offline links). Loaded by shell.js.
   assets/js/hero-ascii.js Moving ASCII picture behind the homepage hero. Settings at the top; open index.html?tune for sliders
@@ -17,7 +18,7 @@ FOLDERS
 
 SHARED HEAD, HEADER, NAV AND FOOTER (ONE FILE)
   Open assets/js/shell.js. It has four labelled sections: settings (name, domain, email),
-  head extras, header + nav, and footer. The header and footer are plain HTML between
+  head extras (viewport, icons, stylesheet), header + nav, and footer. The header and footer are plain HTML between
   backtick marks. Change them there and every page changes.
 
   Every page is now just this:
@@ -42,11 +43,24 @@ SHARED HEAD, HEADER, NAV AND FOOTER (ONE FILE)
   Why the title and description stay in each page: every page needs its own, and search
   engines and link previews read them straight from the page.
 
+SEARCH AND SHARING (SEO)
+  Each public page has a block in its <head> marked "SEARCH AND SHARING", above the script
+  line. It holds the canonical address, the link-preview tags (og: and twitter:) and, on the home,
+  about and project pages, a small ld+json block that tells Google who you are and what each
+  project is. They are typed into each page, not added by shell.js, because link-preview
+  robots (iMessage, Slack, LinkedIn, Facebook, X) never run JavaScript.
+  To make a new page: copy the block from a similar page and change
+    - the address in canonical and og:url (the page's full https://dustindo.com/... address)
+    - og:title and og:description (usually the same as <title> and the description)
+    - og:image and its width, height and alt (a JPG or PNG, ideally 1200 x 630)
+  then add the address to sitemap.xml.
+  Titles: about 60 characters at most. Descriptions: about 150. Longer ones get cut off in results.
+  Pages that should stay out of search results get <meta name="robots" content="noindex">.
+  After a change, check a page with https://search.google.com/test/rich-results and a link
+  preview with https://www.opengraph.xyz/.
+
   Good to know: the header, nav and footer are added by JavaScript. Visitors with JavaScript
-  turned off would not see them, and some link-preview robots do not run JavaScript, so they read
-  only the title and description in each page. If you want a picture to show in link previews,
-  paste this into the <head> of the pages you share (home first), above the script line:
-    <meta property="og:image" content="https://your-domain.com/assets/img/your-1200x630-image.jpg">
+  turned off would not see them. Google runs JavaScript, so it still finds the nav links.
 
 URLS
   Each page is a folder containing index.html, so on a web server the address is
@@ -61,8 +75,9 @@ REPLACE THESE PLACEHOLDERS
     sitemap.xml and robots.txt for dustindo.com, and the contact page for the email.
   * LinkedIn / Behance links: commented out on the contact page (not in the footer).
   * All text on the project, about and contact pages.
-  * assets/img/social-share.svg is used by link previews. Many networks want a
-    1200x630 JPG or PNG, so swap in one and update the og:image line in shell.js.
+  * Link-preview pictures: home, about and contact use portrait.jpg for now. A 1200x630 JPG
+    made for sharing would look better: save it in assets/img/ and change the og:image lines
+    (and their width and height) in those pages.
 
 STICKERS ON THE TABS
   Each tab button in index.html holds an <img class="tab-sticker">. Swap the file in src for your
