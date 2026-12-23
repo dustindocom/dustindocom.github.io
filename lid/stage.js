@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),{A,say,fx,save,store}=api;
 const songs=[['twinkle','Twinkle, Twinkle','Lullaby','r-moon'],['lullaby','Buttercup’s Lullaby','Lullaby','r-buttercup'],['parade','Sunny Day Parade','Pop','r-sun'],['sparkle','Sparkle Heart','Pop','r-star'],['neon','Neon Kitty','Electronic','r-crown'],['rocket','Rainbow Rocket','Electronic','r-rainbow']];
 const diffs={1:'Space bar',2:'Two keys',4:'Four keys'};
 const keysets={home:{name:'Home keys',2:['KeyF','KeyJ'],4:['KeyD','KeyF','KeyJ','KeyK']},small:{name:'Small hands',2:['KeyV','KeyN'],4:['KeyC','KeyV','KeyN','KeyM']}};
-const lanes={1:[0],2:[1,2],4:[0,1,2,3]},pics=['r-star','r-strawberry','f-blue','r-moon'],tints=['#ffd23f','#f0569b','#3f9fe6','#9a6be0'];
+const lanes={1:[0],2:[1,2],4:[0,1,2,3]},pics=['r-star','r-strawberry','f-blue','r-moon'],colors=['red','yellow','green','blue'],tints=['#ea4a4f','#ffcb2e','#43ab5c','#3a9be8'];
 const fall={1:2.6,2:2.3,4:2},good={1:.26,2:.22,4:.18};
 const img=pics.map(p=>{const i=new Image;i.src=A(p);return i});
 save.stars??={};let song='twinkle',lv=1,data,run=null,seq=0;let set=save.keys==='small'?'small':'home';
@@ -19,7 +19,7 @@ function menu(hello){stop();panel('songList');
  if(hello)say('g-pick')}
 
 async function play(id,d){stop();api.wake();song=id;lv=d;const me=++seq,ac=api.ac();panel('play10');api.quiet(true);
- const codes=d===1?['Space']:keysets[set][d];$('pads').innerHTML=lanes[d].map((l,i)=>`<button class="pad" data-i="${i}" style="--c:${tints[l]}" aria-label="Ring ${i+1}, key ${label(codes[i])}"><kbd>${label(codes[i])}</kbd></button>`).join('');
+ const codes=d===1?['Space']:keysets[set][d];$('pads').innerHTML=lanes[d].map((l,i)=>`<button class="pad" data-i="${i}" style="--up:url(art/k-${colors[l]}-up.webp);--dn:url(art/k-${colors[l]}-down.webp)" aria-label="Ring ${i+1}, key ${label(codes[i])}"><kbd>${label(codes[i])}</kbd></button>`).join('');
  for(const b of $('pads').children)b.onpointerdown=e=>{e.preventDefault();hit(+b.dataset.i)};
  $('cheer').textContent='Get ready!';$('combo').textContent='';$('meter').style.width='0';size();
  const touch=matchMedia('(pointer:coarse)').matches;

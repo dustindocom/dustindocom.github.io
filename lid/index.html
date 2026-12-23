@@ -8,7 +8,7 @@
 <nav id="bar"><button id="mapBtn" class="pill"><img src="art/r-rainbow.webp" alt="">Map</button><button id="bookBtn" class="pill"><img src="art/b-heart.webp" alt="">My stickers <b class="cnt">0</b></button><button id="musicBtn" class="ic" aria-label="Music" aria-pressed="true"><img src="art/b-music.webp" alt=""></button></nav>
 <button id="goL" class="ic walk" aria-label="Walk left"><img src="art/b-left.webp" alt=""></button><button id="goR" class="ic walk nudge" aria-label="Walk right"><img src="art/b-right.webp" alt=""></button>
 
-<section id="title" class="screen"><div class="tcard"><h1>Lid’s World</h1><p>Eleven games in six sunny lands!</p><button id="start" class="big"><img src="art/b-play.webp" alt="">Play</button></div><img class="tl" src="art/lid.webp" alt="Lid"><img class="tk" src="art/kit.webp" alt="Buttercup the Rainbow Kitty-Corn waving"></section>
+<section id="title" class="screen"><div class="tcard"><h1>Lid’s World</h1><p>Games for kindergarten, 1st and 2nd grade!</p><button id="start" class="big"><img src="art/b-play.webp" alt="">Play</button></div><img class="tl" src="art/lid.webp" alt="Lid"><img class="tk" src="art/kit.webp" alt="Buttercup the Rainbow Kitty-Corn waving"></section>
 
 <section id="count" class="screen game" hidden><header><button class="ic home" aria-label="Back to the meadow"><img src="art/b-home.webp" alt=""></button><div class="dots" aria-hidden="true"></div><button class="ic say" aria-label="Say it again"><img src="art/b-say.webp" alt=""></button></header>
 <div class="ask"><img src="art/rabbit.webp" alt="White rabbit"><p id="cAsk" aria-live="polite"></p></div>
@@ -24,7 +24,7 @@
 <div class="ask"><img id="qHost" alt=""><p id="qAsk" aria-live="polite"></p></div><div id="stage"></div><div id="opts" class="picks"></div><img id="peek" src="art/kityay.webp" alt="" hidden></section>
 
 <section id="map" class="screen" hidden><div id="land" tabindex="0" role="region" aria-label="Map of the lands"><div class="mp"><img src="art/map.webp" alt="Six lands: Patchwork Peaks, Whispering Woods, Sunpetal Meadow, Cloudtop City, Honey Orchard and Lantern Harbor"><div id="pins"></div></div></div>
-<div class="mbar"><button id="walkBtn" class="pill"><img src="art/lid1.webp" alt="">Meadow walk</button><button id="mapBook" class="pill"><img src="art/b-heart.webp" alt="">Stickers <b class="cnt">0</b></button></div><div id="cards"></div></section>
+<div id="grades" class="tabs" role="group" aria-label="Choose a grade"></div><div class="mbar"><button id="walkBtn" class="pill"><img src="art/lid1.webp" alt="">Meadow walk</button><button id="mapBook" class="pill"><img src="art/b-heart.webp" alt="">Stickers <b class="cnt">0</b></button></div><div id="cards"></div></section>
 
 <section id="stage10" class="screen" hidden>
 <div id="songList"><header><button class="ic home" aria-label="Back to the map"><img src="art/b-home.webp" alt=""></button><h2>Sunnybell Stage</h2><div id="keyset" role="group" aria-label="Which keys to use"><button data-k="home">Home keys<small>D F J K</small></button><button data-k="small">Small hands<small>C V N M</small></button></div></header><div id="songs"></div></div>
@@ -34,14 +34,14 @@
 <div id="paused" hidden><div class="wcard"><h2>Paused</h2><div class="row"><button id="goOn" class="big"><img src="art/b-play.webp" alt="">Keep going</button><button id="quitSong" class="big alt"><img src="art/b-music.webp" alt="">Songs</button></div></div></div></div>
 <div id="score" hidden><div class="wcard"><h2>What a show!</h2><div id="bigStars" class="st"></div><div id="sNew" hidden><img id="sPrize" alt=""><b>New sticker!</b></div><p id="sText"></p><div class="row"><button id="sAgain" class="big"><img src="art/b-again.webp" alt="">Again</button><button id="sSongs" class="big alt"><img src="art/b-music.webp" alt="">Songs</button><button id="sNext" class="big blue"><img src="art/b-right.webp" alt="">Next song</button></div></div></div></section>
 
-<section id="fly" class="screen" hidden><canvas id="sky" aria-label="Buttercup flying. Press space or tap to flap."></canvas>
+<section id="fly" class="screen" hidden><canvas id="sky" aria-label="Little Blue the bird flying. Press space or tap to flap."></canvas>
 <header><button class="ic home" aria-label="Back to the map"><img src="art/b-home.webp" alt=""></button><div id="hearts" aria-hidden="true"></div><output id="flown">0</output></header>
-<div id="flyGo"><h2>Cloud Hop</h2><p>Tap or press space to flap!</p></div>
+<div id="flyGo"><h2>Little Blue’s Flight</h2><p>Tap or press space to flap!</p></div>
 <div id="speedBox"><label for="speed">Speed</label><span>Slow</span><input id="speed" type="range" min="0" max="100" step="1"><span>Fast</span><b id="speedText"></b></div>
-<div id="flyEnd" hidden><div class="wcard"><h2>What a flight!</h2><img class="fk" src="art/kityay.webp" alt="Buttercup cheering"><div id="flyNew" hidden><img id="flyPrize" alt=""><b>New sticker!</b></div><p id="flyText"></p><div class="row"><button id="flyAgain" class="big"><img src="art/b-again.webp" alt="">Again</button><button id="flyMap" class="big alt"><img src="art/b-home.webp" alt="">Map</button></div></div></div></section>
+<div id="flyEnd" hidden><div class="wcard"><h2>What a flight!</h2><img id="flyMedal" class="fk" src="art/x-star.webp" alt="Flight badge"><div id="flyNew" hidden><img id="flyPrize" alt=""><b>New sticker!</b></div><p id="flyText"></p><div class="row"><button id="flyAgain" class="big"><img src="art/b-again.webp" alt="">Again</button><button id="flyMap" class="big alt"><img src="art/b-home.webp" alt="">Map</button></div></div></div></section>
 
 <section id="win" class="screen" hidden><div class="wcard"><h2>You did it!</h2><div class="party"><img src="art/lidyay.webp" alt="Lid cheering"><img id="prize" alt=""><img src="art/kityay.webp" alt="Buttercup cheering"></div><p id="wtext" aria-live="polite"></p><div class="row"><button id="again" class="big"><img src="art/b-again.webp" alt="">Again</button><button id="toMap" class="big alt"><img src="art/b-home.webp" alt="">Map</button><button id="next" class="big blue"><img src="art/b-right.webp" alt="">Next</button></div></div></section>
 
-<section id="book" class="screen" hidden><button id="bookX" class="ic" aria-label="Close sticker book"><img src="art/b-home.webp" alt=""></button><h2>My stickers</h2><div id="album"><div class="pg"></div><div class="pg"></div></div><p id="btext"></p><div class="grown"></div></section>
+<section id="book" class="screen" hidden><button id="bookX" class="ic" aria-label="Close sticker book"><img src="art/b-home.webp" alt=""></button><h2>My stickers</h2><div id="bookTabs" class="tabs" role="group" aria-label="Choose a sticker page"></div><div id="album"><div class="pg"></div><div class="pg"></div></div><p id="btext"></p><div class="grown"></div></section>
 <div id="fx" aria-hidden="true"></div>
-<script src="fly.js"></script><script src="stage.js"></script><script src="game.js"></script></body></html>
+<script src="fly.js"></script><script src="stage.js"></script><script src="grades.js"></script><script src="game.js"></script></body></html>

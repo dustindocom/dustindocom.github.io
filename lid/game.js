@@ -9,7 +9,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 let ac,musicOn=save.music!==false,fxBus,voiceBus,musicBus,turn=0,live=[];let index;const sheets={};
 // clips.json: name -> [sheet, start, length]. Each sheet is one say-<sheet>.mp3; a level's sheet loads when the level opens
 const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return f.endsWith('json')?r.json():r.arrayBuffer().then(b=>ac.decodeAudioData(b))});
-const sheet=s=>{for(const k in sheets)if(k!=='core'&&k!==s&&s!=='core')delete sheets[k];return sheets[s]??=get(`say-${s}.mp3`).catch(()=>null)};
+const sheet=s=>{for(const k in sheets)if(k!=='core'&&k!==s&&s!=='core'&&s!=='big'&&k!=='big')delete sheets[k];return sheets[s]??=get(`say-${s}.mp3`).catch(()=>null)};
 const load=async n=>{index??=get('clips.json').catch(()=>({}));const c=(await index)[n];if(!c)return null;const buf=await sheet(c[0]);return buf?{buf,at:c[1],duration:c[2]}:null};
 const start=(b,bus,t=0)=>{const s=ac.createBufferSource();s.buffer=b.buf;s.connect(bus);s.start(t,b.at,b.duration+.08);return s};
 const fx=n=>{if(ac)load('fx-'+n).then(b=>b&&start(b,fxBus))};
@@ -124,16 +124,21 @@ match:{name:'Letter Lanterns',kind:'English',icon:'octopus',at:[96,88],land:'har
 rhyme:{name:'Rhyme Time',kind:'English',icon:'nari',at:[71,37],land:'city',host:'sora',make(){const w=draw('rhyme',Object.keys(rhymes)),r=rhymes[w],o=shuffle([...new Set(Object.values(rhymes))].filter(x=>x!==r&&x!==w&&!(near[w]||[]).includes(x))).slice(0,2);
  return{text:`What rhymes with ${w}?`,clips:['q-'+w],stage:`<div class="line"><div class="pw">${im(art[w]||w,'pic')}<b>${w}</b></div></div>`,opts:shuffle([r,...o]).map(x=>({h:big(x),ok:x===r,label:x,clip:'v-'+x})),yes:`Yes! ${w} and ${r} rhyme.`,yesClips:['y-'+w]}}}};
 L9.stage={name:'Sunnybell Stage',kind:'Music',icon:'byeol',at:[97,30],open(){from='map';current='stage';show('stage10');sheet('stage');stage.menu(true)}};
-L9.fly={name:'Cloud Hop',kind:'Counting',icon:'kit1',at:[97,42.5],open(){from='map';current='fly';show('fly');fly.open()}};
-const order=Object.keys(L9),nice=x=>x.replace(/^(f|r)-/,'').replace('bee2','bee')+(x[0]==='f'&&x[1]==='-'?' flower':''),wclip=w=>'w-'+Object.keys(words).find(l=>words[l]===w);
-function open(id){fx('hop');token++;hush();$('fx').innerHTML='';const l=L9[id];if(!l.make)return l.open();current=id;round=0;sheet(id==='pattern'?'core':id);const q=$('quiz');q.style.backgroundImage=`url(${A('bg-'+l.land)})`;$('qHost').src=A(l.host||l.icon);show('quiz');newQ()}
-function newQ(){lock=false;dots('quiz');const l=L9[current],Q=l.make(Math.min(2,save.done[current]||0)),S=$('stage'),P=$('opts');let miss=0,pos=0;S.innerHTML=Q.stage;P.innerHTML='';P.className='picks'+(Q.seq?' tiles':'');$('peek').hidden=true;
+L9.fly={name:'Little Blue’s Flight',kind:'Counting',icon:'bird',at:[97,42.5],open(){from='map';current='fly';show('fly');fly.open()}};
+// grades: 0 kindergarten, 1 first, 2 second. The eight-level sets for 1 and 2 are in grades.js
+for(const k in L9)L9[k].g=0;Object.assign(L9,makeGrades({A,rnd,pick,shuffle,draw,im,big,num,praise,art}));
+const grades=['Kindergarten','1st grade','2nd grade'],all=Object.keys(L9),inGrade=g=>all.filter(k=>L9[k].g===g);let grade=grades[save.grade]?save.grade:0,order=inGrade(grade);
+const setGrade=g=>{grade=save.grade=g;order=inGrade(g);store()};
+const nice=x=>x.replace(/^(f|r)-/,'').replace('bee2','bee')+(x[0]==='f'&&x[1]==='-'?' flower':''),wclip=w=>'w-'+Object.keys(words).find(l=>words[l]===w);
+function open(id){fx('hop');token++;hush();$('fx').innerHTML='';const l=L9[id];if(!l.make)return l.open();current=id;round=0;sheet(id==='pattern'?'core':['bonds','tens','compare','sums','hundreds'].includes(id)?'big':id);const q=$('quiz');q.style.backgroundImage=`url(${A(l.bg||'bg-'+l.land)})`;$('qHost').src=A(l.host||l.icon);show('quiz');newQ()}
+function newQ(){lock=false;dots('quiz');const l=L9[current],Q=l.make(Math.min(2,save.done[current]||0)),S=$('stage'),P=$('opts');let miss=0,pos=0;S.innerHTML=Q.stage;P.innerHTML='';P.className='picks'+(Q.seq?' tiles':'')+(l.g?' wd '+(Q.cls||''):'');$('peek').hidden=true;
  const good=()=>{lock=true;round++;dots('quiz');fx('success');$('peek').hidden=false;if(Q.fill!=null){const q=S.querySelector('.q');q.innerHTML=Q.fill;q.classList.add('ok')}ask('qAsk',Q.yes,Q.yesClips);later(2900,()=>round<5?newQ():finish())};
  for(const o of Q.opts){const b=document.createElement('button');b.innerHTML=o.h;b.setAttribute('aria-label',o.label);b.dataset.ok=o.ok?1:'';b.dataset.l=o.l||'';
   b.onclick=()=>{if(lock)return;const right=Q.seq?o.l===Q.seq[pos]:o.ok;
    if(!right){fx('try-again');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(Q.seq)setTimeout(()=>b.classList.remove('no'),500);if(++miss>1)[...P.children].find(x=>Q.seq?x.dataset.l===Q.seq[pos]&&!x.classList.contains('used'):x.dataset.ok)?.classList.add('hint');say(...[o.clip,'p-again'].filter(Boolean));return}
    if(!Q.seq){b.classList.add('yes');return good()}
-   const s=S.querySelectorAll('.slots i')[pos++];s.textContent=o.l;s.classList.add('ok');b.classList.remove('hint');b.classList.add('used');b.disabled=true;miss=0;if(pos===Q.seq.length)good();else{fx('pick');say(o.clip)}};P.append(b)}
+   const s=S.querySelectorAll('.slots i')[pos++];s.textContent=o.l;s.classList.add('ok');b.classList.remove('hint');b.classList.add('used');b.disabled=true;miss=0;if(pos===Q.seq.length)good();else{fx("pick");if(o.clip)say(o.clip)}};P.append(b)}
+ if(l.g&&!Q.seq){const n=Math.max(...[...P.children].map(b=>b.firstChild.textContent.length));P.style.setProperty('--n',Math.max(3,n))}
  ask('qAsk',Q.text,Q.clips,Q.again||Q.clips)}
 
 // ---- typing: in Sound Garden, Word Builder and Letter Lanterns a letter key presses the matching card
@@ -147,14 +152,15 @@ addEventListener('keydown',e=>{if(lock||e.repeat||e.ctrlKey||e.metaKey||e.altKey
 let typed='',typeT;
 addEventListener('keydown',e=>{if(lock||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('count').hidden){const free=!e.target.closest?.('button');if(e.key===' '&&free){e.preventDefault();$('field').querySelector('button:not(.gone)')?.click()}else if(e.key==='Backspace'){e.preventDefault();[...$('frames').querySelectorAll('button')].pop()?.click()}else if(e.key==='Enter'&&free){e.preventDefault();$('done').click()}return}
+ if(!$('quiz').hidden&&L9[current]?.keys==='sign'&&/^[<>=]$/.test(e.key)){[...$('opts').children].find(x=>x.dataset.l===e.key)?.click();return}
  if($('quiz').hidden||!/^[0-9]$/.test(e.key))return;const cards=[...$('opts').children];
- if(current==='pattern'){cards[e.key-1]?.click();return}if(current!=='add'&&current!=='take')return;
+ const how=L9[current]?.keys;if(current==='pattern'||how==='pick'){cards[e.key-1]?.click();return}if(current!=='add'&&current!=='take'&&how!=='num')return;
  clearTimeout(typeT);typed+=e.key;const t=token,r=round,q=$('opts').firstChild,go=()=>{const b=cards.find(x=>x.dataset.l===typed);typed='';if(t!==token||r!==round||q!==$('opts').firstChild)return;b?b.click():fx('try-again')};
  // wait a moment only when a longer answer is still possible, such as 1 on the way to 10
  cards.some(x=>x.dataset.l.length>typed.length&&x.dataset.l.startsWith(typed))?typeT=setTimeout(go,900):go()});
 
 // ---- map
-function openMap(...hello){token++;hush();from='map';show('map');
+function openMap(...hello){token++;hush();from='map';show('map');$('grades').innerHTML=grades.map((n,i)=>`<button data-g="${i}" aria-pressed="${i===grade}">${n}</button>`).join('');for(const b of $('grades').children)b.onclick=()=>{setGrade(+b.dataset.g);fx('page');openMap('gr-'+grade)};
  $('pins').innerHTML=order.map((k,i)=>`<button class="pin ${save.done[k]?'done':''}" data-k="${k}" style="left:${L9[k].at[0]}%;top:${L9[k].at[1]}%" aria-label="Level ${i+1}, ${L9[k].name}">${i+1}</button>`).join('');
  $('cards').innerHTML=order.map((k,i)=>`<button class="card ${save.done[k]?'done':''}" data-k="${k}"><img src="${A(L9[k].icon)}" alt=""><span><b>${i+1}. ${L9[k].name}</b>${L9[k].kind}</span></button>`).join('');
  for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>open(b.dataset.k);
@@ -164,12 +170,19 @@ $('walkBtn').onclick=()=>{from='';show('');say('p-buttercup')};$('mapBtn').oncli
 
 // ---- rewards and sticker book
 const prizes=['star','buttercup','crown','bee','strawberry','rainbow','butterfly','moon','rabbit','kite','sun','lid'],pname={buttercup:'Buttercup',lid:'Lid'};
-const count=()=>{for(const e of document.querySelectorAll('.cnt'))e.textContent=save.found.length};
-const award=id=>{const left=prizes.filter(p=>!save.found.includes(p));save.done[id]=(save.done[id]||0)+1;if(left.length)save.found.push(left[0]);store();count();return left[0]||''};
-function finish(){const won=award(current),p=won||pick(prizes);let extra='';if(current==='count'&&save.level<2){save.level++;store();extra=' Next time, bigger numbers!'}
- $('prize').src=A('r-'+p);$('prize').alt=pname[p]||p;show('win');fx('finish');petals();$('wtext').textContent=(won?`You got a ${pname[p]||p} sticker!`:'Your sticker book is full. Wow!')+extra;say(...won?['p-done','p-sticker']:['p-done','p-great'])}
-$('again').onclick=()=>open(current);$('toMap').onclick=()=>{fx('tap');openMap()};$('next').onclick=()=>open(order[(order.indexOf(current)+1)%order.length]);$('bookX').onclick=home;
-$('bookBtn').onclick=()=>{wake();from='';show('book');fx('page');document.querySelectorAll('.pg').forEach((g,j)=>g.innerHTML=prizes.slice(j*6,j*6+6).map(p=>save.found.includes(p)?`<i><img src="${A('r-'+p)}" alt="${pname[p]||p}"></i>`.replace('<i>','<span>').replace('</i>','</span>'):'<i></i>').join(''));const n=save.found.length;$('btext').textContent=n===12?'You found them all!':n?`${n} of 12 stickers`:'Play a game to win your first sticker!';say('p-book')};
+// each grade has its own sticker page. Kindergarten stickers use r- art; grades 1 and 2 use the round x- badges
+const sets=[prizes,'acorn anchor bee butterfly sailboat seashell seedling sun'.split(' ').map(n=>'x-'+n),'lighthouse moon rocket saturn book music palette telescope'.split(' ').map(n=>'x-'+n)],// stickers won before the badges existed become the badge in the same place
+old=['fox whale goat lion octopus queen pig sora','zebra iguana cat dog fish umbrella nari byeol'].map(x=>x.split(' ')),pic=p=>A(prizes.includes(p)?'r-'+p:p);
+save.found=save.found.map(p=>{for(const g of[0,1]){const i=old[g].indexOf(p);if(i>=0)return sets[g+1][i]}return p});
+const plain=p=>pname[p]||p.replace('x-','');const count=()=>{for(const e of document.querySelectorAll('.cnt'))e.textContent=save.found.length};
+const award=id=>{const left=sets[L9[id]?.g||0].filter(p=>!save.found.includes(p));save.done[id]=(save.done[id]||0)+1;if(left.length)save.found.push(left[0]);store();count();return left[0]||''};
+function finish(){const won=award(current),p=won||pick(sets[L9[current].g]);let extra='';if(current==='count'&&save.level<2){save.level++;store();extra=' Next time, bigger numbers!'}
+ $('prize').src=pic(p);$('prize').alt=plain(p);show('win');fx('finish');petals();$('wtext').textContent=(won?`You got ${/^[aeiou]/.test(plain(p))?'an':'a'} ${plain(p)} sticker!`:'Every sticker on this page is yours. Wow!')+extra;say(...won?['p-done','p-sticker']:['p-done','p-great'])}
+$('again').onclick=()=>open(current);$('toMap').onclick=()=>{fx('tap');openMap()};$('next').onclick=()=>{let i=order.indexOf(current)+1;if(i>=order.length){setGrade((grade+1)%3);i=0}open(order[i])};$('bookX').onclick=home;
+let page=0;const openPage=g=>{page=g;const S=sets[g],h=S.length/2,n=S.filter(p=>save.found.includes(p)).length;document.querySelectorAll('.pg').forEach((e,j)=>e.innerHTML=S.slice(j*h,j*h+h).map(p=>save.found.includes(p)?`<span><img src="${pic(p)}" alt="${plain(p)}"></span>`:'<i></i>').join(''));
+ $('bookTabs').innerHTML=grades.map((n,i)=>`<button data-g="${i}" aria-pressed="${i===g}">${n}</button>`).join('');for(const b of $('bookTabs').children)b.onclick=()=>{fx('page');openPage(+b.dataset.g)};
+ $('btext').textContent=n===S.length?'You found them all!':n?`${n} of ${S.length} stickers`:`Play a ${g?grades[g]:'kindergarten'} game to win your first sticker here!`};
+$('bookBtn').onclick=()=>{wake();from='';show('book');fx('page');openPage(grade);say('p-book')};
 $('musicBtn').onclick=()=>{musicOn=!musicOn;save.music=musicOn;store();wake();if(ac)musicBus.gain.value=musicOn?.16:0;$('musicBtn').setAttribute('aria-pressed',musicOn)};
 $('start').onclick=()=>{wake();fx('wand');openMap('p-welcome','p-map')};
 
