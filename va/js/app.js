@@ -611,11 +611,9 @@ var LISTS={
     note:function(x){return CHARTS.hot[x.id]?'Still on the chart':x.cd?x.cd+' days on the chart':x.vn+' releases'},
     desc:'Songs five years old or more that people keep coming back to: still on the chart, back again and again, or reissued many times'},
   repeat:{label:'On repeat',has:function(x){return x.ls>=50000&&x.rp>0},by:function(x){return x.rp},
-    note:function(x){return x.rp+' plays per listener'},desc:'The songs people put on again and again, by plays per listener'},
-  sing:{label:'Singalongs',has:function(x){return x.kv>=3},by:function(x){return x.kv},
-    note:function(x){return x.kv+' karaoke and tribute versions'},desc:'The songs most made into karaoke and tribute versions'}
+    note:function(x){return x.rp+' plays per listener'},desc:'The songs people put on again and again, by plays per listener'}
 };
-var LORDER=['hot','alltime','ever','repeat','sing'];
+var LORDER=['hot','alltime','ever','repeat'];
 /* chips where several can be on: tap to switch one on or off, 'any' clears them */
 function pickMany(cur,k){return k==='any'?[]:cur.indexOf(k)>=0?cur.filter(function(x){return x!==k}):cur.concat(k)}
 var hasStyle=function(x,k){return !!(x.st&&x.st.indexOf(k)>=0)};

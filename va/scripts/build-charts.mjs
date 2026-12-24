@@ -11,14 +11,13 @@
 //      the key, each artist gets Apple's top PER_ARTIST songs. Billboard year-end Hot 100 songs (from Wikipedia) are also
 //      added directly.
 //   4. with LASTFM_KEY: tags songs with a style and mood (see vocab.mjs), and records listeners and plays per listener
-//   5. counts karaoke and tribute versions of the biggest songs (a sign people love to sing them)
-//   6. gives songs the artwork of the artist's own album they're on, before a soundtrack, a single or a hits set
-//   7. scores the perennial lists: All-time, Evergreens, On repeat, Singalongs
+//   5. gives songs the artwork of the artist's own album they're on, before a soundtrack, a single or a hits set
+//   6. scores the perennial lists: All-time, Evergreens, On repeat
 // data/crawl.json remembers every request already made, so a run never repeats one until it is due again.
 // When Apple has both a clean and an explicit version of a song, only the clean one is kept. Explicit songs carry e:1.
 //
 // Song fields: id t a art prev url | g genre, gn Apple genre name, st styles, md moods | y dec era | e explicit
-//   ls Last.fm listeners, rp plays per listener, pc Last.fm total plays, pd plays per day since the last check, kv karaoke/tribute versions, vn versions by the artist,
+//   ls Last.fm listeners, rp plays per listener, pc Last.fm total plays, pd plays per day since the last check, vn versions by the artist,
 //   cd days on the hot chart, ce times it came back to the chart, ev evergreen score, r rank within its search
 //   oa 1 when art is the original album's and not that of the release id belongs to; al and an are then that album's id and name
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -53,7 +52,6 @@ const EXTRA_TAGS = {
 const EXTRA_TAG_ARTISTS = 500;
 const LB_PAGES = 3; // pages of 1,000 ListenBrainz all-time top artists
 const MAX_FOUND = 40000; // discovered artists kept in crawl.json; past this the ones on the fewest lists go
-const KV_BUDGET = +process.env.KV_BUDGET || 40; // karaoke searches per run
 const ART_CHECK = +process.env.ART_CHECK || 3000; // songs per run whose album's date is checked, 150 to a request
 const ART_RULE = 3; // raise it after changing how the original album is picked: every song is checked again
 const ART_BUDGET = +process.env.ART_BUDGET || 1500; // songs per run searched for their original album, about 4 seconds each
@@ -194,7 +192,7 @@ function groupByKey(results) {
 
 /* ---------- the library ---------- */
 const ORIGINAL = ['art', 'al', 'an', 'oa'];
-const CARRY = ['y', 'dec', 'era', 'gn', 'st', 'md', 'ls', 'rp', 'pc', 'pd', 'kv', 'vn', 'cd', 'ce'];
+const CARRY = ['y', 'dec', 'era', 'gn', 'st', 'md', 'ls', 'rp', 'pc', 'pd', 'vn', 'cd', 'ce'];
 export class Library {
   constructor(songs = []) {
     this.byId = new Map(); this.byKey = new Map(); this.alias = new Map(); this.added = 0;
@@ -879,36 +877,7 @@ async function crawlLastfmTags(lib, crawl) {
   }
 }
 
-/* ---------- 4. karaoke and tribute versions ---------- */
-// Searching "title karaoke" brings back karaoke tracks, backing tracks and tribute covers. The number of different
-// acts that made one of this song (not of another song with the same title) is a good sign people love to sing it.
-const KARAOKE = /karaoke|in the style of|originally performed|made famous|backing track|tribute|cover/i;
-async function countKaraoke(lib, crawl, budget) {
-  const due = [...lib.byId.values()].filter((s) => s.kv == null && s.y && s.y <= THIS_YEAR - 5 && !crawl.kvd[lib.key(s)])
-    .sort((a, b) => (b.ls || 0) - (a.ls || 0) || (a.r ?? 9) - (b.r ?? 9) || (b.vn || 0) - (a.vn || 0)).slice(0, budget);
-  let n = 0;
-  for (const s of due) {
-    const artist = primaryArtist(s.a), title = baseTitle(s.t), me = nk(artist);
-    try {
-      const d = await itunes(`search?media=music&entity=song&country=${COUNTRY}&limit=50&term=${encodeURIComponent(title + ' karaoke')}`);
-      const acts = new Set();
-      for (const r of d.results || []) {
-        const text = (r.trackName || '') + ' ' + (r.collectionName || '');
-        if (byArtist(r.artistName, artist) || !nk(r.trackName).startsWith(nk(title)) || !KARAOKE.test(text)) continue;
-        const style = /in the style of ([^\])]+)/i.exec(text) || /(?:originally performed|made famous) by ([^\])]+)/i.exec(text);
-        if (style && !nk(style[1]).includes(me) && !me.includes(nk(style[1]))) continue; // a different song with this title
-        acts.add(nk(r.artistName));
-      }
-      s.kv = acts.size; n++;
-    } catch (e) {
-      if (e.status === 403 || e.status === 429) break;
-    }
-    crawl.kvd[lib.key(s)] = TODAY;
-  }
-  console.log(`karaoke counts: ${n} songs`);
-}
-
-/* ---------- 5. perennial scores ---------- */
+/* ---------- 4. perennial scores ---------- */
 // Latin hits: the first Latin chip, the Latin songs with the most Last.fm listeners whatever their style. Last.fm leans
 // global, so it is mostly global hits, with the biggest Mexican ones (Peso Pluma, Fuerza Regida) making it too.
 // Worked out again each run, so a song that falls out loses it.
@@ -967,13 +936,15 @@ async function readLibrary(prev) {
   const parts = await Promise.all(GENRES.flatMap((g) => [`library/${g}.json`, `library/deep-${g}.json`]).map((f) => readJSON(f, null)));
   const songs = parts.flatMap((p) => p?.songs || []).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9));
   // A missing part falls back to whatever charts.json has, so a partial checkout never drops songs it can still see.
-  return [...songs, ...(prev.songs || [])].map(({ o, ...s }) => s);
+  // kv: karaoke counts from older data, no longer used.
+  return [...songs, ...(prev.songs || [])].map(({ o, kv, ...s }) => s);
 }
 
 export async function build() {
   const prev = await readJSON('charts.json', {});
-  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, kvd: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {}, oa: {}, rk: {}, q: {}, cat: {} },
+  const crawl = Object.assign({ seeds: {}, lfm: {}, miss: {}, hist: {}, tg: {}, art: {}, found: {}, cc: {}, disc: {}, sim: {}, ye: {}, oa: {}, rk: {}, q: {}, cat: {} },
     await readJSON('crawl.json', {}));
+  delete crawl.kvd; // karaoke searches from older data, no longer used
   const lib = new Library(await readLibrary(prev));
   console.log(`library: ${lib.byId.size} songs from the last run`);
 
@@ -1016,7 +987,6 @@ export async function build() {
     await crawlLastfmTags(lib, crawl);
     await tagSongs(lib, hot, crawl);
   } else console.warn('LASTFM_KEY not set: no styles, moods, listeners or Last.fm tag charts this run.');
-  await countKaraoke(lib, crawl, KV_BUDGET);
   if (crawl.oaRule !== ART_RULE) {
     crawl.oa = Object.fromEntries([...lib.byId.values()].filter((s) => s.oa).map((s) => [s.id, 0])); // the others' albums are checked first
     crawl.oaNew = {};
@@ -1025,7 +995,6 @@ export async function build() {
   await originalArt(lib, crawl).catch((e) => console.warn('Original artwork stopped:', e.message));
 
   for (const [k, day] of Object.entries(crawl.miss)) if (TODAY - day >= RECRAWL_DAYS) delete crawl.miss[k];
-  for (const [k, day] of Object.entries(crawl.kvd)) if (TODAY - day >= RECRAWL_DAYS * 2) delete crawl.kvd[k];
 
   hot = [...new Set(hot.map((id) => lib.id(id)).filter(Boolean))];
   if (hotFresh) logChart(lib, hot, crawl);
@@ -1079,7 +1048,6 @@ const RANKS = {
   alltime: [(s) => s.ls > 0, (s) => s.ls],
   ever: [(s) => s.ev > 0, (s) => s.ev],
   repeat: [(s) => s.ls >= 50000 && s.rp > 0, (s) => s.rp],
-  sing: [(s) => s.kv >= 3, (s) => s.kv],
 };
 // charts.json: the hot chart, hot by genre and the top of each list, plus counts for the admin page.
 // library/<genre>.json: that genre's core, which the app loads after its first screen: songs among the first CORE_SONGS
@@ -1130,5 +1098,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`charts.json: ${S.length} songs, ${data.all.length} in the hot chart, ${c((s) => s.e)} explicit`);
   console.log('by decade: ' + data.decades.map((d) => `${d} ${c((s) => s.dec === d)}`).join(', '));
   console.log(`tagged: ${c((s) => s.st)} with a style, ${c((s) => s.md)} with a mood, ${c((s) => s.ls)} with listeners, ` +
-    `${c((s) => s.kv)} with karaoke versions, ${c((s) => s.ev)} evergreens`);
+    `${c((s) => s.ev)} evergreens`);
 }
