@@ -820,8 +820,10 @@ function focusSearch(){
   if(n){q.setSelectionRange(n,n);suggStop()}
 }
 function commitSearch(text){
+  /* already showing this search, or loading it: only the dropdown closes. One that failed is tried again */
+  var same=S.crateQ.trim()===text.trim()&&S.cs.q===text.trim()&&!S.cs.fail;
   S.crateQ=text;var q=$('#q');if(q){q.value=text;try{q.setSelectionRange(text.length,text.length)}catch(e){}}
-  addRecent(text);suggStop();crateSearchSoon(0);
+  addRecent(text);suggStop();if(!same) crateSearchSoon(0);
 }
 /* on a touch screen the keyboard goes away after a search, so it doesn't cover the results. With a mouse the cursor stays, ready to type again */
 function searchDone(){var q=$('#q');if(q&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)q.blur()}
@@ -994,13 +996,16 @@ function crateSearchSoon(ms){
   delete S.more.cr1;
   if(q.length<2){S.cs={q:'',remote:null,loading:false,fail:false};crateUpdate();return}
   crateUpdate(); // library matches show right away
+  if(S.cs.q===q&&!S.cs.fail) return; // typed back to the search that's already loaded, or on its way
   searchT=setTimeout(function(){
-    S.cs={q:q,remote:null,loading:true,fail:false};crateUpdate();
-    VAApi.search(q).then(function(items){
-      if(S.crateQ.trim()!==q) return;
-      keepSongs(items);
-      S.cs={q:q,remote:items,loading:false,fail:false};crateUpdate();
-    }).catch(function(){ if(S.crateQ.trim()!==q) return; S.cs={q:q,remote:null,loading:false,fail:true};crateUpdate(); });
+    var cs=S.cs={q:q,remote:null,loading:true,fail:false};crateUpdate();
+    /* kept even if the text has changed since, in case it's typed back, unless a newer search has started */
+    var done=function(items){
+      if(S.cs!==cs) return;
+      S.cs={q:q,remote:items,loading:false,fail:!items};
+      if(S.crateQ.trim()===q) crateUpdate();
+    };
+    VAApi.search(q).then(function(items){if(S.cs===cs)keepSongs(items);done(items)}).catch(function(){done(null)});
   },ms);
 }
 /* Rows for a song list without numbers (Search, Liked songs): no number column, so the playing bars sit on the artwork. More rows load by themselves at the bottom; playback runs through the whole list. */
@@ -1045,8 +1050,11 @@ function viewMe(){
   return '<div class="me"><div class="banner" style="'+bn+'"><div class="blogo'+(bannerDark(bn)?'':' dark')+'">'+logoBtn()+'</div><button class="gear" data-a="settings" aria-label="Settings">'+ic('gear',22)+'</button>'+(S.inbox.length?'<button class="bavatar" data-a="account" aria-label="Account menu'+inboxLabel()+'" aria-haspopup="menu" aria-expanded="'+S.pop+'" style="'+meAv()+'">'+inboxBadge()+'</button>':'<div class="bavatar" style="'+meAv()+'"></div>')+'</div>'+
    '<div class="mhead"><h1>'+nameLink(S.user)+'</h1><p>'+(isGuest()?(Store.guestMode()==='edit'?'Guest DJ default · liked and pinned MixTapes follow DJDustin':Store.guestMode()==='sandbox'?'Guest DJ · your changes stay on this device':'Shared name · anyone using Guest DJ can edit these MixTapes'):(S.user.protected?'Locked name · ':'Open name · ')+'up to '+(S.user.premium?20:12)+' songs per MixTape')+'</p></div>'+
    '<div style="padding:16px 20px 0"><div class="seg two">'+tab('tapes','My MixTapes',mt.length)+tab('ltapes','Liked MixTapes',likedOthers().length)+tab('liked','Liked music',Object.keys(S.liked).length)+'</div></div>'+body+
-   '<p class="credit">Created by <a href="https://dustindo.com/" target="_blank" rel="noopener" ontouchstart="">Dustin Do<span class="sr"> (opens in a new tab)</span></a>.</p></div>'; // ontouchstart: iPhones show :active only with it
+   '<div class="credit">'+siteLink()+'</div></div>';
 }
+/* Dustin Do's logo with a left caret, to dustindo.com: above the phone on desktop, and where that doesn't fit (css), at the end of the Me
+   page and the sign-in screen. Website only: the iOS app must never have it, so there this is empty. ontouchstart: iPhones show :active only with it */
+function siteLink(id){return NATIVE?'':'<a class="sitelink"'+(id?' id="'+id+'"':'')+' href="https://dustindo.com/" aria-label="Back to Dustin Do\'s site, dustindo.com" ontouchstart="">'+ic('back',16)+'<span>back to<i></i></span></a>'}
  
 /* the cover picker needs your own MixTape and at least two different artworks to choose from */
 function canPick(t){return t.owner==='me'&&tapeArts(t).length>1}
@@ -1087,14 +1095,16 @@ function openLink(){
   var t=tapeBy(LINK); if(t) hydrate(t.songs);
   S.tab='home';S.stack=[{type:'tape',id:LINK}];LINK=null;
 }
-/* the phone's or browser's own Back (button or swipe) steps through the app. Every level it can step back from is one entry in the browser's
-   history: Home, then another tab, then each page opened on it, then whatever is open on top (the full player, a menu or a sheet).
-   After every redraw sync() makes the history match what's on screen: it adds entries when you go deeper, and goes back when something in
-   the app took you up, like the back arrow, closing the player or a tab. So the two can't disagree, and no button needs to know about it.
-   Each entry holds its tab and pages, with the songs they need, which is enough for Forward and for a reload to open them again.
+/* the phone's or browser's own Back (button or swipe) returns to the screen you were on before, whichever tab or page that was, and only
+   leaves the app from the first one. Each screen you go to is one entry in the browser's history, and so is whatever is open on top
+   (the full player, a menu or a sheet), so Back closes that first.
+   After every redraw sync() compares the entry with what's on screen: a new screen adds an entry, tabs included, even Home. Closing what's
+   on top and the app's back arrow (Nav.up) step back instead. No other button needs to know about it.
+   Each entry holds its tab and pages, with the songs they need, which is enough for Back, Forward and a reload to open them again.
    The address follows the MixTape on screen, so copying it or reloading works too. Not for one that's only on this device */
 var Nav=(function(){
-  var at=0,going=0; // at: the level the last sync left us on; going: our own step back, waiting for the browser to finish it
+  var at=0,going=0,goKey=''; // at: the entry the last sync left us on; going: our own step back, waiting for the browser to finish it
+  var fix=false,rising=false,alias={}; // fix: the screen came from this entry, so correct it, don't add one; rising: the back arrow was used; alias: MixTapes' old ids -> new
   try{history.scrollRestoration='manual'}catch(e){}
   var state=function(){return (history.state&&history.state.va)||null};
   /* the Guest DJ notice closes with Confirm, a tap outside it or Escape, but not Back, so it isn't something to step back from */
@@ -1102,13 +1112,22 @@ var Nav=(function(){
   /* a song or artist page keeps its song's details: after a reload the library isn't there yet when the page is drawn */
   var ofSong=function(v){return v.type==='song'||v.type==='artist'};
   var packed=function(v){return ofSong(v)&&SB(v.id)?Object.assign({},v,{s:snap(v.id)}):v};
-  function levels(){
-    var l=[{tab:'home',stack:[]}];
-    if(!S.user) return l;
-    if(S.tab!=='home') l.push({tab:S.tab,stack:[]});
-    S.stack.forEach(function(v,i){l.push({tab:S.tab,stack:S.stack.slice(0,i+1)})});
-    if(onTop()) l.push({tab:S.tab,stack:S.stack.slice(),top:1});
-    return l.map(function(x,i){x.d=i;x.stack=x.stack.map(packed);return x});
+  var renamed=function(v){return v.type==='tape'&&alias[v.id]?Object.assign({},v,{id:alias[v.id]}):v};
+  /* a screen as text, to tell two apart. Without the song details, which can change while it's open */
+  function keyOf(x){return x.tab+JSON.stringify((x.stack||[]).map(function(v){v=Object.assign({},renamed(v));delete v.s;return v}))}
+  var HOME={tab:'home',stack:[]};
+  function here(){return S.user?{tab:S.tab,stack:S.stack}:HOME}
+  /* d: its place in the trail, 0 being the first. up: the key of the screen before it */
+  function write(how,scr,d,up,top){
+    var x={tab:scr.tab,stack:scr.stack.map(packed),d:d};
+    if(up!=null) x.up=up;
+    if(top) x.top=1;
+    if(how==='pushState'||JSON.stringify(state())!==JSON.stringify(x)||location.pathname+location.search+location.hash!==url(x)) history[how]({va:x},'',url(x));
+    at=d;
+  }
+  function step(n){
+    var id=going=Date.now();goKey=keyOf(here());at+=n;history.go(n);
+    setTimeout(function(){if(going===id){going=0;sync()}},1500); // the browser never answered: carry on from where it is
   }
   function url(x){
     var v=x.stack[x.stack.length-1],on=v&&v.type==='tape'&&tapeBy(v.id)&&!Store.needsName(v.id);
@@ -1117,21 +1136,27 @@ var Nav=(function(){
   function sync(){
     if(S.booting||LINK||going) return;
     try{
-      var l=levels(),to=l.length-1,st=state(),d=st?st.d:0;
-      if(d>to){
-        var id=going=Date.now();at=to;history.go(to-d);
-        setTimeout(function(){if(going===id){going=0;sync()}},1500); // the browser never answered: carry on from where it is
-        return;
+      var st=state(),scr=here(),now=keyOf(scr),top=!!S.user&&onTop(),fixing=fix,up=rising;
+      fix=rising=false;
+      if(!st){ // a new visit. A shared link opens on its MixTape, with Home behind it
+        write('replaceState',HOME,0);
+        if(now!==keyOf(HOME)) write('pushState',scr,1,keyOf(HOME));
+      }else{
+        var same=keyOf(st)===now;
+        at=st.d;
+        if(!S.user&&st.d){step(-st.d);return} // logged out: nothing to go back to
+        if(st.top&&!top&&same){step(-1);return} // closed what was on top
+        if(up&&!st.top&&st.d&&st.up===now){step(-1);return}
+        if(same||fixing||up||st.top) write('replaceState',scr,st.d,st.up,st.top&&same); // going somewhere from the player or a menu takes its place
+        else write('pushState',scr,st.d+1,keyOf(st));
       }
-      if(JSON.stringify(st)!==JSON.stringify(l[d])||location.pathname+location.search+location.hash!==url(l[d])) history.replaceState({va:l[d]},'',url(l[d]));
-      while(d<to){d++;history.pushState({va:l[d]},'',url(l[d]))}
-      at=to;
+      if(top&&!state().top) write('pushState',scr,at+1,now,true);
     }catch(e){} // no history here (some in-app browsers): the back arrow still works
   }
   /* pages from an entry, for Forward and reloads. A page whose song or MixTape isn't known any more is left out */
   function pages(list){
     return (list||[]).map(function(v){
-      v=Object.assign({},v);
+      v=Object.assign({},renamed(v));
       if(v.s&&!SB(v.id)) unsnap(v.s);
       delete v.s;return v;
     }).filter(function(v){return v.type==='tape'?tapeBy(v.id):ofSong(v)?SB(v.id):true});
@@ -1144,17 +1169,16 @@ var Nav=(function(){
     if(v.type==='album') loadAlbum(v.id);
   }
   window.addEventListener('popstate',function(){
-    if(going){going=0;sync();return}
+    if(going){going=0;if(keyOf(here())===goKey)fix=true;sync();return}
     if(S.booting||!S.user) return;
     var st=state();
     if(!st||(S.sheet&&S.sheet.type==='guest')){sync();return}
     Drag.drop();
-    var wasX=S.tab==='x'&&!S.stack.length,n=(st.stack||[]).length;
-    /* going back, the pages here are the truth: a MixTape on them may have been saved under a new id since */
-    var back=st.d<at&&st.tab===S.tab&&n<=S.stack.length;
+    var wasX=S.tab==='x'&&!S.stack.length,to=pages(st.stack);
+    /* a MixTape deleted since has nothing to show, so Back passes it by */
+    if(st.d&&st.d<at&&to.length<(st.stack||[]).length){at=st.d;history.back();return}
     closeSheet();
-    S.stack=back?S.stack.slice(0,n):pages(st.stack);
-    S.tab=st.tab;
+    S.stack=to;S.tab=st.tab;fix=true;
     var isX=S.tab==='x'&&!S.stack.length;
     if(isX&&!wasX) xEnter(); else if(wasX&&!isX) xLeave();
     at=st.d;loadTop();render({keep:1});
@@ -1162,9 +1186,9 @@ var Nav=(function(){
   /* after a reload: back to where you were. False when this is a new visit */
   function restore(){
     var st=state(); if(!st) return false;
-    S.tab=SHOW_X||st.tab!=='x'?st.tab:'home';S.stack=pages(st.stack);loadTop();return true;
+    S.tab=SHOW_X||st.tab!=='x'?st.tab:'home';S.stack=pages(st.stack);fix=true;loadTop();return true;
   }
-  return {sync:sync,restore:restore};
+  return {sync:sync,restore:restore,up:function(){rising=true},rename:function(ids){Object.assign(alias,ids)}};
 })();
 function shareText(t){return '"'+t.title+'", a MixTape by '+dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)+' on VA by DD'}
 /* the rows of the share sheet. Apps with no web link for sharing (Instagram, TikTok, Discord…) are reached through More apps or Copy link */
@@ -1199,7 +1223,7 @@ function claimAndShare(f){
     var own=function(l){return l.filter(function(x){return S.given.indexOf(x)<0}).map(re)};
     S.user=r.user;S.likedTapes=own(S.likedTapes);S.pinned=own(S.pinned);S.order=S.order.map(re);S.given=[];S.givenAt={};
     S.tapes.forEach(function(t){t.id=re(t.id)});
-    S.stack.forEach(function(v){if(v.type==='tape')v.id=re(v.id)});
+    S.stack.forEach(function(v){if(v.type==='tape')v.id=re(v.id)});Nav.rename(r.ids);
     if(S.playing&&/^tp/.test(S.playing.ctxKey))S.playing.ctxKey='tp'+re(S.playing.ctxKey.slice(2));
     var next=S.sheet===sh?{type:'share',id:re(id),saved:true}:S.sheet;
     /* the MixTapes are safely saved by now, so if reading the account back fails, carry on with what's on screen */
@@ -1697,7 +1721,7 @@ function viewSignin(){
    '<label class="l2" for="upass">Want to lock this name with a password?</label>'+
    '<input id="upass" name="password" class="field" type="password" placeholder="Optional" autocomplete="current-password">'+
    '<div class="help" id="uhelp">Without a password, anyone who signs in as this name can edit its playlists.</div><div class="err" id="uerr" role="alert"></div>'+
-   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button></form></div>';
+   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button></form><div class="credit">'+siteLink()+'</div></div>';
 }
  
 /* ---------- sheets / overlays ---------- */
@@ -1982,7 +2006,7 @@ function renderLayer(){
   layer.innerHTML=playerHtml()||(sheetHtml()+popHtml());
   /* the share sheets and the Guest DJ notice keep the keyboard and screen readers inside until they close; sharing then goes back to the button that opened it */
   var guest=!!sh&&sh.type==='guest';
-  ['#screen','#mini','#nav'].forEach(function(s){$(s).inert=sharing(sh)||guest});
+  ['#screen','#mini','#nav','#toplink'].forEach(function(s){var o=$(s);if(o)o.inert=sharing(sh)||guest}); // no #toplink in the iOS app
   if(guest&&!same) layer.querySelector('.pill').focus({preventScroll:true});
   if(sharing(sh)&&!same) layer.querySelector('.sheet h3').focus({preventScroll:true});
   else if(sharing(was)&&!sh){var sb=$('#screen [data-a^="share:"]');if(sb)sb.focus({preventScroll:true})}
@@ -2256,7 +2280,7 @@ function act(a,p,el,e){
     case 'xmute':
       if(xSoundOn()){S.xMuted=true;xStop()}else{S.xMuted=false;xMusic(0)}
       xMuteBtn();break;
-    case 'back': S.stack.pop();break;
+    case 'back': S.stack.pop();Nav.up();break;
     case 'intapes': // the page with a song's MixTapes, or straight to the MixTape when there's only one
       var iw=tapesWith(SB(p[0]));if(!iw.length)return;
       var it=S.stack[S.stack.length-1];
@@ -2835,6 +2859,7 @@ function loadDeep(){
   });
 }
 DATA_READY.then(loadLibrary);
+if(!NATIVE){$('.stage').classList.add('web');$('.stage').insertAdjacentHTML('afterbegin',siteLink('toplink'))}
 render();
 Splash.start();
 DATA_READY.then(function(){Splash.step(.25)}); // the charts
