@@ -1,4 +1,4 @@
-/* Apple Music data for VA by DD: charts (prebuilt JSON), search and preview lookup (iTunes, via JSONP so no CORS setup is needed). */
+/* Apple Music data for Various Artists by DD: charts (prebuilt JSON), search and preview lookup (iTunes, via JSONP so no CORS setup is needed). */
 (function(w){
 'use strict';
 var jid=0;

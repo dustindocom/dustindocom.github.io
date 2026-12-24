@@ -32,7 +32,7 @@ function bannerDark(css){
 }
 var AVPRESETS=[['default','img'],['logo','img'],['rose','rings'],['teal','stripes'],['ochre','record'],['clay','dots'],['sage','split'],['slate','rings'],['mauve','stripes'],['graphite','dots']];
  
-var LOGO=function(w,h){return '<svg viewBox="4 2 261 179" width="'+w+'" height="'+h+'" fill="var(--accent)" fill-rule="evenodd" role="img" aria-label="VA by DD">'+
+var LOGO=function(w,h){return '<svg viewBox="4 2 261 179" width="'+w+'" height="'+h+'" fill="var(--accent)" fill-rule="evenodd" role="img" aria-label="Various Artists by DD">'+
 '<path d="M182.89,147.16c.41.67.61,1.43.61,2.26,0,.78-.2,1.51-.61,2.17s-.97,1.19-1.69,1.57c.85.29,1.55.82,2.11,1.58.56.77.84,1.62.84,2.54,0,.83-.21,1.6-.62,2.3-.42.7-.97,1.25-1.66,1.63-.35.19-.74.34-1.18.43s-1.01.14-1.73.14h-7.01v-16.7h6.67c1.06,0,1.9.16,2.52.48.75.38,1.33.91,1.74,1.58v.02ZM182.13,151.21c.34-.54.5-1.14.5-1.8,0-.74-.19-1.38-.58-1.93-.38-.55-.87-.96-1.46-1.21-.45-.19-1.2-.29-2.26-.29h-5.52v6.86h5.95c.83,0,1.5-.13,1.99-.38.58-.29,1.03-.7,1.37-1.25h.01ZM182.75,159.22c.35-.58.53-1.22.53-1.91s-.18-1.37-.55-1.96c-.37-.58-.86-1.02-1.49-1.31-.48-.22-1.13-.34-1.94-.34h-6.48v7.22h6.17c.61,0,1.09-.03,1.44-.1s.66-.16.91-.29c.59-.3,1.06-.75,1.42-1.33v.02Z"/>'+
 '<path d="M189.64,145.09l5.93,8.93,5.88-8.93h1.06l-6.5,9.86v6.84h-.89v-6.84l-6.53-9.86h1.06,0Z"/>'+
 '<path d="M225.06,161.8v-16.7h6.22c1.22,0,2.34.3,3.37.91s1.85,1.43,2.46,2.46c.61,1.03.91,2.16.91,3.37v3.22c0,1.22-.3,2.34-.91,3.37s-1.43,1.85-2.46,2.46c-1.03.61-2.16.91-3.37.91h-6.22Z"/>'+
@@ -554,7 +554,7 @@ function row(s,o){
    '<button class="ib" data-a="more:'+s.id+':'+(o.tape||'')+'" aria-label="More options for '+esc(s.t)+'">'+DOTS+'</button></div>';
 }
 /* the logo goes Home. Its action isn't called tab:home because focus is put back by action name, and the Home tab has that one */
-function logoBtn(){return '<button class="btn0 logob" data-a="home" aria-label="VA by DD, go to Home">'+LOGO(82,56)+'</button>'}
+function logoBtn(){return '<button class="btn0 logob" data-a="home" aria-label="Various Artists by DD, go to Home">'+LOGO(82,56)+'</button>'}
 /* every page but Me and StudioX starts with this; render() adds it */
 function header(){
   return '<header class="hdr">'+logoBtn()+
@@ -1190,7 +1190,7 @@ var Nav=(function(){
   }
   return {sync:sync,restore:restore,up:function(){rising=true},rename:function(ids){Object.assign(alias,ids)}};
 })();
-function shareText(t){return '"'+t.title+'", a MixTape by '+dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)+' on VA by DD'}
+function shareText(t){return '"'+t.title+'", a MixTape by '+dn(t.owner==='me'?S.user.name:(DB(t.owner)||{name:t.owner}).name)+' on Various Artists by DD'}
 /* the rows of the share sheet. Apps with no web link for sharing (Instagram, TikTok, Discord…) are reached through More apps or Copy link */
 function shareRows(t){
   var u=tapeLink(t.id),x=shareText(t),e=encodeURIComponent,both=e(x+'\n'+u);
@@ -2177,7 +2177,7 @@ AU.addEventListener('ended',function(){step(1);render({keep:1})});
 function mediaMeta(){
   var ms=navigator.mediaSession,sg=curSong(); if(!ms||!sg||typeof MediaMetadata==='undefined') return;
   var big=sg.art?String(sg.art).replace('300x300','600x600'):'';
-  try{ms.metadata=new MediaMetadata({title:sg.t,artist:sg.a,album:'VA by DD',artwork:big?[{src:big,sizes:'600x600',type:'image/jpeg'}]:[]})}catch(e){}
+  try{ms.metadata=new MediaMetadata({title:sg.t,artist:sg.a,album:'Various Artists by DD',artwork:big?[{src:big,sizes:'600x600',type:'image/jpeg'}]:[]})}catch(e){}
 }
 if(navigator.mediaSession){
   var msAct=function(a,fn){try{navigator.mediaSession.setActionHandler(a,fn)}catch(e){}};

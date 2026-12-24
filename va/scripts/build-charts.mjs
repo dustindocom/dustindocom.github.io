@@ -1,4 +1,4 @@
-// Builds data/charts.json for VA by DD. Runs in GitHub Actions, scheduled every 3 hours (Node 20+, no dependencies).
+// Builds data/charts.json for Various Artists by DD. Runs in GitHub Actions, scheduled every 3 hours (Node 20+, no dependencies).
 // The data lives on the `charts` branch, not main: the workflow checks that branch out into va/data,
 // runs this script, and commits the result there. The app reads it from that branch on raw.githubusercontent.com.
 // charts.json is a growing library, not a snapshot. Each run:

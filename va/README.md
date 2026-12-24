@@ -1,4 +1,4 @@
-# VA by DD
+# Various Artists by DD
 
 Static site for GitHub Pages. No build step.
 
@@ -73,4 +73,4 @@ The same code runs inside the iOS app (separate repo, `va-ios`). There, `NATIVE`
 - `firebase/firestore.rules`, `FIREBASE-SETUP.md`
 
 ## Copyright
-© 2026 Dustin Do. All rights reserved. VA by DD, its code, design, text and starter MixTapes may not be copied or reused without permission.
+© 2026 Dustin Do. All rights reserved. Various Artists by DD, its code, design, text and starter MixTapes may not be copied or reused without permission.

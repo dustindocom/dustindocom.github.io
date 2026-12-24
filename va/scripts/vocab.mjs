@@ -1,4 +1,4 @@
-// The tag vocabulary for VA by DD. Two levels, kept small on purpose so every filter is easy to understand:
+// The tag vocabulary for Various Artists by DD. Two levels, kept small on purpose so every filter is easy to understand:
 //   genre (9, drives the app's genre chips)  →  style (a fixed list under each genre)
 //   mood  (8, cuts across genres)
 // Raw listener tags from Last.fm are messy ("seen live", "glam metal", "80s hair"), so they are only kept when they map
