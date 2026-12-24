@@ -10,7 +10,7 @@
   --ink: #30221a;           /* main text */
   --ink-soft: #5d4838;      /* secondary text */
   --home-ink: #1a2530;      /* homepage only: use as var(--home-ink) */
-  --nav-bg: #dbd4cd;      /* navigation bar color */
+  --nav-bg: #e6e3e1;   /* navigation bar color */
   --nav-ink: var(--ink);    /* navigation text color; override per page on <body style="--nav-bg:…; --nav-ink:…;"> */
   --footer-bg: #2a1c13;     /* dark brown footer */
   --footer-ink: #eadfd2;
@@ -125,7 +125,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 8px 20px;
   min-height: calc(var(--header-h) - 12px);
-  border: 3px solid #fff;
+  border: 3px solid var(--nav-border, #fff);   /* override per page on <body style="--nav-border:…;"> */
   border-radius: 14px;
   background-color: color-mix(in srgb, var(--nav-bg) 80%, transparent);
   color: var(--nav-ink);
@@ -142,7 +142,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 /* "Works" dropdown: hover or keyboard focus reveals it on desktop; the chevron button
    toggles the .is-open class (site.js) so a tap works the same way on touch screens. */
 .nav-dropdown { position: relative; display: flex; align-items: center; gap: 2px; }
-.nav-dropdown > a { line-height: normal; margin: .2em 0; position: relative; top: 1px; }   /* keeps "Works" and its underline level with the other links; the margin holds the bar height */
+.nav-dropdown > a { line-height: 1.212; margin: .2em 0; position: relative; top: 1px; }   /* keeps "Works" and its underline level with the other links; the margin holds the bar height. 1.212 is Libre Franklin's own line height: "normal" made the bar and logo jump 1px when the font loaded */
 .nav-dropdown__toggle {
   appearance: none; background: none; border: 0; margin: 0; padding: .6em .3em;
   color: inherit; cursor: pointer; display: inline-flex; align-items: center;
@@ -354,6 +354,18 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 .sheet__copy { position: relative; z-index: 4; }
 .sheet__copy h2 { font-size: calc(clamp(1.6rem, 3vw, 2.6rem) * var(--head-size)); }
 .sheet_roles { font-size: .9rem; color: var(--ink-soft); margin: -.4em 0 2em; weight: 1000; }
+
+/* One hue per divider, taken from its background (--c in index.html). If you change a --c, change its four colors here too.
+   --ink = title, tab name and button; --copy = body text and button hover; --tint = button label;
+   --grey = the roles line: --copy with its color removed, at the same brightness. */
+:is(.sheet, .sheet__tab)[data-theme="va"]   { --ink: #0f260f; --copy: #1b3a1b; --tint: #e3efe3; --grey: #333333; }
+:is(.sheet, .sheet__tab)[data-theme="dubl"] { --ink: #081b33; --copy: #0f2b4d; --tint: #e1eaf5; --grey: #2a2a2a; }
+:is(.sheet, .sheet__tab)[data-theme="ee"]   { --ink: #2e1f04; --copy: #4a3409; --tint: #f9edcf; --grey: #383838; }
+.sheet { color: var(--copy); }
+.sheet__copy h2 { color: var(--ink); }
+.sheet .sheet_roles { color: var(--grey); }
+.sheet .button { color: var(--tint); }
+.sheet .button:hover { background: var(--copy); }
 
 @media (min-width: 900px) {
   .sheet__inner { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); padding-left: calc(var(--gutter) + 40px); }
@@ -719,15 +731,36 @@ a.ddlinks { display: inline-block;
 @media (min-width: 900px) { .cs-row--poster { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 .btm-links { padding-top: 3em; text-align: center; width: 100%; }
 
-/* section dots, wide windows only; the name shows on hover and for the current section */
-.cs-rail { display: none; }
+/* Section name: a see-through pill in the page's own color (--dot). It shows while you scroll and fades out 4 seconds
+   after you stop (site.js adds and removes .is-scrolling). Under 1100px it sits below the nav, without the dots. */
+.cs-rail { position: fixed; z-index: 50; right: 14px; top: calc(var(--header-h) + 12px); pointer-events: none; }
+.cs-rail a { display: block; text-decoration: none; }
+.cs-rail span {
+  display: block; padding: .45em .95em .5em; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: color-mix(in srgb, color-mix(in srgb, var(--dot, #5b49d6) 65%, #000) 40%, transparent);   /* 40% solid, 60% see-through */
+  color: #16140f; text-shadow: 0 1px 2px rgba(255, 255, 255, .45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: italic var(--head-weight) calc(1.05rem * var(--head-size))/1.1 var(--font-display);
+  opacity: 0; transition: opacity .8s ease-in-out;                             /* the last fade out, after you stop */
+}
+.cs-rail.is-scrolling span { transition-duration: .4s; }                       /* from one name to the next: both use this, so they mirror each other and always add up to 100% */
+.cs-rail--dark span { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }   /* over a dark section (set by site.js) */
+.cs-rail.is-scrolling a[aria-current] span { opacity: 1; }
+@media (max-width: 1099.98px) {
+  .cs-rail { display: grid; justify-items: end; }
+  .cs-rail a { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s .4s; }   /* names share one spot, so one fades into the next */
+  .cs-rail a[aria-current] { visibility: inherit; transition: none; }
+  .cs-rail:not(.is-scrolling) { visibility: hidden; transition: visibility 0s .8s; }   /* faded out: nothing left to tab to */
+}
+/* section dots, wide windows only; resting on a dot shows its name too */
 @media (min-width: 1100px) {
-  .cs-rail { position: fixed; z-index: 50; right: 14px; top: 50%; transform: translateY(-50%); display: grid; padding: 8px 4px; border-radius: 999px; background: rgba(254, 252, 252, .92); box-shadow: 0 2px 12px rgba(43, 29, 20, .2); }
-  .cs-rail a { position: relative; display: block; width: 24px; height: 26px; color: #16140f; }
+  .cs-rail { top: 50%; transform: translateY(-50%); pointer-events: auto; display: grid; padding: 8px 4px; border-radius: 999px; background: rgba(254, 252, 252, .92); box-shadow: 0 2px 12px rgba(43, 29, 20, .2); }
+  .cs-rail a { position: relative; width: 24px; height: 26px; }
   .cs-rail a::before { content: ""; position: absolute; left: 7px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: rgba(22, 20, 15, .3); }
   .cs-rail a[aria-current]::before { background: var(--dot, #5b49d6); transform: scale(1.35); }
-  .cs-rail span { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); padding: .35em .7em; border-radius: 8px; background: #16140f; color: #fff; font-size: .85rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
-  .cs-rail a:hover span, .cs-rail a:focus-visible span { opacity: 1; }
+  .cs-rail span { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
+  .cs-rail a:hover span, .cs-rail a:focus-visible span { opacity: 1; z-index: 1; transition-duration: .2s; }
+  .cs-rail:has(a:hover) a:not(:hover) span { opacity: 0; transition-duration: .2s; }   /* one name at a time */
 }
 
 .about { display: grid; gap: clamp(20px, 4vw, 64px); }

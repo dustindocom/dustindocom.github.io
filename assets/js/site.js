@@ -72,12 +72,21 @@
       var seen = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
+          dots[0].parentNode.classList.toggle('cs-rail--dark', e.target.classList.contains('cs--dark'));   // white name on a dark section
           dots.forEach(function (d) {
             if (d.getAttribute('href') === '#' + e.target.id) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
           });
         });
       }, { rootMargin: '-50% 0px -50% 0px' });
       all('.cs[id]').forEach(function (s) { seen.observe(s); });
+
+      /* the section's name shows while scrolling, then fades out (style.css) 4 seconds after the last movement */
+      var rail = dots[0].parentNode, rest = null;
+      window.addEventListener('scroll', function () {
+        rail.classList.add('is-scrolling');
+        clearTimeout(rest);
+        rest = setTimeout(function () { rail.classList.remove('is-scrolling'); }, 4000);
+      }, { passive: true });
     }
 
     /* carousel: scrolls natively (swipe, trackpad, arrow keys); the buttons just move it */
