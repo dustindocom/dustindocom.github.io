@@ -1,0 +1,15 @@
+The fonts in this folder are free to use under the SIL Open Font License 1.1 (https://openfontlicense.org).
+They are Google Fonts' own files, split into Latin and Latin Extended, as packaged by Fontsource (https://fontsource.org).
+
+Inter          Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Space Grotesk  Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+Space Mono     Copyright 2016 Google Inc. All Rights Reserved.
+
+To download the files again, run this in PowerShell from the ddcom folder:
+
+$b='https://cdn.jsdelivr.net/fontsource/fonts/'; @{
+ 'inter-latin'='inter:vf@latest/latin-wght-normal'; 'inter-latin-ext'='inter:vf@latest/latin-ext-wght-normal'
+ 'space-grotesk-latin'='space-grotesk:vf@latest/latin-wght-normal'; 'space-grotesk-latin-ext'='space-grotesk:vf@latest/latin-ext-wght-normal'
+ 'space-mono-400-latin'='space-mono@latest/latin-400-normal'; 'space-mono-400-latin-ext'='space-mono@latest/latin-ext-400-normal'
+ 'space-mono-700-latin'='space-mono@latest/latin-700-normal'; 'space-mono-700-latin-ext'='space-mono@latest/latin-ext-700-normal'
+}.GetEnumerator() | ForEach-Object { Invoke-WebRequest "$b$($_.Value).woff2" -OutFile "va\fonts\$($_.Key).woff2" }

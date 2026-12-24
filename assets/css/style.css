@@ -9,6 +9,7 @@
   --bg: #fefcfc;            /* page background (stretches full window width) */
   --ink: #30221a;           /* main text */
   --ink-soft: #5d4838;      /* secondary text */
+  --home-ink: #1a2530;      /* homepage only: use as var(--home-ink) */
   --nav-bg: #dbd4cd;      /* navigation bar color */
   --nav-ink: var(--ink);    /* navigation text color; override per page on <body style="--nav-bg:…; --nav-ink:…;"> */
   --footer-bg: #2a1c13;     /* dark brown footer */
@@ -305,7 +306,7 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
    It is free to hang down into its own divider's content (sheet one) — the per-tab z-index above
    means the next divider (sheet two) still covers it wherever the two actually overlap. */
 @media (min-width: 900px) {
-  #tab1 { width: 92%; height: auto; top: -12px; transform: translateX(-50%) rotate(var(--sr, 0deg)); --sr: 0deg; }
+  #tab1 { width: 92%; height: auto; top: -8px; transform: translateX(-50%) rotate(var(--sr, 0deg)); --sr: .5deg; }
 }
 #tab2 {  margin-top: 2px; position: absolute;
 }

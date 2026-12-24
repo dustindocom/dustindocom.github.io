@@ -1,5 +1,4 @@
 _build-script-optional.py.txt
-.claude/
 va/data/
 va/lib.json
 ee/source/node_modules/
@@ -9,4 +8,3 @@ drafts/sources/KDP-2025-Beverage-Trend-Report.pdf
 
 /drafts/
 /sandbox/
-/CLAUDE.md
