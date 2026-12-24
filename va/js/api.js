@@ -46,16 +46,18 @@ function preferClean(rs){
 }
 w.VAApi={
   genreKey:genreKey,
-  /* The catalog lives on the repo's `charts` branch (the bot commits it there a few times a day), read straight from GitHub.
-     Falls back to a local data/charts.json (node va/scripts/get-data.mjs) for working offline. */
-  CHARTS_URL:'https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/charts.json',
+  /* The catalog lives on the `charts` branch of the public va-charts repo (the bot commits it there a few times a day), read
+     straight from GitHub. Until that repo is set up, it comes from the site repo's `charts` branch (CHARTS_OLD), which stops
+     answering once the site repo is private. Last, a local data/charts.json (node va/scripts/get-data.mjs) for working offline. */
+  CHARTS_URL:'https://raw.githubusercontent.com/dustindocom/va-charts/charts/charts.json',
+  CHARTS_OLD:'https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/charts.json',
   /* charts.json is small (hot chart, hot by genre, top of each list). The library sits beside it, two files per genre, read
      from the same place charts.json came from: library/<genre>.json (the core) and library/deep-<genre>.json (the rest). */
   dataBase:'',
   loadCharts:function(){
     var A=w.VAApi,get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('charts '+r.status);return r.json()})};
     var from=function(u){return get(u).then(function(d){A.dataBase=u.replace(/charts\.json$/,'');return unpackSongs(d)})};
-    return from(A.CHARTS_URL).catch(function(){return from('data/charts.json')});
+    return from(A.CHARTS_URL).catch(function(){return from(A.CHARTS_OLD)}).catch(function(){return from('data/charts.json')});
   },
   loadPart:function(g){
     return fetch(w.VAApi.dataBase+'library/'+g+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('library '+r.status);return r.json()}).then(unpackSongs);

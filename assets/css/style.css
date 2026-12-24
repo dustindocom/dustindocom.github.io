@@ -117,6 +117,17 @@ site-header, site-footer { display: contents; }   /* shared parts injected by as
 }
 .button:hover { transform: translateY(-2px); background: #46301f; }
 
+/* ---------- popup (<dialog class="popup">, opened by site.js) ---------- */
+.popup {
+  width: min(30rem, calc(100vw - 32px)); padding: clamp(24px, 5vw, 40px);
+  border: 0; border-radius: 16px; background: #fff; color: var(--ink);
+}
+.popup::backdrop { background: rgba(22, 20, 15, .6); }
+.popup h2 { font-size: calc(2rem * var(--head-size)); }
+.popup__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 1.6em 0 0; }
+.popup .button { font-family: inherit; font-size: 1rem; line-height: 1.5; border: 2px solid var(--ink); cursor: pointer; }
+.popup .popup__close { background: transparent; color: var(--ink); }
+
 /* ---------- navigation (sticky) ---------- */
 .site-header { position: sticky; top: 0; z-index: 100; height: var(--header-h); padding: 12px 12px 0; pointer-events: none; }
 .site-nav {

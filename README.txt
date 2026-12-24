@@ -119,9 +119,10 @@ CASE STUDY PAGE (works/va/index.html)
   Carousel ....... each <li> is a slide. data-stage says which button (Sketches, Roughs, Final) it's under.
   Prototypes ..... inside cs-proto__screen: the task title card, then one screen per tap.
                    data-say is the caption under it.
-  Pictures ....... assets/img/va/. The full PDFs are va-case-study.pdf, dubl-case-study.pdf and
-                   ee-case-study.pdf in assets/files/: to update one, save the
-                   new one over it with the same name.
+  Pictures ....... assets/img/va/. The full PDFs are dubl-case-study.pdf and ee-case-study.pdf in
+                   assets/files/: to update one, save the new one over it with the same name.
+                   VA's PDF isn't on the site: its buttons open the "Email me for it" popup
+                   (the <dialog> near the bottom of works/va/index.html).
 
 IMAGE SIZES (CONTENT IS CAPPED AT 1600 PX WIDE)
   Hero ...................... 1600 x 900   (optional 3200 x 1800 for retina)

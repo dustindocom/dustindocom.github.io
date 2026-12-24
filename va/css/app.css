@@ -578,3 +578,10 @@ button.pfrom{cursor:pointer}
 .tag:hover{border-color:var(--hi)}
 .seemore{font-size:var(--t13);font-weight:600;color:var(--hi);cursor:pointer}
 .seemore:hover{text-decoration:underline;text-underline-offset:3px}
+/* the question about Apple Music in the full player (iPhone app) */
+.amask{position:relative;display:flex;flex-direction:column;gap:2px;margin:0 auto 14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:center;font-size:var(--t13)}
+.amask b{font-size:var(--t15);padding:0 28px}
+.amask span{color:var(--muted)}
+.amask .acts{display:flex;justify-content:center;gap:8px;margin-top:10px;padding:0}
+.amask .pill{height:38px;padding:0 16px;font-size:var(--t14)}
+.amask .amx{position:absolute;top:4px;right:4px;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:50%}

@@ -4,7 +4,7 @@
    file. Four jobs:
    1. Lets folder links like "works/one/" work when you open the site offline from your computer.
    2. Runs the "Works" nav dropdown.
-   3. Runs the case study pages: section dots, carousel, clickable prototypes, hero waveform.
+   3. Runs the case study pages: popups, section dots, carousel, clickable prototypes, hero waveform.
    4. Runs the binder-divider accordion (scroll-driven; hover and tap also work). */
 (function () {
   'use strict';
@@ -65,6 +65,22 @@
   (function () {
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+
+    /* popups: a link with data-popup="id" opens <dialog id="id">. Without this script the link still works as a normal email link.
+       The Close button, Escape and a click outside the box all close it. */
+    all('[data-popup]').forEach(function (link) {
+      var box = document.getElementById(link.getAttribute('data-popup'));
+      if (!box || !box.showModal) return;
+      link.addEventListener('click', function (e) { e.preventDefault(); box.showModal(); });
+    });
+    all('dialog.popup').forEach(function (box) {
+      box.querySelector('.popup__close').addEventListener('click', function () { box.close(); });
+      box.addEventListener('click', function (e) {
+        if (e.target !== box) return;
+        var r = box.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
+      });
+    });
 
     /* section dots: mark the one on screen */
     var dots = all('.cs-rail a');

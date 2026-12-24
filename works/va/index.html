@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Various Artists by DD, a Music-Sharing App | Dustin Do</title>
 <meta name="description" content="Various Artists by DD, a UI/UX case study by Dustin Do: an app to share the music you love, with the people you love. Logo, branding and app design.">
+<meta name="robots" content="noindex">  <!-- keeps this page out of search results until launch; to launch, remove this line and add the page back to sitemap.xml -->
 <!-- SEARCH AND SHARING: read by search engines and link previews. Keep the address, words and image in step with this page. -->
 <link rel="canonical" href="https://dustindo.com/works/va/">
 <meta property="og:type" content="article">
@@ -43,7 +44,7 @@
           <p class="cs-hero__line">Share the music you love, with the people you love.</p>
           <p class="cs-links">
             <a class="button" href="/va/" target="_blank">Open the app</a>
-            <a class="button button--line" href="../../assets/files/va-case-study.pdf" target="_blank">Full case study (PDF)</a>
+            <a class="button button--line" href="mailto:me@dustindo.com?subject=Various%20Artists%20by%20DD%20case%20study" data-popup="ask-pdf">Full case study (PDF)</a>
           </p>
           <dl class="cs-facts">
             <div><dt>Year</dt><dd>2026</dd></div>
@@ -267,7 +268,7 @@
           <p class="cs-lead">Three tasks, each with its own title card. Tap through them here, or try them in the live app.</p>
           <p class="cs-links">
             <a class="button" href="/va/" target="_blank">Live prototype</a>
-            <a class="button button--line" href="../../assets/files/va-case-study.pdf" target="_blank">Full case study (PDF)</a>
+            <a class="button button--line" href="mailto:me@dustindo.com?subject=Various%20Artists%20by%20DD%20case%20study" data-popup="ask-pdf">Full case study (PDF)</a>
             <a class="button button--line" href="../../assets/files/va-wallpaper.jpg" target="_blank">4K wallpaper</a>
           </p>
         </div>
@@ -322,7 +323,7 @@
       <div class="btm-links">
         <p class="cs-links">
           <a class="button" href="/va/" target="_blank">Live prototype</a>
-          <a class="button button--line" href="../../assets/files/va-case-study.pdf" target="_blank">Full case study (PDF)</a>
+          <a class="button button--line" href="mailto:me@dustindo.com?subject=Various%20Artists%20by%20DD%20case%20study" data-popup="ask-pdf">Full case study (PDF)</a>
           <a class="button button--line" href="../../assets/files/va-wallpaper.jpg" target="_blank">4K wallpaper</a>
         </p>
       </div>
@@ -347,6 +348,16 @@
       <a href="../dubl/" rel="next"><span>Next</span>Dubl Soda</a>
     </nav>
   </div>
+
+  <!-- POPUP: opened by the "Full case study (PDF)" buttons, which carry data-popup="ask-pdf". The PDF itself isn't on the site. -->
+  <dialog class="popup" id="ask-pdf" aria-labelledby="ask-pdf-title">
+    <h2 id="ask-pdf-title">Email me for it</h2>
+    <p>I send the full case study on request. Write to me at <a href="mailto:me@dustindo.com?subject=Various%20Artists%20by%20DD%20case%20study">me@dustindo.com</a> and I'll get it to you.</p>
+    <p class="popup__buttons">
+      <a class="button" href="mailto:me@dustindo.com?subject=Various%20Artists%20by%20DD%20case%20study">Email me</a>
+      <button class="button popup__close" type="button">Close</button>
+    </p>
+  </dialog>
 
   <nav class="cs-rail" aria-label="Case study sections">
     <a href="#overview"><span>Overview</span></a>

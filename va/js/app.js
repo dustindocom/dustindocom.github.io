@@ -1088,6 +1088,69 @@ try{LINK=new URLSearchParams(location.search).get('tape')||null}catch(e){}
 var OWNER='\u00A9 2026 Dustin Do. All rights reserved.';
 var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://dustindo.com/va/';
 var Native=NATIVE&&CAP.registerPlugin?{share:CAP.registerPlugin('Share'),haptics:CAP.registerPlugin('Haptics')}:{};
+/* Terms, privacy and contact (App Store guidelines 1.2 and 5.1.1): linked from sign-in and Settings. The pages are on the website, so the iOS app
+   opens them there */
+var LEGAL={terms:(NATIVE?SITE:'')+'terms/',privacy:(NATIVE?SITE:'')+'privacy/',email:'me@dustindo.com'};
+var legalLink=function(k,label){return '<a href="'+LEGAL[k]+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">'+label+'<span class="sr"> (opens in a new tab)</span></a>'};
+/* Objectionable words in what DJs type (DJ names, MixTape names and descriptions). Song titles come from Apple and aren't checked.
+   Common swaps (0 for o, $ for s) are undone first. STRONG are found inside a word, also with marks between its letters or spelled out one letter
+   at a time, but never across two words, so "Music Until Dawn" is fine; WORDS only as whole words */
+var RUDE=(function(){
+  var STRONG=['fuck','cunt','nigg','nigr','fagg','faggot','kike','retard','whore','motherf','pedophil','paedophil'];
+  var WORDS=['fag','fags','rape','raped','rapist','porn','porno','nazi','nazis','hitler','heil','kkk','pussy','penis','vagina','dildo','jizz','cum','tits','spic','spics','chink','chinks','gook','gooks','coon','coons','dyke','dykes','tranny','wetback','pedo','pedos','molest','slut','sluts','twat','wank','wanker'];
+  var swap={'0':'o','1':'i','!':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','+':'t'};
+  var norm=function(v){return String(v||'').toLowerCase().replace(/[01!34@5$7+]/g,function(c){return swap[c]})};
+  return function(v){
+    var n=norm(v),words=n.split(/[^a-z]+/),run='',bits=[];
+    n.split(/[\s_.-]+/).forEach(function(w){
+      w=w.replace(/[^a-z]/g,'');
+      if(w.length===1){run+=w;return} // f u c k, f.u.c.k
+      if(run){bits.push(run);run=''}
+      bits.push(w);
+    });
+    if(run) bits.push(run);
+    return bits.some(function(b){return STRONG.some(function(w){return b.indexOf(w)>=0})})||words.concat(bits).some(function(w){return WORDS.indexOf(w)>=0});
+  };
+})();
+var RUDE_MSG='That has words that aren\'t allowed here. Try something else.',RUDE_NAME='That DJ name has words that aren\'t allowed here. Pick another one.';
+/* Full songs for Apple Music subscribers, in the iPhone app (AppleMusicPlugin.swift, Apple's MusicKit). Everyone else, and the website,
+   hears the 30-second previews. iOS asks once for access to Apple Music; songs play in full once it's allowed and the subscription can play
+   Apple Music's catalog, unless turned off in Settings. va.am: 'off' when turned off there, or 'until:<time>' after the question in the
+   player is closed with its X, which hides it for a week */
+var AM=(function(){
+  var P=NATIVE&&CAP.registerPlugin?CAP.registerPlugin('AppleMusic'):null,pref='',busy=0,st={auth:'',canPlay:false,canOffer:false};
+  try{pref=localStorage.getItem('va.am')||''}catch(e){}
+  var got=function(r){if(r){st.auth=r.auth||'';st.canPlay=!!r.canPlay;st.canOffer=!!r.canOffer}return st};
+  var call=function(m,o){busy=Date.now();return P?P[m](o||{}):Promise.reject(new Error('No Apple Music here'))};
+  if(P){
+    P.status().then(function(r){got(r);if(S.user)render({keep:1})},function(){P=null}); // an app build without the plugin: previews only
+    P.addListener('subscription',function(r){got(r);if(S.user)render({keep:1})}).catch(function(){});
+    /* progress, and a pause or play from the lock screen or Control Center. Right after a tap here, the player may not have caught up yet */
+    P.addListener('state',function(r){
+      if(!S.full||!S.playing) return;
+      if(r.duration)S.dur=r.duration;
+      S.prog=S.dur?Math.min(1,r.time/S.dur):0;progUpdate();
+      if(r.playing!==S.isPlaying&&Date.now()-busy>1500){S.isPlaying=r.playing;render({keep:1})}
+    }).catch(function(){});
+    P.addListener('ended',function(){if(S.full&&S.playing){step(1);render({keep:1})}}).catch(function(){});
+  }
+  return {
+    here:function(){return !!P},
+    ready:function(){return !!P&&st.auth==='authorized'&&st.canPlay}, // this phone's Apple Music can play full songs
+    on:function(){return AM.ready()&&pref!=='off'},
+    pref:function(){return pref},
+    save:function(v){pref=v;try{v?localStorage.setItem('va.am',v):localStorage.removeItem('va.am')}catch(e){}},
+    /* the question in the player: until full songs are on, its X is tapped, or the phone doesn't allow Apple Music at all */
+    ask:function(){var u=/^until:(\d+)$/.exec(pref);return !!P&&(pref===''||!!u&&Date.now()>+u[1])&&!AM.ready()&&st.auth!=='restricted'},
+    connect:function(){return call('connect').then(got)},
+    offer:function(id){return call('offer',id?{id:String(id)}:{})},
+    play:function(id){return call('play',{id:String(id)})},
+    pause:function(){call('pause').catch(function(){})},
+    resume:function(){call('resume').catch(function(){})},
+    stop:function(){if(P)call('stop').catch(function(){})},
+    seek:function(t){call('seek',{time:t}).catch(function(){})}
+  };
+})();
 function buzz(){if(Native.haptics)Native.haptics.impact({style:'LIGHT'}).catch(function(){})}
 function tapeLink(id){return (NATIVE?SITE:location.origin+location.pathname.replace(/index\.html$/,''))+'?tape='+encodeURIComponent(id)}
 function openLink(){
@@ -1216,6 +1279,7 @@ function claimAndShare(f){
   if(btn.disabled) return;
   er.textContent='';
   if(!name){er.textContent='Enter a DJ name first.';$('#djname').focus();return}
+  if(RUDE(name)){er.textContent=RUDE_NAME;$('#djname').focus();return}
   var sh=S.sheet,who=S.user;
   btn.disabled=true;btn.textContent='Saving…';
   Promise.resolve().then(function(){return Store.claimName(name,pw)}).then(function(r){
@@ -1392,17 +1456,29 @@ function viewDj(id){
    tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell2">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn);
 }
  
+/* Settings: full songs on or off, or the way to connect (iPhone app only) */
+function amSettings(){
+  if(!AM.here()) return '';
+  return '<div class="cap2">Apple Music</div><div class="card">'+(AM.ready()
+   ?'<button class="crow" data-a="amtoggle" role="switch" aria-checked="'+AM.on()+'"><span>Play full songs</span><span class="muted">'+(AM.on()?'On':'Off')+'</span></button>'
+   :'<button class="crow" data-a="amconnect"><span>Connect Apple Music</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button>')+
+   '<div class="help" style="padding:0 16px 12px">'+(AM.ready()?'Songs play in full with your Apple Music subscription. Off plays 30-second previews.':'Apple Music subscribers can play full songs instead of 30-second previews.')+'</div></div>';
+}
 function viewSettings(){
   var seg=['system','light','dark'].map(function(v){return '<button data-a="theme:'+v+'" aria-pressed="'+(S.vt===v)+'">'+v[0].toUpperCase()+v.slice(1)+'</button>'}).join('');
   return topbar('Settings')+
    '<div class="cap2">Appearance</div><div class="card" style="padding:12px"><div class="seg">'+seg+'</div><div class="help">System follows your phone. The choice is remembered in this prototype until you reload.</div></div>'+
    '<div class="cap2">Profile</div><div class="card"><button class="crow" data-a="customize"><span style="display:flex;align-items:center;gap:12px">'+ic('brush',20)+'Avatar and banner</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button></div>'+
-   '<div class="cap2">Privacy</div><div class="card"><button class="crow" data-a="blockedlist"><span>Blocked DJs</span><span class="muted">'+S.blocked.length+'</span></button></div>'+
+   amSettings()+'<div class="cap2">Privacy</div><div class="card"><button class="crow" data-a="blockedlist"><span>Blocked DJs</span><span class="muted">'+S.blocked.length+'</span></button></div>'+
    '<div class="cap2">Search</div><div class="card"><button class="crow" data-a="histclear"><span>Clear Recent Searches</span><span class="muted">'+RECENT.length+'</span></button></div>'+'<div class="cap2">Account</div><div class="card"><div class="crow"><span>DJ name</span><b>'+nameLink(S.user)+'</b></div><div class="crow"><span>Name status</span><span class="muted">'+(isGuest()?'Shared':(S.user.protected?'Locked with a password':'Open: anyone can edit'))+'</span></div><div class="crow"><span>MixTape limit</span><span class="muted">'+(S.user.premium?20:12)+' songs</span></div>'+
     (canAsk()?'<button class="crow" data-a="premask"><span>'+CROWN+(S.asked?'Premium requested':'Request Premium')+'</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button>':'')+'</div>'+
    '<div style="padding:4px 20px"><button class="pill ghost" style="width:100%" data-a="logout">'+ic('logout',20)+' Log out</button></div>'+
    (!isGuest()&&S.user.name.toLowerCase()!=='djdustin'?'<div style="padding:4px 20px"><button class="pill ghost" style="width:100%;color:var(--danger)" data-a="askdelacct">'+ic('trash',20)+' Delete account</button></div>':'')+
-   '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. MixTapes, likes and your name are kept on this device until the database is connected. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>'+
+   '<p class="help" style="padding:16px 28px">Songs, charts and 30-second previews come from Apple Music. Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>'+
+   '<div class="cap2">About</div><div class="card">'+
+    '<a class="crow" style="color:inherit;text-decoration:none" href="'+LEGAL.terms+'" target="_blank" rel="noopener"><span>Terms of Use<span class="sr"> (opens in a new tab)</span></span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</a>'+
+    '<a class="crow" style="color:inherit;text-decoration:none" href="'+LEGAL.privacy+'" target="_blank" rel="noopener"><span>Privacy Policy<span class="sr"> (opens in a new tab)</span></span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</a>'+
+    '<a class="crow" style="color:inherit;text-decoration:none" href="mailto:'+LEGAL.email+'?subject='+encodeURIComponent('Various Artists by DD')+'"><span>Contact</span><span class="muted">'+LEGAL.email+'</span></a></div>'+
    '<p class="help" style="padding:0 28px 24px">'+OWNER+'</p>';
 }
  
@@ -1721,7 +1797,8 @@ function viewSignin(){
    '<label class="l2" for="upass">Want to lock this name with a password?</label>'+
    '<input id="upass" name="password" class="field" type="password" placeholder="Optional" autocomplete="current-password">'+
    '<div class="help" id="uhelp">Without a password, anyone who signs in as this name can edit its playlists.</div><div class="err" id="uerr" role="alert"></div>'+
-   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button></form><div class="credit">'+siteLink()+'</div></div>';
+   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button>'+
+   '<p class="help" style="text-align:center;margin-top:14px">By continuing you agree to the '+legalLink('terms','Terms of Use')+' and '+legalLink('privacy','Privacy Policy')+'. There is no tolerance for objectionable content or abusive DJs.</p></form><div class="credit">'+siteLink()+'</div></div>';
 }
  
 /* ---------- sheets / overlays ---------- */
@@ -1906,14 +1983,21 @@ function playerActs(s){
 function playerHtml(){
   if(!S.sheet||S.sheet.type!=='player') return '';
   var s=curSong(); if(!s) return '';
-  var liked=!!S.liked[s.id], el=S.prog*30;
+  var liked=!!S.liked[s.id], len=songLen(), el=S.prog*len;
   return '<div class="player" role="dialog" aria-label="Now playing"><div class="top" style="padding:6px 0 0"><button class="ib" style="color:var(--text)" data-a="close" aria-label="Close player">'+ic('down',26)+'</button>'+fromHtml()+'<span class="ib"></span></div>'+
    '<div class="big" title="'+esc(s.t)+'" style="'+sartBig(s)+'"></div>'+
    '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h1 class="ell" title="'+esc(s.t)+'"><span data-mq="'+s.id+'">'+esc(s.t)+'</span></h1><div class="ar ell">'+artistHtml(s,1)+'</div>'+albumLine(s)+'</div><button class="ib heart" data-a="like:'+s.id+'" aria-label="'+(liked?'Unlike':'Like')+'" style="margin-top:20px;color:'+(liked?'var(--hi)':'var(--text)')+'">'+ic('heart',26,{fill:liked?'currentColor':'none'})+'</button></div>'+playerActs(s)+
-   '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
-   '<div class="tm"><span data-el>0:'+('0'+Math.floor(el)).slice(-2)+'</span><span>0:30</span></div>'+
+   '<div class="scrub" data-a="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="'+Math.round(len)+'" aria-valuenow="'+Math.round(el)+'"><i data-prog style="width:'+(S.prog*100)+'%"></i></div>'+
+   '<div class="tm"><span data-el>'+clock(el)+'</span><span data-len>'+clock(len)+'</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
-   '<div style="text-align:center;margin-top:auto;padding-top:18px">'+appleBadge(s)+'<div class="help">'+(S.sim?'No preview for this song, so playback is simulated.':'Preview provided courtesy of iTunes.')+'</div></div></div>';
+   '<div style="text-align:center;margin-top:auto;padding-top:18px">'+amAsk()+appleBadge(s)+'<div class="help">'+(S.full?'Full song with your Apple Music subscription.':S.sim?'No preview for this song, so playback is simulated.':'Preview provided courtesy of iTunes.')+'</div></div></div>';
+}
+/* the question in the full player for people who may subscribe to Apple Music (iPhone app only). Connecting asks iOS for access;
+   someone without a subscription is shown Apple's own trial offer */
+function amAsk(){
+  if(!AM.ask()) return '';
+  return '<div class="amask"><button class="amx" data-a="amno" aria-label="Hide for a week" title="Hide for a week">'+ic('x',16)+'</button><b>Are you an Apple Music subscriber?</b><span>Connect to play full songs instead of previews.</span>'+
+   '<div class="acts"><button class="pill" data-a="amconnect">Connect Apple Music</button></div></div>';
 }
  
 /* ---------- render ---------- */
@@ -2152,12 +2236,31 @@ var retried='';
 function startAudio(){
   var sg=curSong(); if(!sg) return;
   S.prog=0;S.sim=false;S.playing.fresh=false;
+  if(AM.on()&&/^\d+$/.test(sg.id)){AU.pause();fullSong(sg);return}
+  if(S.full){S.full=false;AM.stop()}
   if(!sg.prev&&String(sg.id).charAt(0)==='p'){AU.pause();AU.removeAttribute('src');S.sim=true;return}
   retried='';
   /* set src and play inside the tap, so phones allow it; a stale preview link is refreshed on error */
   if(sg.prev){AU.src=sg.prev;var pr=AU.play();if(pr&&pr.catch)pr.catch(function(){});return}
   refreshPreview(sg);
 }
+/* the whole song, played by Apple Music on the phone. One that isn't on Apple Music in this country plays its preview instead */
+function fullSong(sg){
+  S.full=true;S.dur=0;
+  AM.play(sg.id).then(function(r){
+    if(curSong()!==sg||!S.full) return;
+    S.dur=(r&&r.duration)||0;if(!S.isPlaying)AM.pause();
+    render({keep:1});
+  },function(){
+    if(curSong()!==sg||!S.full) return;
+    S.full=false;
+    if(sg.prev){AU.src=sg.prev;if(S.isPlaying){var pr=AU.play();if(pr&&pr.catch)pr.catch(function(){})}}else refreshPreview(sg);
+    render({keep:1});
+  });
+}
+/* how long the playing song is: a full song's own length, otherwise the preview's 30 seconds */
+function songLen(){return S.full?(S.dur||0):(!S.sim&&AU.duration&&isFinite(AU.duration))?AU.duration:30}
+function clock(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
 function refreshPreview(sg){
   VAApi.lookup(sg.id).then(function(r){
     if(curSong()!==sg) return;
@@ -2167,12 +2270,13 @@ function refreshPreview(sg){
 }
 AU.addEventListener('error',function(){var sg=curSong();if(sg&&retried!==sg.id&&AU.src){retried=sg.id;refreshPreview(sg)}});
 function progUpdate(){
-  var d=(AU.duration&&isFinite(AU.duration))?AU.duration:30, w=(S.prog*100)+'%';
+  var d=songLen(), w=(S.prog*100)+'%';
   document.querySelectorAll('[data-prog]').forEach(function(n){n.style.width=w});
-  var el=document.querySelector('[data-el]'); if(el)el.textContent='0:'+('0'+Math.floor(S.prog*d)).slice(-2);
+  var el=document.querySelector('[data-el]'); if(el)el.textContent=clock(S.prog*d);
+  var ln=document.querySelector('[data-len]'); if(ln)ln.textContent=clock(d);
 }
-AU.addEventListener('timeupdate',function(){if(S.sim||!S.isPlaying)return;var d=(AU.duration&&isFinite(AU.duration))?AU.duration:30;S.prog=Math.min(1,AU.currentTime/d);progUpdate()});
-AU.addEventListener('ended',function(){step(1);render({keep:1})});
+AU.addEventListener('timeupdate',function(){if(S.sim||S.full||!S.isPlaying)return;var d=(AU.duration&&isFinite(AU.duration))?AU.duration:30;S.prog=Math.min(1,AU.currentTime/d);progUpdate()});
+AU.addEventListener('ended',function(){if(S.full)return;step(1);render({keep:1})});
 /* the lock screen, Control Center, headphones and media keys: the song's name and artwork, play and pause, next and previous */
 function mediaMeta(){
   var ms=navigator.mediaSession,sg=curSong(); if(!ms||!sg||typeof MediaMetadata==='undefined') return;
@@ -2258,7 +2362,7 @@ function moveTape(id,to){S.order=moved(orderedTapes().map(function(t){return t.i
 function moved(list,id,to){var l=list.filter(function(x){return x!==id});l.splice(Math.max(0,to),0,id);return l}
 function closeSheet(){S.sheet=null;S.pop=false}
 /* back to the login screen: after Log out, or once the account is deleted */
-function leave(){S.user=null;S.admin=false;S.asked=null;stopInbox();S.tapes=[];S.hidden=[];S.blocked=[];S.liked={};S.likedTapes=[];S.pinned=[];S.order=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();xStop();seedPlaying()}
+function leave(){S.user=null;S.admin=false;S.asked=null;stopInbox();S.tapes=[];S.hidden=[];S.blocked=[];S.liked={};S.likedTapes=[];S.pinned=[];S.order=[];S.playing=null;S.stack=[];S.tab='home';closeSheet();S.isPlaying=false;AU.pause();if(S.full){S.full=false;AM.stop()}xStop();seedPlaying()}
 /* while editing the Guest DJ default: its liked and pinned MixTapes come from DJDustin's account (store.js), so they can't be changed here */
 function followsHost(){
   if(Store.guestMode()!=='edit') return false;
@@ -2324,6 +2428,7 @@ function act(a,p,el,e){
       if(!S.playing)break;
       S.isPlaying=!S.isPlaying;
       if(S.playing.fresh)startAudio();
+      else if(S.full){if(S.isPlaying)AM.resume();else AM.pause()}
       else if(!S.sim){ if(S.isPlaying){ if(!AU.src||AU.ended)startAudio(); else{var tp=AU.play();if(tp&&tp.catch)tp.catch(function(){})} } else AU.pause(); }
       break;
     case 'next': step(1);break;
@@ -2339,13 +2444,30 @@ function act(a,p,el,e){
       Object.assign(S,JSON.parse(JSON.stringify(fr.set)));S.stack=[];closeSheet();
       if(S.tab==='crate'&&S.cs.q!==S.crateQ.trim())crateSearchSoon(0);
       break;
-    case 'seek': var r=el.getBoundingClientRect();S.prog=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(!S.sim&&AU.duration&&isFinite(AU.duration))AU.currentTime=S.prog*AU.duration;break;
+    case 'seek': var r=el.getBoundingClientRect();S.prog=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(S.full){if(S.dur)AM.seek(S.prog*S.dur)}else if(!S.sim&&AU.duration&&isFinite(AU.duration))AU.currentTime=S.prog*AU.duration;break;
     case 'like':
       var id=p[0]; if(S.liked[id]){delete S.liked[id]}else{likeSong(id);buzz()}
       persistProfile();
       if(p[1]==='keep'){closeSheet()}
       break;
     case 'more': S.sheet={type:'song',id:p[0],tape:p[1]||''};break;
+    case 'amconnect': // Connect Apple Music: iOS asks for access the first time; then full songs, Apple's trial offer, or where to allow it
+      AM.connect().then(function(r){
+        if(r.auth==='authorized'&&r.canPlay){
+          AM.save('');toast('Full songs are on.');
+          if(S.playing&&S.isPlaying&&!S.full){var ps=curSong();if(ps&&/^\d+$/.test(ps.id))startAudio()} // the preview playing now goes full
+        }
+        else if(r.auth==='authorized'&&r.canOffer){var os=curSong();AM.offer(os&&/^\d+$/.test(os.id)?os.id:'').catch(function(){})}
+        else if(r.auth==='denied') toast('Apple Music access is off for Various Artists by DD. Turn it on in the Settings app, under Privacy &amp; Security, Media &amp; Apple Music.');
+        else toast('This Apple Account can\'t play full songs. Previews keep playing.');
+        render({keep:1});
+      },function(){toast('Couldn\'t reach Apple Music. Try again in a moment.')});
+      return;
+    case 'amno': AM.save('until:'+(Date.now()+7*864e5));break; // the X on the question in the player: back in a week
+    case 'amtoggle': // Settings: full songs on or off. What's playing switches over from the start
+      AM.save(AM.pref()==='off'?'':'off');
+      if(S.playing&&S.isPlaying&&(S.full||AM.on()))startAudio();
+      break;
     case 'add': S.sheet={type:'add',id:p[0]};break;
     case 'newfor': S.sheet={type:'add',id:p[0],creating:true};break;
     case 'addto':
@@ -2364,6 +2486,7 @@ function act(a,p,el,e){
     case 'create':
       var nm=($('#newname')||{}).value; nm=(nm||'').trim();
       if(!nm){toast('Name your MixTape first');return}
+      if(RUDE(nm)){toast(RUDE_MSG);return}
       var nt=newTape(nm),sid2=p[0]!==''?p[0]:null;
       closeSheet();
       if(sid2!=null){addSong(nt.id,sid2);persistTape(nt);persistProfile();toast('Added to '+toastTape(nt,sid2),function(){nt.songs=[];persistTape(nt)})}
@@ -2444,6 +2567,7 @@ function act(a,p,el,e){
       var rnT=tapeBy(p[0]),rn=(($('#newname')||{}).value||'').trim(),rd=(($('#newdesc')||{}).value||'').replace(/\s+/g,' ').trim().slice(0,DESC_MAX);
       if(!rnT||rnT.owner!=='me'){closeSheet();break}
       if(!rn){toast('Name your MixTape first');return}
+      if(RUDE(rn)||RUDE(rd)){toast(RUDE_MSG);return}
       var rnOld=rnT.title,rdOld=rnT.desc||'';
       closeSheet();
       if(rn===rnOld&&rd===rdOld)break;
@@ -2714,6 +2838,7 @@ function wireSignin(){
     e.preventDefault();
     var v=$('#uname').value.trim(),pw=$('#upass').value,err=$('#uerr'),btn=f.querySelector('button[type=submit]');
     var name=v===''?'GuestDJ':v;
+    if(RUDE(name)){err.textContent=RUDE_NAME;$('#uname').focus();return}
     err.textContent='';btn.disabled=true;btn.textContent='Signing in…';
     Promise.resolve().then(function(){return Store.signIn(name,name.toLowerCase()==='guestdj'?'':pw)}).then(function(r){
       S.user=r.user;

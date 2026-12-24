@@ -9,7 +9,9 @@ import fs from 'node:fs';
 import { originalArt, keyOf } from '../build-charts.mjs';
 
 const [cacheF, seedF, yearsF] = ['drafts/original-art.json', 'js/seed-tapes.js', 'js/seed-years.js'];
-const LIBRARY = 'https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/library/';
+// the public va-charts repo, or this repo's old charts branch until that one is set up
+const RAW = 'https://raw.githubusercontent.com/dustindocom/';
+const LIBRARY = RAW + ((await fetch(RAW + 'va-charts/charts/charts.json', { method: 'HEAD' })).ok ? 'va-charts' : 'dustindocom.github.io') + '/charts/library/';
 const GENRES = ['pop', 'hip', 'rnb', 'elec', 'rock', 'lat', 'jazz', 'afro', 'ctry'];
 
 globalThis.window = {};

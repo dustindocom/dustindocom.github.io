@@ -1,9 +1,10 @@
-/* Catalog status for the admin page. Reads charts.json from the repo's charts branch (the "Refresh charts"
-   workflow commits it there), or a local data/charts.json. Needs no sign-in and works with or without Firebase. */
+/* Catalog status for the admin page. Reads charts.json from the charts branch of the public va-charts repo (the "Refresh
+   charts" workflow there commits it), then from the site repo's old charts branch, then a local data/charts.json.
+   Needs no sign-in and works with or without Firebase. */
 (function(){
 'use strict';
-var REPO='https://github.com/dustindocom/dustindocom.github.io';
-var DATA_URL='https://raw.githubusercontent.com/dustindocom/dustindocom.github.io/charts/charts.json', src='';
+var REPO='https://github.com/dustindocom/va-charts';
+var RAW='https://raw.githubusercontent.com/dustindocom/', src='';
 var $=function(s){return document.querySelector(s)};
 var box=$('#catalog'), body=$('#catbody');
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -66,9 +67,10 @@ function render(d){
 function load(){
   body.innerHTML='<p class="muted">Loading the catalog from the charts branch…</p>';
   var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
-  get(DATA_URL).then(function(d){src='GitHub charts branch';return d},function(){
-    return get('data/charts.json').then(function(d){src='local data/charts.json';return d});
-  }).then(render).catch(function(){
+  var from=function(u,name){return get(u).then(function(d){src=name;return d})};
+  from(RAW+'va-charts/charts/charts.json','va-charts on GitHub').catch(function(){
+    return from(RAW+'dustindocom.github.io/charts/charts.json','the old charts branch (va-charts is not set up yet)');
+  }).catch(function(){return from('data/charts.json','local data/charts.json')}).then(render).catch(function(){
     body.innerHTML='<p class="bad">Could not load the catalog from the charts branch or data/charts.json. Run Refresh charts, or locally run: node va/scripts/get-data.mjs</p>';
   });
 }
