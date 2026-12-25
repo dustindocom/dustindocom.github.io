@@ -1050,9 +1050,9 @@ function viewMe(){
    '<div style="padding:16px 20px 0"><div class="seg two">'+tab('tapes','My MixTapes',mt.length)+tab('ltapes','Liked MixTapes',likedOthers().length)+tab('liked','Liked music',Object.keys(S.liked).length)+'</div></div>'+body+
    '<div class="credit">'+siteLink()+'</div></div>';
 }
-/* Dustin Do's logo with a left caret, to dustindo.com: above the phone on desktop, and where that doesn't fit (css), at the end of the Me
+/* Dustin Do's logo with a left caret, to the app's page on his site, dustindo.com/works/va: above the phone on desktop, and where that doesn't fit (css), at the end of the Me
    page and the sign-in screen. Website only: the iOS app must never have it, so there this is empty. ontouchstart: iPhones show :active only with it */
-function siteLink(id){return NATIVE?'':'<a class="sitelink"'+(id?' id="'+id+'"':'')+' href="https://dustindo.com/" aria-label="Back to Dustin Do\'s site, dustindo.com" ontouchstart="">'+ic('back',16)+'<span>back to<i></i></span></a>'}
+function siteLink(id){return NATIVE?'':'<a class="sitelink"'+(id?' id="'+id+'"':'')+' href="https://dustindo.com/works/va/" aria-label="Back to Various Artists by DD on Dustin Do\'s site, dustindo.com" ontouchstart="">'+ic('back',16)+'<span>back to<i></i></span></a>'}
  
 /* the cover picker needs your own MixTape and at least two different artworks to choose from */
 function canPick(t){return t.owner==='me'&&tapeArts(t).length>1}
@@ -1111,12 +1111,13 @@ var RUDE=(function(){
   };
 })();
 var RUDE_MSG='That has words that aren\'t allowed here. Try something else.',RUDE_NAME='That DJ name has words that aren\'t allowed here. Pick another one.';
-/* Full songs for Apple Music subscribers, in the iPhone app (AppleMusicPlugin.swift, Apple's MusicKit). Everyone else, and the website,
-   hears the 30-second previews. iOS asks once for access to Apple Music; songs play in full once it's allowed and the subscription can play
-   Apple Music's catalog, unless turned off in Settings. va.am: 'off' when turned off there, or 'until:<time>' after the question in the
-   player is closed with its X, which hides it for a week */
+/* Full songs for Apple Music subscribers. The iPhone app plays them with AppleMusicPlugin.swift, the website with js/apple-music-web.js, which
+   has the same methods and is off until js/apple-music-config.js has a key. Everyone else hears the 30-second previews. iOS asks once for
+   access to Apple Music, the website opens Apple's sign-in; songs play in full once it's allowed and the subscription can play Apple Music's
+   catalog, unless turned off in Settings. va.am: 'off' when turned off there, or 'until:<time>' after the question in the player is closed
+   with its X, which hides it for a week */
 var AM=(function(){
-  var P=NATIVE&&CAP.registerPlugin?CAP.registerPlugin('AppleMusic'):null,pref='',busy=0,st={auth:'',canPlay:false,canOffer:false};
+  var P=NATIVE?(CAP.registerPlugin?CAP.registerPlugin('AppleMusic'):null):window.VAMusicKit?window.VAMusicKit():null,pref='',busy=0,st={auth:'',canPlay:false,canOffer:false};
   try{pref=localStorage.getItem('va.am')||''}catch(e){}
   var got=function(r){if(r){st.auth=r.auth||'';st.canPlay=!!r.canPlay;st.canOffer=!!r.canOffer}return st};
   var call=function(m,o){busy=Date.now();return P?P[m](o||{}):Promise.reject(new Error('No Apple Music here'))};
@@ -1131,10 +1132,21 @@ var AM=(function(){
       if(r.playing!==S.isPlaying&&Date.now()-busy>1500){S.isPlaying=r.playing;render({keep:1})}
     }).catch(function(){});
     P.addListener('ended',function(){if(S.full&&S.playing){step(1);render({keep:1})}}).catch(function(){});
+    if(!NATIVE){
+      P.addListener('media',function(){if(S.full)mediaKeys()});
+      P.addListener('previews',function(){ // Apple only played its preview: go back to ours
+        AM.save('until:'+(Date.now()+7*864e5));
+        if(S.full&&S.playing){if(S.isPlaying)startAudio();else dropFull()}
+        render({keep:1});toast('Apple Music only gave a preview. Full songs need an active subscription and a browser that can play Apple Music.');
+      });
+    }
   }
   return {
     here:function(){return !!P},
-    ready:function(){return !!P&&st.auth==='authorized'&&st.canPlay}, // this phone's Apple Music can play full songs
+    web:function(){return !!P&&!NATIVE},
+    prepare:function(){if(AM.web())P.prepare()}, // the website: get Apple's sign-in ready before it's tapped
+    disconnect:function(){return call('disconnect').then(function(){got({});AM.save('until:'+(Date.now()+7*864e5))})}, // the website only; on iPhone it's in the Settings app
+    ready:function(){return !!P&&st.auth==='authorized'&&st.canPlay}, // Apple Music here can play full songs
     on:function(){return AM.ready()&&pref!=='off'},
     pref:function(){return pref},
     save:function(v){pref=v;try{v?localStorage.setItem('va.am',v):localStorage.removeItem('va.am')}catch(e){}},
@@ -1454,11 +1466,13 @@ function viewDj(id){
    tc.items.map(function(t){return '<button class="tg" data-a="tape:'+t.id+'" data-lp="tapemore:'+t.id+'" title="'+esc(t.title)+'"><div class="c" style="'+coverStyle(t)+'"></div><div class="n ell2">'+esc(t.title)+'</div><div class="b">'+t.songs.length+' songs</div></button>'}).join('')+'</div>'+tc.btn);
 }
  
-/* Settings: full songs on or off, or the way to connect (iPhone app only) */
+/* Settings: full songs on or off, or the way to connect. The website can disconnect here too; on iPhone that's in the Settings app */
 function amSettings(){
   if(!AM.here()) return '';
+  if(!AM.ready()) AM.prepare();
   return '<div class="cap2">Apple Music</div><div class="card">'+(AM.ready()
-   ?'<button class="crow" data-a="amtoggle" role="switch" aria-checked="'+AM.on()+'"><span>Play full songs</span><span class="muted">'+(AM.on()?'On':'Off')+'</span></button>'
+   ?'<button class="crow" data-a="amtoggle" role="switch" aria-checked="'+AM.on()+'"><span>Play full songs</span><span class="muted">'+(AM.on()?'On':'Off')+'</span></button>'+
+     (AM.web()?'<button class="crow" data-a="amleave"><span>Disconnect Apple Music</span></button>':'')
    :'<button class="crow" data-a="amconnect"><span>Connect Apple Music</span>'+ic('back',18).replace('<svg','<svg style="transform:rotate(180deg)"')+'</button>')+
    '<div class="help" style="padding:0 16px 12px">'+(AM.ready()?'Songs play in full with your Apple Music subscription. Off plays 30-second previews.':'Apple Music subscribers can play full songs instead of 30-second previews.')+'</div></div>';
 }
@@ -1990,10 +2004,11 @@ function playerHtml(){
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
    '<div style="text-align:center;margin-top:auto;padding-top:18px">'+amAsk()+appleBadge(s)+'<div class="help">'+(S.full?'Full song with your Apple Music subscription.':S.sim?'No preview for this song, so playback is simulated.':'Preview provided courtesy of iTunes.')+'</div></div></div>';
 }
-/* the question in the full player for people who may subscribe to Apple Music (iPhone app only). Connecting asks iOS for access;
-   someone without a subscription is shown Apple's own trial offer */
+/* the question in the full player for people who may subscribe to Apple Music. Connecting asks iOS for access, or opens Apple's sign-in on
+   the website. On iPhone, someone without a subscription is shown Apple's own trial offer */
 function amAsk(){
   if(!AM.ask()) return '';
+  AM.prepare();
   return '<div class="amask"><button class="amx" data-a="amno" aria-label="Hide for a week" title="Hide for a week">'+ic('x',16)+'</button><b>Are you an Apple Music subscriber?</b><span>Connect to play full songs instead of previews.</span>'+
    '<div class="acts"><button class="pill" data-a="amconnect">Connect Apple Music</button></div></div>';
 }
@@ -2242,12 +2257,15 @@ function startAudio(){
   if(sg.prev){AU.src=sg.prev;var pr=AU.play();if(pr&&pr.catch)pr.catch(function(){});return}
   refreshPreview(sg);
 }
-/* the whole song, played by Apple Music on the phone. One that isn't on Apple Music in this country plays its preview instead */
+/* a full song that's paused when full songs go away: Play starts it over as a preview */
+function dropFull(){S.full=false;S.prog=0;S.playing.fresh=true;AM.stop()}
+/* the whole song, played by Apple Music. blocked: the browser wants another tap on Play first. One that isn't on Apple Music in this country plays its preview instead */
 function fullSong(sg){
   S.full=true;S.dur=0;
   AM.play(sg.id).then(function(r){
     if(curSong()!==sg||!S.full) return;
-    S.dur=(r&&r.duration)||0;if(!S.isPlaying)AM.pause();
+    S.dur=(r&&r.duration)||0;if(r&&r.blocked)S.isPlaying=false;if(!S.isPlaying)AM.pause();
+    if(AM.web())mediaKeys();
     render({keep:1});
   },function(){
     if(curSong()!==sg||!S.full) return;
@@ -2281,13 +2299,19 @@ function mediaMeta(){
   var big=sg.art?String(sg.art).replace('300x300','600x600'):'';
   try{ms.metadata=new MediaMetadata({title:sg.t,artist:sg.a,album:'Various Artists by DD',artwork:big?[{src:big,sizes:'600x600',type:'image/jpeg'}]:[]})}catch(e){}
 }
-if(navigator.mediaSession){
+/* set again for every song on the website, because MusicKit puts its own in their place */
+function mediaKeys(){
+  if(!navigator.mediaSession) return;
   var msAct=function(a,fn){try{navigator.mediaSession.setActionHandler(a,fn)}catch(e){}};
   msAct('play',function(){if(S.playing&&!S.isPlaying)act('toggle',[])});
   msAct('pause',function(){if(S.isPlaying)act('toggle',[])});
   msAct('nexttrack',function(){act('next',[])});
   msAct('previoustrack',function(){act('prev',[])});
-  AU.addEventListener('play',function(){mediaMeta();navigator.mediaSession.playbackState='playing'});
+  if(S.full){mediaMeta();navigator.mediaSession.playbackState=S.isPlaying?'playing':'paused'}
+}
+if(navigator.mediaSession){
+  mediaKeys();
+  AU.addEventListener('play',function(){mediaKeys();mediaMeta();navigator.mediaSession.playbackState='playing'});
   AU.addEventListener('pause',function(){navigator.mediaSession.playbackState='paused'});
 }
 /* what a list is called and how to get back to it, noted when a song in it is tapped: its page is the one on screen then.
@@ -2456,6 +2480,7 @@ function act(a,p,el,e){
           if(S.playing&&S.isPlaying&&!S.full){var ps=curSong();if(ps&&/^\d+$/.test(ps.id))startAudio()} // the preview playing now goes full
         }
         else if(r.auth==='authorized'&&r.canOffer){var os=curSong();AM.offer(os&&/^\d+$/.test(os.id)?os.id:'').catch(function(){})}
+        else if(!r.auth) toast('Apple Music isn\'t connected. If no sign-in window opened, allow pop-ups for this site and try again.'); // the website: closed or blocked
         else if(r.auth==='denied') toast('Apple Music access is off for Various Artists by DD. Turn it on in the Settings app, under Privacy &amp; Security, Media &amp; Apple Music.');
         else toast('This Apple Account can\'t play full songs. Previews keep playing.');
         render({keep:1});
@@ -2466,6 +2491,12 @@ function act(a,p,el,e){
       AM.save(AM.pref()==='off'?'':'off');
       if(S.playing&&S.isPlaying&&(S.full||AM.on()))startAudio();
       break;
+    case 'amleave': // Settings on the website: sign this browser out of Apple Music. What's playing goes back to its preview
+      AM.disconnect().then(function(){
+        if(S.full&&S.playing){if(S.isPlaying)startAudio();else dropFull()}
+        render({keep:1});toast('Apple Music is disconnected on this browser.');
+      },function(e){console.warn(e);toast('Couldn\'t reach Apple Music. Try again in a moment.')});
+      return;
     case 'add': S.sheet={type:'add',id:p[0]};break;
     case 'newfor': S.sheet={type:'add',id:p[0],creating:true};break;
     case 'addto':
