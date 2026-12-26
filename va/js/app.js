@@ -1122,8 +1122,8 @@ var AM=(function(){
   var got=function(r){if(r){st.auth=r.auth||'';st.canPlay=!!r.canPlay;st.canOffer=!!r.canOffer}return st};
   var call=function(m,o){busy=Date.now();return P?P[m](o||{}):Promise.reject(new Error('No Apple Music here'))};
   if(P){
-    P.status().then(function(r){got(r);if(S.user)render({keep:1})},function(){P=null}); // an app build without the plugin: previews only
-    P.addListener('subscription',function(r){got(r);if(S.user)render({keep:1})}).catch(function(){});
+    P.status().then(function(r){got(r);amDraw()},function(){P=null;if(!S.user)amDraw()}); // an app build without the plugin: previews only
+    P.addListener('subscription',function(r){got(r);amDraw()}).catch(function(){});
     /* progress, and a pause or play from the lock screen or Control Center. Right after a tap here, the player may not have caught up yet */
     P.addListener('state',function(r){
       if(!S.full||!S.playing) return;
@@ -1152,6 +1152,7 @@ var AM=(function(){
     save:function(v){pref=v;try{v?localStorage.setItem('va.am',v):localStorage.removeItem('va.am')}catch(e){}},
     /* the question in the player: until full songs are on, its X is tapped, or the phone doesn't allow Apple Music at all */
     ask:function(){var u=/^until:(\d+)$/.exec(pref);return !!P&&(pref===''||!!u&&Date.now()>+u[1])&&!AM.ready()&&st.auth!=='restricted'},
+    start:function(){return !!P&&!AM.ready()&&st.auth!=='restricted'}, // the sign-in screen: whenever it isn't connected
     connect:function(){return call('connect').then(got)},
     offer:function(id){return call('offer',id?{id:String(id)}:{})},
     play:function(id){return call('play',{id:String(id)})},
@@ -1809,7 +1810,7 @@ function viewSignin(){
    '<label class="l2" for="upass">Want to lock this name with a password?</label>'+
    '<input id="upass" name="password" class="field" type="password" placeholder="Optional" autocomplete="current-password">'+
    '<div class="help" id="uhelp">Without a password, anyone who signs in as this name can edit its playlists.</div><div class="err" id="uerr" role="alert"></div>'+
-   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button>'+
+   '<button class="pill" type="submit" style="width:100%;margin-top:6px">Continue</button><div id="amstart">'+amStart()+'</div>'+
    '<p class="help" style="text-align:center;margin-top:14px">By continuing you agree to the '+legalLink('terms','Terms of Use')+' and '+legalLink('privacy','Privacy Policy')+'. There is no tolerance for objectionable content or abusive DJs.</p></form><div class="credit">'+siteLink()+'</div></div>';
 }
  
@@ -2003,6 +2004,19 @@ function playerHtml(){
    '<div class="tm"><span data-el>'+clock(el)+'</span><span data-len>'+clock(len)+'</span></div>'+
    '<div class="ctl"><button class="sk" data-a="prev" aria-label="Previous">'+PREV+'</button><button class="pbtn" data-a="toggle" aria-label="'+(S.isPlaying?'Pause':'Play')+'">'+(S.isPlaying?PAUSE:PLAY).replace(/width="22" height="22"/,'width="28" height="28"')+'</button><button class="sk" data-a="next" aria-label="Next">'+NEXT+'</button></div>'+
    '<div style="text-align:center;margin-top:auto;padding-top:18px">'+amAsk()+appleBadge(s)+'<div class="help">'+(S.full?'Full song with your Apple Music subscription.':S.sim?'No preview for this song, so playback is simulated.':'Preview provided courtesy of iTunes.')+'</div></div></div>';
+}
+/* Apple Music on the sign-in screen, under Continue: the way to connect, or that it's connected */
+function amStart(){
+  if(AM.on()) return '<div class="help" role="status" style="text-align:center;margin-top:12px">Apple Music is connected. Songs play in full.</div>';
+  if(!AM.start()) return '';
+  AM.prepare();
+  return '<button type="button" class="pill ghost" data-a="amconnect" style="width:100%;margin-top:10px">Connect Apple Music</button>'+
+   '<div class="help" style="text-align:center;margin-top:8px">Subscribers can play full songs instead of previews.</div>';
+}
+/* redraw after Apple Music changes. The sign-in screen only redraws its own part, so what's typed there stays */
+function amDraw(){
+  if(S.user){render({keep:1});return}
+  var b=$('#amstart'); if(b)b.innerHTML=amStart();
 }
 /* the question in the full player for people who may subscribe to Apple Music. Connecting asks iOS for access, or opens Apple's sign-in on
    the website. On iPhone, someone without a subscription is shown Apple's own trial offer */
@@ -2483,7 +2497,7 @@ function act(a,p,el,e){
         else if(!r.auth) toast('Apple Music isn\'t connected. If no sign-in window opened, allow pop-ups for this site and try again.'); // the website: closed or blocked
         else if(r.auth==='denied') toast('Apple Music access is off for Various Artists by DD. Turn it on in the Settings app, under Privacy &amp; Security, Media &amp; Apple Music.');
         else toast('This Apple Account can\'t play full songs. Previews keep playing.');
-        render({keep:1});
+        amDraw();
       },function(){toast('Couldn\'t reach Apple Music. Try again in a moment.')});
       return;
     case 'amno': AM.save('until:'+(Date.now()+7*864e5));break; // the X on the question in the player: back in a week
